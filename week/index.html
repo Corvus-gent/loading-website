@@ -18,6 +18,10 @@
 .week-timeline:empty,.week-note:empty,.week-route:empty{display:none}
 .week-timeline li{display:grid;grid-template-columns:4.5rem 1fr;gap:.7rem;padding:.5rem 0;border-bottom:1px solid #ffffff18;text-align:left;overflow-wrap:anywhere}
 .week-timeline time{font-family:monospace;font-variant-numeric:tabular-nums;color:#ffd76a}
+.week-hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:.5rem;margin:1rem 0}
+.week-hours a{padding:.55rem;border:1px solid #ffffff30;border-radius:8px;text-align:center}
+.week-hours a[data-logged]{border-color:#ffd76a}
+.week-breadcrumbs{display:flex;flex-wrap:wrap;gap:1rem}
 .week-day h2{margin:0 0 .2rem}
 .week-route{font-size:1.15rem;margin:.2rem 0 .6rem}
 .week-mini{font-size:.85rem;opacity:.7;font-variant-numeric:tabular-nums}
@@ -33,6 +37,9 @@
   <p class="site-eyebrow">corvus / week 48</p>
   <h1>seven days. five cities. one bedroom.</h1>
   <p class="site-lead">23 – 29 November 2026. London, Gent, Rotterdam, Amsterdam, Calais, and back again.</p>
+
+  <p id="week-goal" hidden></p>
+  <section id="week-detail" hidden></section>
 
   <section class="week-stats" aria-label="Code this week">
     <div class="week-totals">
@@ -117,11 +124,12 @@ function render(s) {
   $("t-lines").textContent = fmt((t.additions || 0) + (t.deletions || 0));
   $("t-prs").textContent = fmt(t.prs_merged);
   $("t-repos").textContent = fmt(t.repos);
+  if (location.pathname.replace(/\/$/, "") !== "/week") return;
   const strip = $("strip");
   DAYS.forEach((d, i) => {
     const x = (s.days || {})[d] || {};
     const a = document.createElement("a");
-    a.href = "#" + NAMES[i];
+    a.href = "/week/" + d;
     if (d === today) a.className = "today";
     a.innerHTML = `<span class="d">${NAMES[i]}</span>
       <span class="n">${fmt(x.commits)} commits</span>
