@@ -8,7 +8,7 @@
 | door | route | what you find |
 |---|---|---|
 | a pattern | `/the6cube/lab/` | `R L R′` and `L` end in the same state, exactly one move from solved; a seeded scramble experiment with exact distances up to radius 4 |
-| luck | `/the6cube/monte-carlo/` | a casino with exact odds (enumerated in your browser) and a house that proves the law of large numbers |
+| probability | `/the6cube/monte-carlo/` | seeded random turns and a comparison of observed and reference probabilities |
 | a show | `/the6cube/licht/` | the cube as a light show in the round — Wintercircus, Ghent |
 | the truth | `/the6cube/nota/` | 65 bits of entropy, a counting proof that some states need ≥ 18 moves, mixing to E[fix] = 8 |
 
@@ -69,3 +69,5 @@ Stars as read from GitHub on 26 Nov 2026. None of their code is copied into the 
 ## Join
 
 Found a wrong number? Open an issue with the seed. Want to build the next door? The cube is one file per idea.
+
+> [`sudo support corvus  // goal: €1,000`](https://corvus.gent/support)

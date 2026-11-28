@@ -164,7 +164,7 @@ body.leaving main,body.leaving .whisper,body.leaving header{opacity:0;transition
   <h2 data-r="realms_t"></h2><p class="sub" data-r="realms_s"></p>
   <div class="realms">
     <a class="realm" data-door="lab"><canvas data-prev="lab"></canvas><div class="tx"><b data-r="lab_b"></b><p data-r="lab_p"></p><small data-r="lab_n"></small></div></a>
-    <a class="realm" data-door="casino"><canvas data-prev="casino"></canvas><div class="tx"><b data-r="casino_b"></b><p data-r="casino_p"></p><small data-r="casino_n"></small></div></a>
+    <a class="realm" data-door="simulation"><canvas data-prev="simulation"></canvas><div class="tx"><b data-r="simulation_b"></b><p data-r="simulation_p"></p><small data-r="simulation_n"></small></div></a>
     <a class="realm" data-door="show"><canvas data-prev="show"></canvas><div class="tx"><b data-r="show_b"></b><p data-r="show_p"></p><small data-r="show_n"></small></div></a>
     <a class="realm" data-door="note"><canvas data-prev="note"></canvas><div class="tx"><b data-r="note_b"></b><p data-r="note_p"></p><small data-r="note_n"></small></div></a>
     <a class="realm" href="/the6cube/brein/"><canvas data-prev="brain"></canvas><div class="tx"><b data-r="brain_b"></b><p data-r="brain_p"></p><small data-r="brain_n"></small></div></a>
@@ -195,22 +195,22 @@ body.leaving main,body.leaving .whisper,body.leaving header{opacity:0;transition
 <script type="module">
 import { byTier } from '/the6cube/tier.js';
 import { mountPolyglot, currentLang } from '/the6cube/polyglot.js';
-const ROUTES = window.CUBE_ROUTES || { lab: '/the6cube/lab/', casino: '/the6cube/monte-carlo/', show: '/the6cube/licht/', note: '/the6cube/nota/' };
+const ROUTES = window.CUBE_ROUTES || { lab: '/the6cube/lab/', simulation: '/the6cube/monte-carlo/', show: '/the6cube/licht/', note: '/the6cube/nota/' };
 const T = {
-  es: { q: '¿Qué buscas en el <em>caos?</em>', doors: { lab: 'Un patrón', casino: 'Suerte', show: 'Un espectáculo', note: 'La verdad' }, who: 'DIÓGENES',
-    say: { idle: 'Busco con mi linterna. ¿Y tú?', lab: 'Dos caminos, un lugar. Cuéntalos.', casino: 'La casa no gana. Gana la ley.', show: 'Mira. Pero no creas a tus ojos.', note: 'La verdad tiene 65 bits.' } },
-  fr: { q: 'Que cherches-tu dans le <em>chaos ?</em>', doors: { lab: 'Un motif', casino: 'La chance', show: 'Un spectacle', note: 'La vérité' }, who: 'DIOGÈNE',
-    say: { idle: 'Je cherche avec ma lanterne. Et toi ?', lab: 'Deux chemins, un lieu. Compte-les.', casino: 'La maison ne gagne pas. La loi, si.', show: 'Regarde. Mais ne crois pas tes yeux.', note: 'La vérité tient en 65 bits.' } },
-  pt: { q: 'O que procuras no <em>caos?</em>', doors: { lab: 'Um padrão', casino: 'Sorte', show: 'Um espetáculo', note: 'A verdade' }, who: 'DIÓGENES',
-    say: { idle: 'Procuro com a minha lanterna. E tu?', lab: 'Dois caminhos, um lugar. Conta-os.', casino: 'A casa não ganha. A lei ganha.', show: 'Olha. Mas não confies nos teus olhos.', note: 'A verdade tem 65 bits.' } },
-  de: { q: 'Was suchst du im <em>Chaos?</em>', doors: { lab: 'Ein Muster', casino: 'Glück', show: 'Eine Vorstellung', note: 'Die Wahrheit' }, who: 'DIOGENES',
-    say: { idle: 'Ich suche mit meiner Laterne. Du auch?', lab: 'Zwei Wege, ein Ort. Zähl sie nach.', casino: 'Das Haus gewinnt nicht. Das Gesetz schon.', show: 'Schau hin. Aber trau deinen Augen nicht.', note: 'Die Wahrheit hat 65 Bit.' } },
-  zh: { q: '你在<em>混沌</em>中寻找什么？', doors: { lab: '一种规律', casino: '运气', show: '一场表演', note: '真相' }, who: '第欧根尼',
-    say: { idle: '我提着灯笼在寻找。你呢？', lab: '两条路，同一个地方。数一数。', casino: '庄家不会赢。规律会。', show: '看吧。但别相信你的眼睛。', note: '真相只有 65 比特。' } },
-  nl: { q: 'Wat zoek je in de <em>chaos?</em>', doors: { lab: 'Een patroon', casino: 'Geluk', show: 'Een voorstelling', note: 'De waarheid' }, who: 'DIOGENES',
-    say: { idle: 'Ik zoek met mijn lantaarn. Jij ook?', lab: 'Twee wegen, één plek. Tel ze na.', casino: 'Het huis wint niet. De wet wel.', show: 'Kijk. Maar geloof je ogen niet.', note: 'De waarheid heeft 65 bits.' } },
-  en: { q: 'What are you looking for in <em>chaos?</em>', doors: { lab: 'A pattern', casino: 'Luck', show: 'A show', note: 'The truth' }, who: 'DIOGENES',
-    say: { idle: 'I search with my lantern. So do you?', lab: 'Two roads, one place. Count them.', casino: 'The house does not win. The law does.', show: 'Look. But do not trust your eyes.', note: 'The truth has 65 bits.' } },
+  es: { q: '¿Qué buscas en el <em>caos?</em>', doors: { lab: 'Un patrón', simulation: 'Suerte', show: 'Un espectáculo', note: 'La verdad' }, who: 'DIÓGENES',
+    say: { idle: 'Busco con mi linterna. ¿Y tú?', lab: 'Dos caminos, un lugar. Cuéntalos.', simulation: 'Los patrones aparecen al repetir.', show: 'Mira. Pero no creas a tus ojos.', note: 'La verdad tiene 65 bits.' } },
+  fr: { q: 'Que cherches-tu dans le <em>chaos ?</em>', doors: { lab: 'Un motif', simulation: 'La chance', show: 'Un spectacle', note: 'La vérité' }, who: 'DIOGÈNE',
+    say: { idle: 'Je cherche avec ma lanterne. Et toi ?', lab: 'Deux chemins, un lieu. Compte-les.', simulation: 'Les motifs apparaissent avec la répétition.', show: 'Regarde. Mais ne crois pas tes yeux.', note: 'La vérité tient en 65 bits.' } },
+  pt: { q: 'O que procuras no <em>caos?</em>', doors: { lab: 'Um padrão', simulation: 'Sorte', show: 'Um espetáculo', note: 'A verdade' }, who: 'DIÓGENES',
+    say: { idle: 'Procuro com a minha lanterna. E tu?', lab: 'Dois caminhos, um lugar. Conta-os.', simulation: 'Os padrões surgem com a repetição.', show: 'Olha. Mas não confies nos teus olhos.', note: 'A verdade tem 65 bits.' } },
+  de: { q: 'Was suchst du im <em>Chaos?</em>', doors: { lab: 'Ein Muster', simulation: 'Glück', show: 'Eine Vorstellung', note: 'Die Wahrheit' }, who: 'DIOGENES',
+    say: { idle: 'Ich suche mit meiner Laterne. Du auch?', lab: 'Zwei Wege, ein Ort. Zähl sie nach.', simulation: 'Mit Wiederholung werden Muster sichtbar.', show: 'Schau hin. Aber trau deinen Augen nicht.', note: 'Die Wahrheit hat 65 Bit.' } },
+  zh: { q: '你在<em>混沌</em>中寻找什么？', doors: { lab: '一种规律', simulation: '运气', show: '一场表演', note: '真相' }, who: '第欧根尼',
+    say: { idle: '我提着灯笼在寻找。你呢？', lab: '两条路，同一个地方。数一数。', simulation: '重复采样会揭示规律。', show: '看吧。但别相信你的眼睛。', note: '真相只有 65 比特。' } },
+  nl: { q: 'Wat zoek je in de <em>chaos?</em>', doors: { lab: 'Een patroon', simulation: 'Geluk', show: 'Een voorstelling', note: 'De waarheid' }, who: 'DIOGENES',
+    say: { idle: 'Ik zoek met mijn lantaarn. Jij ook?', lab: 'Twee wegen, één plek. Tel ze na.', simulation: 'Patronen ontstaan door herhaling.', show: 'Kijk. Maar geloof je ogen niet.', note: 'De waarheid heeft 65 bits.' } },
+  en: { q: 'What are you looking for in <em>chaos?</em>', doors: { lab: 'A pattern', simulation: 'Luck', show: 'A show', note: 'The truth' }, who: 'DIOGENES',
+    say: { idle: 'I search with my lantern. So do you?', lab: 'Two roads, one place. Count them.', simulation: 'Patterns emerge from repeated samples.', show: 'Look. But do not trust your eyes.', note: 'The truth has 65 bits.' } },
 };
 /* ---- A/B/C: one variable per variant, sticky per visitor, overridable with ?v=a|b|c ---- */
 const VARIANTS = {
@@ -256,7 +256,7 @@ function nextMove() {
 const N = 54;
 const shapes = {
   lab: (i, tm) => { const side = i < 27 ? -1 : 1, j = i % 27, col = j % 3 + Math.floor(j / 9) * 3.6, row = Math.floor(j / 3) % 3, merge = (Math.sin(tm * .0012) + 1) / 2; return [side * (.62 - .52 * merge) + (col - 4.3) * .07, (row - 1) * .2]; },
-  casino: (i, tm) => { const a = i / N * Math.PI * 2 + tm * .0011; return [Math.cos(a) * .95, Math.sin(a) * .95]; },
+  simulation: (i, tm) => { const a = i / N * Math.PI * 2 + tm * .0011; return [Math.cos(a) * .95, Math.sin(a) * .95]; },
   show: (i, tm) => { if (i < 30) { const s = i % 2 ? 1 : -1, k = Math.floor(i / 2) / 15, sway = Math.sin(tm * .0009 + s) * .18; return [s * .55 + (sway - s * .55) * k + s * .03 * k, -1 + k * 1.7]; } const a = (i - 30) / 24 * Math.PI * 2 + tm * .0004; return [Math.cos(a) * .85, .78 + Math.sin(a) * .16]; },
   note: i => { const col = i < 1 ? 0 : i < 3 ? 1 : i < 7 ? 2 : i < 13 ? 3 : i < 22 ? 4 : 5, start = [0, 1, 3, 7, 13, 22][col], row = i - start; return col < 5 ? [(col - 2.5) * .34, .8 - row * .2] : [(col - 2.5) * .34 + ((row % 2) - .5) * .12, .8 - Math.floor(row / 2) * .1]; },
 };

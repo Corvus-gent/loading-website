@@ -1,13 +1,13 @@
 // below the oracle: a live preview of every realm, the beautiful numbers, the pantheon.
 // every number here is either computed below or from the verified list; myths are labelled as myths.
-const ROUTES = window.CUBE_ROUTES || { lab: '/the6cube/lab/', casino: '/the6cube/monte-carlo/', show: '/the6cube/licht/', note: '/the6cube/nota/' };
+const ROUTES = window.CUBE_ROUTES || { lab: '/the6cube/lab/', simulation: '/the6cube/monte-carlo/', show: '/the6cube/licht/', note: '/the6cube/nota/' };
 const PHI = (1 + Math.sqrt(5)) / 2, GOLDEN_ANGLE = Math.PI * 2 * (1 - 1 / PHI);   // 137.507…°
 
 const T = {
   en: {
     realms_t: 'Six realms. One cube.', realms_s: 'scroll. look before you enter.',
     lab_b: '🦉 A pattern · Athena · 🜃 earth', lab_p: 'R L R′ and L walk different roads and arrive at the same state. Prove it, then run 10,000 scrambles yourself.', lab_n: 'distance exactly 1 · exact distances to depth 4',
-    casino_b: '🎲 Luck · Fortuna · 🜄 water', casino_p: 'A roulette wheel of 54 stickers. The odds are exact. The house plays 10,000 hands so you can watch luck turn into law.', casino_n: 'two random turns solve it: 1/18',
+    simulation_b: '∿ Luck · Fortuna · 🜄 water', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: 'two random turns solve it: 1/18',
     show_b: '🍇 A show · Dionysus · 🜂 fire', show_p: 'The cube as a light show in the round, in the old circus ring of the Wintercircus in Ghent.', show_n: 'Wintercircus · Ghent',
     note_b: '🪞 The truth · Veritas · 🜁 air', note_p: 'A short research note. Entropy, a counting proof, and why some states need at least 18 moves.', note_n: '65 bits · ≥ 18 · true value 20',
     brain_b: '🪽 The brain · Mercury · ✦ aether', brain_p: 'Free AI models from the east, one role each, thinking together in public. Join the waitlist.', brain_n: '24 models · zero money',
@@ -20,7 +20,7 @@ const T = {
     t3k: 'avoided · East Asia', t3: 'Four sounds like 死, death. We gave you four doors anyway.',
     t4k: 'Lo Shu · 洛书', t4: 'The magic square from the river: every row, column and diagonal of 1 to 9 sums to 15.',
     t5k: "God's number", t5: 'Every state can be solved in 20 moves or fewer. Proven in 2010 with 35 CPU-years.',
-    t6k: 'stickers', t6: '54 coloured squares, 6 faces of 9. Our casino wheel has 54 slots for that reason.',
+    t6k: 'stickers', t6: '54 coloured squares, 6 faces of 9. ',
     t7k: 'myth · angel numbers', t7: 'People see angels in repeating digits. That is numerology, not maths. We like the feeling; we do not trust it.',
     t8k: 'order of R U', t8: 'Repeat R U and the cube comes home after exactly 105 times. Repetition is real; it just has a period.',
     pan_t: 'The <em>pantheon</em>', pan_s: 'the portal is the temple at Delphi. every realm has a keeper.',
@@ -30,7 +30,7 @@ const T = {
   nl: {
     realms_t: 'Zes rijken. Eén kubus.', realms_s: 'scroll. kijk voor je binnengaat.',
     lab_b: '🦉 Een patroon · Athena · 🜃 aarde', lab_p: 'R L R′ en L nemen andere wegen en komen in dezelfde stand aan. Bewijs het, en draai daarna zelf 10.000 scrambles.', lab_n: 'afstand exact 1 · exacte afstanden tot diepte 4',
-    casino_b: '🎲 Geluk · Fortuna · 🜄 water', casino_p: 'Een roulettewiel van 54 stickers. De kansen zijn exact. Het huis speelt 10.000 handen en je ziet geluk wet worden.', casino_n: 'twee willekeurige draaien lossen hem op: 1/18',
+    simulation_b: '∿ Geluk · Fortuna · 🜄 water', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: 'twee willekeurige draaien lossen hem op: 1/18',
     show_b: '🍇 Een show · Dionysus · 🜂 vuur', show_p: 'De kubus als lichtshow in de ronde, in de oude piste van het Wintercircus in Gent.', show_n: 'Wintercircus · Gent',
     note_b: '🪞 De waarheid · Veritas · 🜁 lucht', note_p: 'Een korte onderzoeksnota. Entropie, een telbewijs, en waarom sommige standen minstens 18 zetten vragen.', note_n: '65 bits · ≥ 18 · echte waarde 20',
     brain_b: '🪽 Het brein · Mercurius · ✦ ether', brain_p: 'Gratis AI-modellen uit het oosten, elk één rol, die samen in het openbaar denken. Schrijf je in op de wachtlijst.', brain_n: '24 modellen · nul geld',
@@ -43,7 +43,7 @@ const T = {
     t3k: 'vermeden · Oost-Azië', t3: 'Vier klinkt als 死, dood. We gaven je toch vier deuren.',
     t4k: 'Lo Shu · 洛书', t4: 'Het magische vierkant uit de rivier: elke rij, kolom en diagonaal van 1 tot 9 telt op tot 15.',
     t5k: 'Gods getal', t5: 'Elke stand is in 20 zetten of minder op te lossen. Bewezen in 2010 met 35 CPU-jaren.',
-    t6k: 'stickers', t6: '54 gekleurde vakjes, 6 vlakken van 9. Daarom heeft ons casinowiel 54 vakken.',
+    t6k: 'stickers', t6: '54 gekleurde vakjes, 6 vlakken van 9. Daarom heeft ons simulationwiel 54 vakken.',
     t7k: 'mythe · engelengetallen', t7: 'Mensen zien engelen in herhaalde cijfers. Dat is numerologie, geen wiskunde. We houden van het gevoel; we vertrouwen het niet.',
     t8k: 'orde van R U', t8: 'Herhaal R U en de kubus komt na exact 105 keer thuis. Herhaling bestaat; ze heeft gewoon een periode.',
     pan_t: 'Het <em>pantheon</em>', pan_s: 'het portaal is de tempel van Delphi. elk rijk heeft een hoeder.',
@@ -53,7 +53,7 @@ const T = {
   zh: {
     realms_t: '六个国度。一个魔方。', realms_s: '往下滚动。进门之前先看一眼。',
     lab_b: '🦉 规律 · 雅典娜 · 🜃 土', lab_p: 'R L R′ 和 L 走不同的路，却到达同一个状态。先证明它，再亲手跑一万次打乱。', lab_n: '距离恰好为 1 · 精确距离直到深度 4',
-    casino_b: '🎲 运气 · 福尔图娜 · 🜄 水', casino_p: '一个由 54 个贴纸组成的轮盘。概率是精确的。庄家玩一万手，你看着运气变成定律。', casino_n: '随机转两下就复原：1/18',
+    simulation_b: '∿ 运气 · 福尔图娜 · 🜄 水', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: '随机转两下就复原：1/18',
     show_b: '🍇 表演 · 狄俄尼索斯 · 🜂 火', show_p: '魔方变成环形灯光秀，就在根特冬季马戏团的老马戏场里。', show_n: '冬季马戏团 · 根特',
     note_b: '🪞 真相 · 维里塔斯 · 🜁 气', note_p: '一篇简短的研究笔记。熵、一个计数证明，以及为什么有些状态至少要 18 步。', note_n: '65 比特 · ≥ 18 · 真实值 20',
     brain_b: '🪽 大脑 · 墨丘利 · ✦ 以太', brain_p: '来自东方的免费 AI 模型，各司其职，公开地一起思考。加入候补名单。', brain_n: '24 个模型 · 零资金',
@@ -79,7 +79,7 @@ const T = {
 Object.assign(T, {
   es: { realms_t: 'Seis reinos. Un cubo.', realms_s: 'desliza. mira antes de entrar.',
     lab_b: '🦉 Un patrón · Atenea · 🜃 tierra', lab_p: 'R L R′ y L recorren caminos distintos y llegan al mismo estado. Demuéstralo y lanza tú mismo 10.000 mezclas.', lab_n: 'distancia exactamente 1 · distancias exactas hasta profundidad 4',
-    casino_b: '🎲 Suerte · Fortuna · 🜄 agua', casino_p: 'Una ruleta de 54 pegatinas. Las probabilidades son exactas. La casa juega 10.000 manos y ves cómo la suerte se vuelve ley.', casino_n: 'dos giros al azar lo resuelven: 1/18',
+    simulation_b: '∿ Suerte · Fortuna · 🜄 agua', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: 'dos giros al azar lo resuelven: 1/18',
     show_b: '🍇 Un espectáculo · Dioniso · 🜂 fuego', show_p: 'El cubo como espectáculo de luz en redondo, en la vieja pista del Wintercircus de Gante.', show_n: 'Wintercircus · Gante',
     note_b: '🪞 La verdad · Veritas · 🜁 aire', note_p: 'Una nota de investigación breve. Entropía, una prueba por conteo y por qué algunos estados necesitan al menos 18 movimientos.', note_n: '65 bits · ≥ 18 · valor real 20',
     brain_b: '🪽 El cerebro · Mercurio · ✦ éter', brain_p: 'Modelos de IA gratuitos del este, cada uno con un papel, pensando juntos en público. Únete a la lista de espera.', brain_n: '24 modelos · cero dinero',
@@ -100,7 +100,7 @@ Object.assign(T, {
     closing: 'Conócete a ti mismo. Luego <a href="#top">baja a la cueva</a> y pregunta.' },
   fr: { realms_t: 'Six royaumes. Un cube.', realms_s: 'fais défiler. regarde avant d’entrer.',
     lab_b: '🦉 Un motif · Athéna · 🜃 terre', lab_p: 'R L R′ et L prennent des routes différentes et arrivent au même état. Prouve-le, puis lance toi-même 10 000 mélanges.', lab_n: 'distance exactement 1 · distances exactes jusqu’à la profondeur 4',
-    casino_b: '🎲 La chance · Fortuna · 🜄 eau', casino_p: 'Une roulette de 54 autocollants. Les cotes sont exactes. La maison joue 10 000 mains et tu vois la chance devenir loi.', casino_n: 'deux rotations au hasard le résolvent : 1/18',
+    simulation_b: '∿ La chance · Fortuna · 🜄 eau', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: 'deux rotations au hasard le résolvent : 1/18',
     show_b: '🍇 Un spectacle · Dionysos · 🜂 feu', show_p: 'Le cube en spectacle de lumière en rond, sur l’ancienne piste du Wintercircus à Gand.', show_n: 'Wintercircus · Gand',
     note_b: '🪞 La vérité · Veritas · 🜁 air', note_p: 'Une courte note de recherche. Entropie, une preuve par comptage, et pourquoi certains états demandent au moins 18 coups.', note_n: '65 bits · ≥ 18 · vraie valeur 20',
     brain_b: '🪽 Le cerveau · Mercure · ✦ éther', brain_p: 'Des modèles d’IA gratuits de l’Est, un rôle chacun, qui pensent ensemble en public. Rejoins la liste d’attente.', brain_n: '24 modèles · zéro argent',
@@ -121,7 +121,7 @@ Object.assign(T, {
     closing: 'Connais-toi toi-même. Puis <a href="#top">descends dans la grotte</a> et demande.' },
   pt: { realms_t: 'Seis reinos. Um cubo.', realms_s: 'desliza. olha antes de entrar.',
     lab_b: '🦉 Um padrão · Atena · 🜃 terra', lab_p: 'R L R′ e L seguem caminhos diferentes e chegam ao mesmo estado. Prova-o e corre tu mesmo 10 000 baralhamentos.', lab_n: 'distância exatamente 1 · distâncias exatas até profundidade 4',
-    casino_b: '🎲 Sorte · Fortuna · 🜄 água', casino_p: 'Uma roleta de 54 autocolantes. As probabilidades são exatas. A casa joga 10 000 mãos e vês a sorte tornar-se lei.', casino_n: 'duas rotações ao acaso resolvem-no: 1/18',
+    simulation_b: '∿ Sorte · Fortuna · 🜄 água', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: 'duas rotações ao acaso resolvem-no: 1/18',
     show_b: '🍇 Um espetáculo · Dioniso · 🜂 fogo', show_p: 'O cubo como espetáculo de luz em roda, na velha pista do Wintercircus em Gante.', show_n: 'Wintercircus · Gante',
     note_b: '🪞 A verdade · Veritas · 🜁 ar', note_p: 'Uma nota de investigação curta. Entropia, uma prova por contagem e porque alguns estados precisam de pelo menos 18 movimentos.', note_n: '65 bits · ≥ 18 · valor real 20',
     brain_b: '🪽 O cérebro · Mercúrio · ✦ éter', brain_p: 'Modelos de IA gratuitos do Oriente, um papel cada, a pensar juntos em público. Entra na lista de espera.', brain_n: '24 modelos · zero dinheiro',
@@ -142,7 +142,7 @@ Object.assign(T, {
     closing: 'Conhece-te a ti mesmo. Depois <a href="#top">desce à gruta</a> e pergunta.' },
   de: { realms_t: 'Sechs Reiche. Ein Würfel.', realms_s: 'scroll. schau, bevor du eintrittst.',
     lab_b: '🦉 Ein Muster · Athene · 🜃 Erde', lab_p: 'R L R′ und L gehen verschiedene Wege und landen im selben Zustand. Beweise es, dann starte selbst 10.000 Verdrehungen.', lab_n: 'Abstand genau 1 · exakte Abstände bis Tiefe 4',
-    casino_b: '🎲 Glück · Fortuna · 🜄 Wasser', casino_p: 'Ein Roulette aus 54 Aufklebern. Die Quoten sind exakt. Das Haus spielt 10.000 Hände, und du siehst Glück zu Gesetz werden.', casino_n: 'zwei Zufallsdrehungen lösen ihn: 1/18',
+    simulation_b: '∿ Glück · Fortuna · 🜄 Wasser', simulation_p: 'Sample random cube turns and see how the observed frequencies converge.', simulation_n: 'zwei Zufallsdrehungen lösen ihn: 1/18',
     show_b: '🍇 Eine Show · Dionysos · 🜂 Feuer', show_p: 'Der Würfel als Lichtshow im Rund, in der alten Manege des Wintercircus in Gent.', show_n: 'Wintercircus · Gent',
     note_b: '🪞 Die Wahrheit · Veritas · 🜁 Luft', note_p: 'Eine kurze Forschungsnotiz. Entropie, ein Zählbeweis, und warum manche Zustände mindestens 18 Züge brauchen.', note_n: '65 Bit · ≥ 18 · wahrer Wert 20',
     brain_b: '🪽 Das Gehirn · Merkur · ✦ Äther', brain_p: 'Kostenlose KI-Modelle aus dem Osten, jedes mit einer Rolle, die öffentlich zusammen denken. Trag dich auf die Warteliste ein.', brain_n: '24 Modelle · null Geld',
@@ -177,7 +177,7 @@ const KEEPS = {
 const PANTHEON = [
   ['Apollo', 'Apollo', '🏛️', 'the portal: his oracle at Delphi', '#top'],
   ['Athena', 'Minerva', '🦉', 'a pattern: wisdom', 'lab'],
-  ['Tyche', 'Fortuna', '🎲', 'luck: the wheel', 'casino'],
+  ['Tyche', 'Fortuna', '∿', 'probability', 'simulation'],
   ['Dionysus', 'Bacchus', '🍇', 'the show: theatre', 'show'],
   ['Aletheia', 'Veritas', '🪞', 'the truth', 'note'],
   ['Hermes', 'Mercury', '🪽', 'the brain: messages between minds', '/the6cube/brein/'],
@@ -247,7 +247,7 @@ const draw = {
     c.fillStyle = CREAM + '.8)'; c.font = '13px ui-monospace,monospace'; c.fillText("R L R′", .3 * w, .22 * h); c.fillText('L', .47 * w, .98 * h - 4);
     c.strokeStyle = GOLD; c.beginPath(); c.arc(.85 * w, .45 * h, 9, 0, 7); c.stroke();
   },
-  casino(c, w, h, s) {                    // 54 slots, one ball
+  simulation(c, w, h, s) {                    // 54 slots, one ball
     const cx = w / 2, cy = h / 2, R = Math.min(w, h) * .4;
     for (let i = 0; i < 54; i++) { const a = i / 54 * 7 * .8976 + s * .3; c.fillStyle = COLORS[i % 6]; c.globalAlpha = .75; c.beginPath(); c.arc(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 3.2, 0, 7); c.fill(); }
     c.globalAlpha = 1; const b = -s * 1.1; c.fillStyle = GOLD; c.beginPath(); c.arc(cx + Math.cos(b) * R * .8, cy + Math.sin(b) * R * .8, 4.5, 0, 7); c.fill();
@@ -299,11 +299,11 @@ render(); all(); requestAnimationFrame(loop);
 
 // ---- new lines in all seven languages ----
 const MORE = {
-  en: { pi_p: 'Throw random points into a square. The share that lands inside the quarter circle tends to π/4. That is a Monte Carlo method, the same idea as the casino: chance, counted, becomes a constant.', pi_est: '{n} points · π ≈ {v} · off by {e}', credit: 'Paintings and engravings: public domain, via Wikimedia Commons.', g_top: 'Ask the cube. Or scroll, and I will show you around.', g_realms: 'Six doors. Hover one: each preview is the real thing, running.', g_phi: 'The sunflower obeys one angle: 137.5°. Nothing else.', g_pi: 'Every gold dot is a guess. Watch the guesses become π.', g_tiles: 'One of these is a myth. It says so itself.', g_pan: 'Every realm has a keeper, painted 500 years ago.', g_end: 'Back to the top: the oracle is waiting.' },
-  nl: { pi_p: 'Gooi willekeurige punten in een vierkant. Het deel dat in de kwartcirkel valt, gaat naar π/4. Dat is een Monte-Carlomethode, hetzelfde idee als het casino: toeval, geteld, wordt een constante.', pi_est: '{n} punten · π ≈ {v} · fout {e}', credit: 'Schilderijen en gravures: publiek domein, via Wikimedia Commons.', g_top: 'Vraag het de kubus. Of scroll, dan leid ik je rond.', g_realms: 'Zes deuren. Elke preview is het echte werk, live.', g_phi: 'De zonnebloem gehoorzaamt één hoek: 137,5°. Meer niet.', g_pi: 'Elk gouden punt is een gok. Kijk hoe de gokken π worden.', g_tiles: 'Eén hiervan is een mythe. Hij zegt het zelf.', g_pan: 'Elk rijk heeft een hoeder, 500 jaar geleden geschilderd.', g_end: 'Terug naar boven: het orakel wacht.' },
-  es: { pi_p: 'Lanza puntos al azar en un cuadrado. La parte que cae dentro del cuarto de círculo tiende a π/4. Es un método de Monte Carlo, la misma idea que el casino: el azar, contado, se vuelve una constante.', pi_est: '{n} puntos · π ≈ {v} · error {e}', credit: 'Pinturas y grabados: dominio público, vía Wikimedia Commons.', g_top: 'Pregunta al cubo. O desliza, y te enseño el camino.', g_realms: 'Seis puertas. Cada vista previa es lo real, funcionando.', g_phi: 'El girasol obedece a un solo ángulo: 137,5°. Nada más.', g_pi: 'Cada punto dorado es una apuesta. Mira cómo se vuelven π.', g_tiles: 'Uno de estos es un mito. Lo dice él mismo.', g_pan: 'Cada reino tiene un guardián, pintado hace 500 años.', g_end: 'Arriba: el oráculo espera.' },
-  fr: { pi_p: 'Lance des points au hasard dans un carré. La part qui tombe dans le quart de cercle tend vers π/4. C’est une méthode de Monte-Carlo, la même idée que le casino : le hasard, compté, devient une constante.', pi_est: '{n} points · π ≈ {v} · écart {e}', credit: 'Peintures et gravures : domaine public, via Wikimedia Commons.', g_top: 'Interroge le cube. Ou fais défiler, je te guide.', g_realms: 'Six portes. Chaque aperçu est la vraie chose, en marche.', g_phi: 'Le tournesol obéit à un seul angle : 137,5°. Rien d’autre.', g_pi: 'Chaque point doré est un pari. Regarde-les devenir π.', g_tiles: 'L’un d’eux est un mythe. Il le dit lui-même.', g_pan: 'Chaque royaume a un gardien, peint il y a 500 ans.', g_end: 'Remonte : l’oracle t’attend.' },
-  pt: { pi_p: 'Atira pontos ao acaso para um quadrado. A parte que cai dentro do quarto de círculo tende para π/4. É um método de Monte Carlo, a mesma ideia do casino: o acaso, contado, torna-se uma constante.', pi_est: '{n} pontos · π ≈ {v} · erro {e}', credit: 'Pinturas e gravuras: domínio público, via Wikimedia Commons.', g_top: 'Pergunta ao cubo. Ou desliza, e eu mostro-te o caminho.', g_realms: 'Seis portas. Cada pré-visualização é a coisa real, a funcionar.', g_phi: 'O girassol obedece a um só ângulo: 137,5°. Mais nada.', g_pi: 'Cada ponto dourado é uma aposta. Vê-as tornarem-se π.', g_tiles: 'Um destes é um mito. Ele próprio o diz.', g_pan: 'Cada reino tem um guardião, pintado há 500 anos.', g_end: 'Volta ao topo: o oráculo espera.' },
+  en: { pi_p: 'Throw random points into a square. The share that lands inside the quarter circle tends to π/4. That is a Monte Carlo method, the same idea as the simulation: chance, counted, becomes a constant.', pi_est: '{n} points · π ≈ {v} · off by {e}', credit: 'Paintings and engravings: public domain, via Wikimedia Commons.', g_top: 'Ask the cube. Or scroll, and I will show you around.', g_realms: 'Six doors. Hover one: each preview is the real thing, running.', g_phi: 'The sunflower obeys one angle: 137.5°. Nothing else.', g_pi: 'Every gold dot is a guess. Watch the guesses become π.', g_tiles: 'One of these is a myth. It says so itself.', g_pan: 'Every realm has a keeper, painted 500 years ago.', g_end: 'Back to the top: the oracle is waiting.' },
+  nl: { pi_p: 'Gooi willekeurige punten in een vierkant. Het deel dat in de kwartcirkel valt, gaat naar π/4. Dat is een Monte-Carlomethode, hetzelfde idee als het simulation: toeval, geteld, wordt een constante.', pi_est: '{n} punten · π ≈ {v} · fout {e}', credit: 'Schilderijen en gravures: publiek domein, via Wikimedia Commons.', g_top: 'Vraag het de kubus. Of scroll, dan leid ik je rond.', g_realms: 'Zes deuren. Elke preview is het echte werk, live.', g_phi: 'De zonnebloem gehoorzaamt één hoek: 137,5°. Meer niet.', g_pi: 'Elk gouden punt is een gok. Kijk hoe de gokken π worden.', g_tiles: 'Eén hiervan is een mythe. Hij zegt het zelf.', g_pan: 'Elk rijk heeft een hoeder, 500 jaar geleden geschilderd.', g_end: 'Terug naar boven: het orakel wacht.' },
+  es: { pi_p: 'Lanza puntos al azar en un cuadrado. La parte que cae dentro del cuarto de círculo tiende a π/4. Es un método de Monte Carlo, la misma idea que el simulation: el azar, contado, se vuelve una constante.', pi_est: '{n} puntos · π ≈ {v} · error {e}', credit: 'Pinturas y grabados: dominio público, vía Wikimedia Commons.', g_top: 'Pregunta al cubo. O desliza, y te enseño el camino.', g_realms: 'Seis puertas. Cada vista previa es lo real, funcionando.', g_phi: 'El girasol obedece a un solo ángulo: 137,5°. Nada más.', g_pi: 'Cada punto dorado es una apuesta. Mira cómo se vuelven π.', g_tiles: 'Uno de estos es un mito. Lo dice él mismo.', g_pan: 'Cada reino tiene un guardián, pintado hace 500 años.', g_end: 'Arriba: el oráculo espera.' },
+  fr: { pi_p: 'Lance des points au hasard dans un carré. La part qui tombe dans le quart de cercle tend vers π/4. C’est une méthode de Monte-Carlo, la même idée que le simulation : le hasard, compté, devient une constante.', pi_est: '{n} points · π ≈ {v} · écart {e}', credit: 'Peintures et gravures : domaine public, via Wikimedia Commons.', g_top: 'Interroge le cube. Ou fais défiler, je te guide.', g_realms: 'Six portes. Chaque aperçu est la vraie chose, en marche.', g_phi: 'Le tournesol obéit à un seul angle : 137,5°. Rien d’autre.', g_pi: 'Chaque point doré est un pari. Regarde-les devenir π.', g_tiles: 'L’un d’eux est un mythe. Il le dit lui-même.', g_pan: 'Chaque royaume a un gardien, peint il y a 500 ans.', g_end: 'Remonte : l’oracle t’attend.' },
+  pt: { pi_p: 'Atira pontos ao acaso para um quadrado. A parte que cai dentro do quarto de círculo tende para π/4. É um método de Monte Carlo, a mesma ideia do simulation: o acaso, contado, torna-se uma constante.', pi_est: '{n} pontos · π ≈ {v} · erro {e}', credit: 'Pinturas e gravuras: domínio público, via Wikimedia Commons.', g_top: 'Pergunta ao cubo. Ou desliza, e eu mostro-te o caminho.', g_realms: 'Seis portas. Cada pré-visualização é a coisa real, a funcionar.', g_phi: 'O girassol obedece a um só ângulo: 137,5°. Mais nada.', g_pi: 'Cada ponto dourado é uma aposta. Vê-as tornarem-se π.', g_tiles: 'Um destes é um mito. Ele próprio o diz.', g_pan: 'Cada reino tem um guardião, pintado há 500 anos.', g_end: 'Volta ao topo: o oráculo espera.' },
   de: { pi_p: 'Wirf zufällige Punkte in ein Quadrat. Der Anteil im Viertelkreis strebt gegen π/4. Das ist eine Monte-Carlo-Methode, dieselbe Idee wie das Casino: Zufall, gezählt, wird zur Konstante.', pi_est: '{n} Punkte · π ≈ {v} · Abweichung {e}', credit: 'Gemälde und Stiche: gemeinfrei, über Wikimedia Commons.', g_top: 'Frag den Würfel. Oder scroll, und ich führe dich herum.', g_realms: 'Sechs Türen. Jede Vorschau ist das Echte, live.', g_phi: 'Die Sonnenblume gehorcht einem Winkel: 137,5°. Sonst nichts.', g_pi: 'Jeder goldene Punkt ist ein Versuch. Sieh zu, wie sie π werden.', g_tiles: 'Eine davon ist ein Mythos. Sie sagt es selbst.', g_pan: 'Jedes Reich hat einen Hüter, vor 500 Jahren gemalt.', g_end: 'Nach oben: das Orakel wartet.' },
   zh: { pi_p: '往正方形里随机撒点。落在四分之一圆里的比例趋向 π/4。这就是蒙特卡洛方法，和赌场是同一个想法：偶然，被数清楚，就成了常数。', pi_est: '{n} 个点 · π ≈ {v} · 误差 {e}', credit: '油画与版画：公有领域，来自 Wikimedia Commons。', g_top: '去问魔方。或者往下滚，我带你看看。', g_realms: '六扇门。每个预览都是真东西，正在运行。', g_phi: '向日葵只服从一个角度：137.5°。仅此而已。', g_pi: '每个金点都是一次猜测。看它们变成 π。', g_tiles: '其中一个是神话。它自己说了。', g_pan: '每个国度都有守护者，画于 500 年前。', g_end: '回到顶部：神谕在等你。' },
 };
