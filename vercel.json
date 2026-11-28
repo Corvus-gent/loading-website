@@ -443,13 +443,13 @@
       "permanent": false
     },
     {
-      "source": "/support",
-      "destination": "/gabe/#vouch",
+      "source": "/donate",
+      "destination": "/support",
       "permanent": false
     },
     {
-      "source": "/support/",
-      "destination": "/gabe/#vouch",
+      "source": "/donate/",
+      "destination": "/support",
       "permanent": false
     },
     {
@@ -474,14 +474,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/donate",
-      "destination": "/public/gabe-support.html"
-    },
-    {
-      "source": "/donate/",
-      "destination": "/public/gabe-support.html"
-    },
     {
       "source": "/api/week-auth",
       "destination": "/api/stats?weekAuth=1"
