@@ -95,7 +95,7 @@ export function renderPage(model) {
   <link rel="stylesheet" href="/recap/recap.css"><script type="module" src="/recap/navigation.js"></script></head>
   <body><main><nav class="breadcrumbs" aria-label="Breadcrumb">${crumb.join(' <span aria-hidden="true">›</span> ')}</nav>
   <h1>${esc(title)}</h1><p class="muted">Europe/Brussels${model.snapshot?.config?.repo ? ' · GitHub metrics cover ' + esc(model.snapshot.config.repo) : ''}</p>
-  ${body}<footer>${link('/support', '> sudo support corvus  // goal: €1,000')}</footer></main></body></html>`;
+  ${body}<p>${link("/recap/chat" + (route ? "?period=" + encodeURIComponent(path.slice(7)) : ""), "Open Shared Brain Chat")}</p><footer>${link('/support', '> sudo support corvus  // goal: €1,000')}</footer></main></body></html>`;
 }
 
 export function imageSvg(model) {
