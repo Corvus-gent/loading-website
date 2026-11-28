@@ -8,7 +8,19 @@ const label = date => new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', time
 const datePath = date => '/recap/' + date;
 const hourPath = (date, slot) => datePath(date) + '/' + slot;
 const entryText = entry => ({ private: '🔒', empty: '🔒 — no entry', public: '🔓 ' + (entry?.line ?? ''), placeholder: '🔒 ' + (entry?.line ?? '') })[entry?.status ?? 'empty'];
-const count = value => value == null ? 'no data' : String(value);
+const count = value => value == null ? 'no data' : new Intl.NumberFormat('en-GB').format(value);
+const lines = activity => {
+  const { added, removed } = activity ?? {};
+  return `<section class="line-total" aria-label="Lines changed"><strong>Lines changed</strong>
+    <b>${count(added == null || removed == null ? null : added + removed)}</b>
+    <span><span class="added">${added == null ? 'no data' : '+' + count(added)}</span> added ·
+    <span class="removed">${removed == null ? 'no data' : '−' + count(removed)}</span> removed</span></section>`;
+};
+function socialStats(social) {
+  return `<p class="muted github-social">${link('https://github.com/Corvus-gent/loading-website/stargazers', '★ ' + count(social?.stars) + ' repo stars')}
+    · ${link('https://github.com/gabe-maxxing?tab=followers', count(social?.followers) + ' GitHub followers')}
+    · current totals</p>`;
+}
 const stats = activity => activity ?
   `<dl><div><dt>Commits</dt><dd>${count(activity.commits)}</dd></div><div><dt>PRs merged</dt><dd>${count(activity.prs)}</dd></div><div><dt>Files changed</dt><dd>${count(activity.files)}</dd></div><div><dt>Repositories</dt><dd>${esc(activity.repos.join(', ') || '—')}</dd></div></dl>` : '<p>no data</p>';
 const delta = (a, b) => a == null || b == null ? 'no data' : (a > b ? '+' : '') + (a - b);
@@ -36,7 +48,7 @@ function hourAdjacent(route, direction, addDays) {
   return hourPath(date, (direction < 0 ? localHours(date).at(-1) : localHours(date)[0]).key);
 }
 
-function weekBody({ route, week, line, snapshot, addDays, weekFor }) {
+function weekBody({ route, week, line, snapshot, social, addDays, weekFor }) {
   const dates = Array.from({ length: 7 }, (_, index) => addDays(route.monday, index));
   const days = dates.map(date => dayAnalysis(date, week.days[date], snapshot));
   const measured = days.some(day => day.activity || day.slots.some(slot => slot.active));
@@ -44,7 +56,7 @@ function weekBody({ route, week, line, snapshot, addDays, weekFor }) {
   const busiestHour = peak(days.flatMap(day => day.slots.map(slot => ({ ...slot, date: day.date }))), slot => sum(slot.activity) + Number(slot.entry.status === 'public'));
   const total = periodActivity(snapshot, route.monday, addDays(route.monday, 7));
   const previous = periodActivity(snapshot, addDays(route.monday, -7), route.monday);
-  return `<p class="tagline">${esc(line)}</p><p><strong>Goal</strong> ${esc(week.goal || '—')}</p>
+  return `${lines(total)}${socialStats(social)}<p class="tagline">${esc(line)}</p><p><strong>Goal</strong> ${esc(week.goal || '—')}</p>
   <p><strong>Progress</strong> ${week.progress == null ? 'no data' : week.progress + '%'} ${week.progress == null ? '' : `<progress max="100" value="${week.progress}"></progress>`}</p>
   <h2>Week analysis</h2>${stats(total)}
   <p>Busiest day · ${busiestDay ? link(datePath(busiestDay.date), label(busiestDay.date)) : 'no data'}</p>
@@ -60,7 +72,7 @@ function dayBody({ route, week, snapshot, addDays }) {
   const current = dayAnalysis(route.date, week.days[route.date], snapshot);
   const prior = addDays(route.date, -1);
   const previous = dayAnalysis(prior, null, snapshot);
-  return `<h2>Day analysis</h2>${stats(current.activity)}
+  return `${lines(current.activity)}<h2>Day analysis</h2>${stats(current.activity)}
   <p>Top repositories · ${esc(current.activity?.repos.join(', ') || 'no data')}</p>
   <p>Change vs ${link(datePath(prior), 'previous day')} · ${delta(current.activity?.commits, previous.activity?.commits)} commits · ${delta(current.activity?.prs, previous.activity?.prs)} merged PRs</p>
   <p>Focus blocks · ${current.blocks.length ? current.blocks.map(block => esc(`${block.first}–${block.last} (${block.hours} hours)`)).join(', ') : current.activity || current.slots.some(slot => slot.active) ? 'none recorded' : 'no data'}</p>
@@ -72,7 +84,7 @@ function dayBody({ route, week, snapshot, addDays }) {
 function hourBody({ route, week, snapshot, addDays }) {
   const slot = dayAnalysis(route.date, week.days[route.date], snapshot).slots.find(item => item.key === route.hour);
   const canShowStats = ['public', 'empty'].includes(slot.entry.status);
-  return `<p class="tagline">${esc(entryText(slot.entry))}</p>${canShowStats ? '<h2>Hour analysis</h2>' + stats(slot.activity) : ''}
+  return `<p class="tagline">${esc(entryText(slot.entry))}</p>${canShowStats ? lines(slot.activity) + '<h2>Hour analysis</h2>' + stats(slot.activity) : ''}
   ${navigation(hourAdjacent(route, -1, addDays), hourAdjacent(route, 1, addDays))}`;
 }
 
