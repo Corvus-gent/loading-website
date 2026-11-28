@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Shared Brain Chat | Corvus</title><link rel="stylesheet" href="/recap/recap.css"><script type="module" src="/recap/chat.js"></script></head>
+<body><main>
+<nav><a href="/recap">Recaps</a></nav>
+<h1>Shared Brain Chat</h1>
+<p>Choose a provider and add the context you want to send. Cloud requests go through Corvus to the selected provider. Ollama connects directly to this device.</p>
+<section aria-label="Connect a model">
+<label>Provider <select id="provider"><option value="openai">OpenAI</option><option value="claude">Claude</option><option value="deepseek">DeepSeek</option><option value="mistral">Mistral</option><option value="ollama">Ollama</option></select></label>
+<label>Model ID <input id="model" maxlength="100" required></label>
+<label id="key-row">API key <input id="key" type="password" autocomplete="off" maxlength="512"></label>
+<p id="ollama-help" hidden>Start Ollama locally with <code>OLLAMA_ORIGINS=https://corvus.gent</code> and enter an installed model ID.</p>
+</section>
+<section aria-label="Context">
+<label><input id="include-recap" type="checkbox" checked> Include public recap context</label>
+<p id="recap-status" role="status"></p>
+<label>Shared Brain notes <textarea id="notes" maxlength="12000" rows="4" placeholder="Paste context to share with the chosen model"></textarea></label>
+<div class="actions"><button id="copy">Copy context and chat</button><button id="share">Copy chat link</button><button id="clear">Clear chat</button></div>
+</section>
+<section><h2>Conversation</h2><ol id="messages" aria-live="polite"></ol>
+<form id="compose"><label>Message <textarea id="message" required maxlength="8000" rows="3"></textarea></label><button id="send">Send to model</button></form>
+<p id="status" role="status"></p></section>
+<footer><a href="/support">&gt; sudo support corvus  // goal: €1,000</a></footer>
+</main></body></html>

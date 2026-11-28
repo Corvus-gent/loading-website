@@ -481,6 +481,8 @@
     }
   ],
   "rewrites": [
+    {"source":"/recap/chat","destination":"/recap/chat.html"},
+    {"source":"/api/recap-chat","destination":"/api/stats?recapChat=1"},
     {"source": "/recap", "destination": "/api/stats?recap=page"},
     {"source": "/recap/:year([0-9]{4})/:week(w[0-9]{2})", "destination": "/api/stats?recap=page&period=:year/:week"},
     {"source": "/recap/:day([0-9]{4}-[0-9]{2}-[0-9]{2})/:hour([0-9]{2}(?:-2)?)", "destination": "/api/stats?recap=page&period=:day/:hour"},
