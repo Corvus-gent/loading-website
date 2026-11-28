@@ -45,7 +45,7 @@ function stats() {
   let log = []; try { log = JSON.parse(localStorage.getItem('cube-ab-log') || '[]'); } catch {}
   const rows = V.map(([k, n]) => { const e = log.filter(x => x.variant === k), ex = e.filter(x => x.type === 'exposure').length, ho = e.filter(x => x.type === 'hover').length, ch = e.filter(x => x.type === 'choose');
     const t = ch.map(x => x.ms).sort((a, b) => a - b), med = t.length ? Math.round(t[Math.floor(t.length / 2)] / 100) / 10 + ' s' : '—';
-    const doors = ['lab', 'casino', 'show', 'note'].map(d => ch.filter(x => x.door === d).length).join(' / ');
+    const doors = ['lab', 'simulation', 'show', 'note'].map(d => ch.filter(x => x.door === d).length).join(' / ');
     return `<tr><td>${k.toUpperCase()} · ${n}</td><td>${ex}</td><td>${ho}</td><td>${ch.length}</td><td>${ex ? Math.round(100 * ch.length / ex) + ' %' : '—'}</td><td>${med}</td><td>${doors}</td></tr>`; });
   document.getElementById('tbl').innerHTML = '<tr><th>variant</th><th>exposures</th><th>hovers</th><th>keuzes</th><th>keuze/exposure</th><th>mediane tijd tot keuze</th><th>patroon / geluk / voorstelling / waarheid</th></tr>' + rows.join('');
 }
