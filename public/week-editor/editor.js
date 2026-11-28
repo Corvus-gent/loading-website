@@ -21,6 +21,8 @@ function markDirty() {
 }
 function renderDay() {
   const data = day();
+  $('day-title').value = data.title ?? '';
+  $('day-goal').value = data.goal ?? '';
   $('route').value = data.route;
   $('note').value = data.note;
   $('events').replaceChildren(...data.events.map((event, index) => {
@@ -43,6 +45,7 @@ function renderDay() {
 }
 function apply(data) {
   revision = data.revision; draft = data.itinerary; dirty = false;
+  $('goal').value = draft.goal ?? '';
   $('title').value = draft.title; $('intro').value = draft.intro;
   $('reload').hidden = true; renderDay();
 }
@@ -65,8 +68,11 @@ $('verify').onsubmit = async e => {
   finally { button.disabled = false; }
 };
 $('day').onchange = renderDay;
-for (const key of ['title','intro','route','note']) {
-  $(key).oninput = () => { (['route','note'].includes(key) ? day() : draft)[key] = $(key).value; markDirty(); };
+for (const key of ['title', 'goal', 'intro']) {
+  $(key).oninput = () => { draft[key] = $(key).value; markDirty(); };
+}
+for (const [id, key] of [['day-title', 'title'], ['day-goal', 'goal'], ['route', 'route'], ['note', 'note']]) {
+  $(id).oninput = () => { day()[key] = $(id).value; markDirty(); };
 }
 $('add').onclick = () => {
   const events = day().events;

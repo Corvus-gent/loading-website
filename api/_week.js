@@ -11,14 +11,14 @@ function text(value, limit, required = false) {
 function itinerary(value) {
   if (!Array.isArray(value?.days) || value.days.length !== DAYS.length) throw new Error('invalid');
   return {
-    title: text(value.title, 160, true), intro: text(value.intro, 1200),
+    title: text(value.title, 160, true), intro: text(value.intro, 1200), goal: text(value.goal ?? "", 240),
     days: value.days.map(day => {
       if (!Array.isArray(day?.events) || day.events.length > 48) throw new Error('invalid');
       const events = day.events.map(event => {
         if (typeof event?.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(event.time)) throw new Error('invalid');
         return {time: event.time, text: text(event.text, 240, true)};
       }).sort((a, b) => a.time.localeCompare(b.time));
-      return {route: text(day.route, 300), note: text(day.note, 1600), events};
+      return {title: text(day.title ?? "", 160), goal: text(day.goal ?? "", 240), route: text(day.route, 300), note: text(day.note, 1600), events};
     })
   };
 }
