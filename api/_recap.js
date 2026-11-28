@@ -21,11 +21,34 @@ const readGlobal = async () => {
 };
 const mutation = req => req.headers['content-type']?.split(';')[0] === 'application/json' && okOrigin(req);
 
+let socialCache;
+async function githubSocial() {
+  if (socialCache?.until > Date.now()) return socialCache.result;
+  const getCount = async (path, key) => {
+    try {
+      const response = await fetch('https://api.github.com/' + path, {
+        headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(1800),
+      });
+      const value = response.ok && (await response.json())[key];
+      return Number.isSafeInteger(value) && value >= 0 ? value : null;
+    } catch { return null; }
+  };
+  const result = Promise.all([
+    getCount('repos/Corvus-gent/loading-website', 'stargazers_count'),
+    getCount('users/gabe-maxxing', 'followers'),
+  ]).then(([stars, followers]) => {
+    if (stars == null || followers == null) socialCache.until = Date.now() + 30000;
+    return { stars, followers };
+  });
+  socialCache = { result, until: Date.now() + 300000 };
+  return result;
+}
 export function createRecapHandler(deps = {}) {
   const isOwner = deps.authorized ?? authorized;
   const loadWeek = deps.readWeek ?? readWeek;
   const loadGlobal = deps.readGlobal ?? readGlobal;
   const save = deps.writeRecord ?? writeRecord;
+  const loadSocial = deps.social ?? githubSocial;
   const loadSnapshot = deps.snapshot ?? (async () => (await import('./_build-stats.js')).read());
   return async function recap(req, res) {
     res.setHeader('Cache-Control', 'no-store');
@@ -81,8 +104,11 @@ export function createRecapHandler(deps = {}) {
     const week = filterWeek(data.week, global);
     const line = tagline(effectiveLines(data.week, global), home ? now : route.monday);
     if (mode === 'json') return res.status(200).json({ week, tagline: line });
-    const snapshot = mode === 'image' || !route ? null : await loadSnapshot().catch(() => null);
-    const model = { route, week, line, snapshot, now, addDays, weekFor };
+    const [snapshot, social] = await Promise.all([
+      mode === 'image' || !route ? null : loadSnapshot().catch(() => null),
+      mode === 'page' && route?.kind === 'week' ? loadSocial().catch(() => null) : null,
+    ]);
+    const model = { route, week, line, snapshot, social, now, addDays, weekFor };
     if (mode === 'image') {
       res.setHeader('Content-Type', 'image/png');
       return res.status(200).send(await image(model));

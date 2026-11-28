@@ -17,6 +17,8 @@ export function activity(snapshot, start, end) {
       !(updated >= end && snapshot.commits?.some(row => Date.parse(row.date) <= start)))) return null;
   return {
     commits: commits?.length ?? null,
+    added: commits?.reduce((sum, commit) => sum + commit.added, 0) ?? null,
+    removed: commits?.reduce((sum, commit) => sum + commit.removed, 0) ?? null,
     prs: prs?.length ?? null,
     files: commits ? new Set(commits.flatMap(row => row.files)).size : null,
     repos: commits?.length || prs?.length ? [repo] : [],
