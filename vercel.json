@@ -481,6 +481,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/crow-code", "destination": "/public/crow-code/index.html"},
+    {"source": "/crow-code/", "destination": "/public/crow-code/index.html"},
     {"source":"/recap/chat","destination":"/recap/chat.html"},
     {"source":"/api/recap-chat","destination":"/api/stats?recapChat=1"},
     {"source": "/recap", "destination": "/api/stats?recap=page"},
