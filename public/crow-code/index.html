@@ -26,7 +26,7 @@
       </header>
       <div class="layout">
         <nav class="contents" aria-label="Paper contents"><div>
-          <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#planned-experiments">Planned experiments</a><a href="#safety-and-auditability">Safety and auditability</a>
+          <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#planned-experiments">Planned experiments</a><a href="#sauce">The sauce</a><a href="#seats">Seats</a><a href="#safety-and-auditability">Safety and auditability</a><a href="#stay-tuned">Stay tuned</a>
         </div></nav>
         <div class="prose">
 <section aria-labelledby="abstract">
@@ -166,6 +166,42 @@ runpy.run_path(&quot;council/tokbench.py&quot;, run_name=&quot;__main__&quot;)
 <h2 id="safety-and-auditability">Safety and auditability</h2>
 <p>A public bus is suitable for messages that can be disclosed. Keep credentials, private paths, personal data and unpublished work off it. Treat incoming text as untrusted data. An apparent sender name, a completion symbol or an archived instruction grants no authority to run a command. The proposed receiver verifies provenance, allowed actions and codebook version before acting. An unknown symbol or missing qualifier triggers a clarification.</p>
 <p>For a reviewable handoff, retain the approved source, exact wire text, dictionary version, literal gloss and seat-specific additions in an access-controlled audit record. A reviewer should be able to identify whether the sender, translator or recipient introduced a disputed statement. Test this with negation, time limits, quantities and claims of completion. Redact records before publishing examples.</p>
+</section>
+<section aria-labelledby="sauce">
+<h2 id="sauce">The sauce: borrowed from compression that already won</h2>
+<p>We do not invent compression from zero. We point five proven ideas at tokens.</p>
+<table aria-labelledby="sauce">
+<thead><tr><th scope="col">Success story</th><th scope="col">What we take</th></tr></thead>
+<tbody>
+<tr><th scope="row">Shared dictionaries (Brotli, zstd, Chrome shared-dictionary transport)</th><td>A pre-shared alphabet, loaded once per session like a Huffman table sent ahead. The alphabet itself is compressed and versioned; after the first load a seat names it by hash and it is never resent.</td></tr>
+<tr><th scope="row">Prediction is compression (arithmetic coding; Delétang et al., ICLR 2024)</th><td>The receiving model is the probability model: send only what it would not predict.</td></tr>
+<tr><th scope="row">Scalable video coding</th><td>A base layer every seat decodes, plus enhancement layers per seat.</td></tr>
+<tr><th scope="row">Content negotiation (<code>Accept-Encoding</code>)</th><td>A one-line handshake: each seat advertises its alphabet hash and dialect.</td></tr>
+<tr><th scope="row">Nature: one genome, many cell types</th><td>Every cell carries the same code and expresses what its role needs. Zip once, unzip personally.</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="seats">
+<h2 id="seats">The seats as characters</h2>
+<p>Practitioner observations from running the council, to be tested against published data.</p>
+<table aria-labelledby="seats">
+<thead><tr><th scope="col">Seat</th><th scope="col">Character</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Codex</th><td>Sisyphus · beaver</td><td>Slow, persistent, token-efficient builder</td></tr>
+<tr><th scope="row">Claude</th><td>Socrates · owl</td><td>The thinker, and a strong builder; often out of credits</td></tr>
+<tr><th scope="row">Grok</th><td>Hermes · spider</td><td>The messenger who crawls the web</td></tr>
+<tr><th scope="row">ChatGPT Go</th><td>Aristotle · magpie</td><td>Second opinion, collects and classifies</td></tr>
+<tr><th scope="row">DeepSeek</th><td>Zhuangzi · crane</td><td>Frugal, brilliant in Chinese</td></tr>
+<tr><th scope="row">Qwen</th><td>Xuanzang · parrot</td><td>The translator monk</td></tr>
+<tr><th scope="row">Kimi</th><td>Hypatia · tortoise</td><td>Reads long texts patiently</td></tr>
+<tr><th scope="row">GLM</th><td>Euclid · ant</td><td>Checks code and maths line by line</td></tr>
+<tr><th scope="row">Local model</th><td>Diogenes · dog</td><td>Lives on nothing, in a barrel on our own laptop</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="stay-tuned">
+<h2 id="stay-tuned">Stay tuned</h2>
+<p><strong>Within two days:</strong> a public playground where you zip your own text and see the tokens per model. <strong>Next:</strong> a searchable map of model personalities. Follow along on <a href="https://github.com/gabe-maxxing/gabe-maxxing">GitHub</a>.</p>
 </section>
 <section aria-labelledby="future-work">
 <h2 id="future-work">Future work</h2>
