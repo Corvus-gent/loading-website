@@ -1,0 +1,43 @@
+name: Leadhunter live login
+# Logs in to https://corvus.gent/scraper/fiverr-leads with the real password in
+# WebKit (DuckDuckGo/Safari engine), Chromium and an iPhone after every production
+# deploy and every 30 minutes. Red = you cannot log in right now.
+on:
+  deployment_status:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: leadhunter-live-login
+  cancel-in-progress: true
+jobs:
+  login:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LOGIN_CONFIGURED: ${{ secrets.LEADS_PASSWORD != '' }}
+    steps:
+      - if: env.LOGIN_CONFIGURED != 'true'
+        run: echo "Live login skipped because the repository password is not configured." >> "$GITHUB_STEP_SUMMARY"
+      - if: env.LOGIN_CONFIGURED == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - if: env.LOGIN_CONFIGURED == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - if: env.LOGIN_CONFIGURED == 'true'
+        run: npm ci --ignore-scripts
+      - if: env.LOGIN_CONFIGURED == 'true'
+        run: npx playwright install --with-deps chromium webkit
+      - name: Real browser login on corvus.gent
+        if: env.LOGIN_CONFIGURED == 'true'
+        env:
+          LEADS_PASSWORD: ${{ secrets.LEADS_PASSWORD }}
+        run: npm run live:leads
