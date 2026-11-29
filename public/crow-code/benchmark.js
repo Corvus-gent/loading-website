@@ -104,7 +104,7 @@ function mount(rows) {
       button.setAttribute('aria-pressed','false');
       button.style.setProperty('--tint',swatches[index % swatches.length]);
       button.title = 'Token ' + (index+1) + ' · ID ' + id + ' · UTF-8 bytes ' + hex;
-      button.setAttribute('aria-label',button.title);
+      button.setAttribute('aria-label',label + ' · ' + button.title);
       tiles.append(button);
     });
     rain.replaceChildren(tiles);
