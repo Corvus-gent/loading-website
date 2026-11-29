@@ -25,6 +25,7 @@ for (const [name,engine,options] of [
       const panel = page.locator('.donate');
       const links = panel.locator('a');
       const count = await links.count();
+      assert.equal((await panel.innerText()).includes('web checkout needs JavaScript'), !javaScriptEnabled);
       assert.equal(await panel.locator('button:disabled').count(), 0);
       for (const amount of ['€5','€20','€50']) {
         assert.equal(await panel.getByRole('link',{name:amount+' suggestion, open Buy Me a Coffee',exact:true}).getAttribute('href'),'https://buymeacoffee.com/gabe.maxxing');
