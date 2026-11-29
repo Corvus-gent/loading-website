@@ -1,9 +1,24 @@
 # Architecture
 
-This describes the combined code from PRs #70–#81, including their integration fixes.
-Corvus is static HTML with browser ES modules, Vercel middleware/functions and Redis.
-There is no SPA router. `vercel.json` sets the build command and URL rules;
-production branch tracking is a Vercel project setting.
+Corvus serves static HTML pages and browser ES modules alongside Vercel middleware and Node functions. Some HTML files are generated during deployment. The following entry points describe the current implementation.
+
+| When changing | Start here |
+| --- | --- |
+| Build steps and their execution order | [Build pipeline](../tools/site/build-all.mjs) and the `buildCommand` in [Vercel configuration](../vercel.json) |
+| Public navigation and page discovery | [Site builder](../tools/site/build.mjs), [route inventory](../tools/site/link-inventory.mjs) and [browser shell](../js/site/shell.js) |
+| Hostnames, redirects and feature URLs | [Middleware](../middleware.js), [rewrites](../vercel.json) and [API dispatch](../api/stats.js) |
+| Languages and route-specific language choices | [Language loader](../js/i18n/language.js) |
+| Reading access and session validation | [Page tiers](../js/site/page-tiers.js), [Legion access checks](../api/_legion/layers.js) and [sessions](../api/_session.js) |
+| The Court and portrait reporting | [Court handler](../api/_court/handler.js) and [entry, gallery and takedown tests](../tests/court.mjs) |
+| Responsive images | [Image build step](../tools/site/performance.mjs) and [regression tests](../tests/site/performance.mjs) |
+| CI commands and browser coverage | [Package scripts](../package.json), [CI](../.github/workflows/ci.yml) and [smoke checks](../.github/workflows/checks.yml) |
+
+## Integration notes from 13 November 2026
+
+The notes below describe an integration of PRs #70–#81 that the author tested locally on 13 November. They record that snapshot’s build order, features, checks and proposed maintenance workflow. Some changes have since landed separately. Check the current entry points above before using a historical command or file path.
+
+<details>
+<summary>Read the integration snapshot</summary>
 
 ## Folder map
 
@@ -244,3 +259,5 @@ hourly and manual triggers; `location.yml` manually commits `location.json` upda
    console errors and links. Add a regression test for meaningful new behavior.
 9. If announcing the change, update `data/daily-changelog.json`, its seven-language
    keys and retention test expectations, keeping 3–5 real entries.
+
+</details>
