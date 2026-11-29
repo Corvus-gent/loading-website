@@ -481,6 +481,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/support/rates",
+      "destination": "/api/stats?supportRates=1"
+    },
     {"source":"/recap/chat","destination":"/recap/chat.html"},
     {"source":"/api/recap-chat","destination":"/api/stats?recapChat=1"},
     {"source": "/recap", "destination": "/api/stats?recap=page"},

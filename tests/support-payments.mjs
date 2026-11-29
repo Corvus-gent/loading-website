@@ -3,7 +3,7 @@ import {mkdir, readFile} from 'node:fs/promises';
 import {chromium, devices, webkit} from 'playwright';
 
 const start = new URL('/support/', process.env.SUPPORT_URL || 'http://127.0.0.1:4761');
-const evidence = '.github/review/support-fix';
+const evidence = process.env.SUPPORT_EVIDENCE || '.github/review/support-fix';
 const destinations = new Set(['https://buymeacoffee.com/gabe.maxxing','https://revolut.me/gabe6maxxing']);
 const routes = JSON.parse(await readFile('vercel.json', 'utf8')).redirects;
 for (const path of ['/donate', '/donate/']) {
@@ -23,7 +23,7 @@ for (const [name,engine,options] of [
       await page.goto(start.href);
       if (!javaScriptEnabled) await page.screenshot({path:evidence+'/'+name+'.png',fullPage:true,animations:'disabled'});
       const panel = page.locator('.donate');
-      const links = panel.locator('a');
+      const links = panel.locator(':scope > a, :scope > p a, .donate-tools a');
       const count = await links.count();
       assert.equal(await panel.locator('button:disabled').count(), 0);
       for (const amount of ['€5','€20','€50']) {
