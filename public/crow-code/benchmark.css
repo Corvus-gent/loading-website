@@ -67,6 +67,10 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible { outline:2px
 #token-rain { display:flex; align-content:start; flex-wrap:wrap; gap:4px; padding:1rem; background:#15111c; border:1px solid var(--line); border-radius:.85rem; min-height:5.5rem }
 .token { border:0; border-radius:.28rem; font:600 .84rem/1.2 var(--mono); padding:.55rem .45rem; color:#130e19; background:var(--tint); cursor:pointer; overflow-wrap:anywhere }
 .token[aria-pressed="true"] { outline:2px solid white; outline-offset:1px }
+@media (prefers-reduced-motion:no-preference) {
+  #token-rain.entered .token { animation:settle-token .22s var(--arrival) backwards }
+  @keyframes settle-token { from { opacity:.1; transform:translateY(-.45rem) } to { opacity:1; transform:none } }
+}
 #token-detail { min-height:1.5em; overflow-wrap:anywhere }
 #brain-scene { position:relative; background:radial-gradient(ellipse at center,#281d36,#100d15 65%); border:1px solid var(--line); border-radius:1.1rem; overflow:hidden }
 #brain-map { width:100%; height:clamp(18rem,40vw,27rem); display:block }

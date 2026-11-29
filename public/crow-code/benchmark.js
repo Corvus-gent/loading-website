@@ -103,6 +103,7 @@ function mount(rows) {
       button.tabIndex = -1;
       button.setAttribute('aria-pressed','false');
       button.style.setProperty('--tint',swatches[index % swatches.length]);
+      button.style.setProperty('--arrival',Math.min(index,24) * 10 + 'ms');
       button.title = 'Token ' + (index+1) + ' · ID ' + id + ' · UTF-8 bytes ' + hex;
       button.setAttribute('aria-label',label + ' · ' + button.title);
       tiles.append(button);
@@ -142,6 +143,10 @@ function mount(rows) {
   draw();
   $('.explorer').hidden = false;
   revealRace(race,0.12);
+  const rainObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { rain.classList.add('entered'); rainObserver.disconnect(); }
+  });
+  rainObserver.observe(rain);
   wireDemo(byName.get('English'), byName.get('Crow code (zh)'));
   initBrain(motion);
 }

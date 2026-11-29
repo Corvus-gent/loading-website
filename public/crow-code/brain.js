@@ -18,6 +18,7 @@ export function initBrain(motion) {
   const pause = document.querySelector('#brain-pause');
   const toggle = document.querySelector('#brain-3d');
   const status = document.querySelector('#brain-status');
+  svg(map,'desc',{},'The orchestrator uses the ntfy bus to reach ' + seatNames.join(', ') + '.');
   let active=false, paused=false, space;
   function sync() {
     const running = active && !paused && !motion.matches && !document.hidden;
