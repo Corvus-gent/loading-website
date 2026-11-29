@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Recap editor | Corvus</title><link rel="stylesheet" href="/recap/recap.css"><script type="module" src="/public/recap-admin/editor.js"></script></head>
+<body><main>
+<h1>Recap editor</h1><a href="/recap">Public recaps</a>
+<form id="login"><label>Owner secret<input name="secret" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<section id="editor" hidden>
+<div class="actions"><button id="show-week">Edit recap</button><button id="show-global">Placeholders</button><button id="logout">Sign out</button></div>
+<section id="week-editor">
+<label>Week <input id="period" type="week"></label>
+<label>Week title <input id="title" maxlength="160"></label>
+<label>Goal <input id="goal" maxlength="240"></label>
+<label>Progress (%) <input id="progress" type="number" min="0" max="100"></label>
+<label><input id="useOwnList" type="checkbox"> Use own placeholder list</label>
+<label>Week placeholders, one per line <textarea id="lines" rows="4"></textarea></label>
+<label>Day <select id="day"></select></label>
+<label>Day title <input id="day-title" maxlength="160"></label>
+<h2>Hours</h2>
+<p>Select hours for bulk editing. Focus a row to use P for public, L for private, or H for placeholder.</p>
+<div class="actions"><label>From <select id="from"></select></label><label>To <select id="to"></select></label><button id="select-range">Select range</button></div>
+<div class="actions"><button data-bulk="public">🔓 Public</button><button data-bulk="private">🔒 Private</button><button data-bulk="placeholder">🎭 Placeholder</button></div>
+<div id="hours"></div>
+</section>
+<section id="global-editor" hidden>
+<h2>Placeholders</h2><label>Global list, one per line<textarea id="global-lines" rows="14"></textarea></label><button id="save-global">Save global list</button>
+</section>
+<section id="history-editor" hidden><h2>Field history</h2><ol id="history"></ol></section>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+</main></body></html>

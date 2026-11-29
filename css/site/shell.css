@@ -74,3 +74,5 @@ body.site-shell:has(.portal-sections){padding-top:0}
   .site-nav .site-mark img { width: 22px; height: 22px; }
   .arena .site-nav a.site-mark { font-size: 11px; letter-spacing: .04em; }
 }
+
+.site-nav .site-support-button{border:1px solid currentColor;border-radius:6px;padding:4px 8px}

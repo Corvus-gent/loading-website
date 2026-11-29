@@ -31,10 +31,10 @@ function page(title, content) {
 }
 
 const terms = `<section class="terms" id="rights"><h2>Rights &amp; page terms</h2>
-  <p>The Court is an independent Corvus studio project. Disney, Nintendo and The Pokémon Company have no affiliation with this gallery and have not endorsed it. Third-party characters, artwork and trademarks belong to their respective rights holders. Viewing this gallery grants no licence to reuse their work. Your legal rights are unaffected.</p>
-  <h3>From the studio</h3><p>I developed these sixteen portraits with Claude and Recraft. I’d love to talk to the Pokémon and Nintendo teams about a licensed collaboration. If you represent a studio or a creator whose work you recognise, my door is open. 😇 <span class="signature">— Gabe</span></p>
-  <h3>Raise a concern</h3><p>Email <a href="${reportLink('')}">${mailbox}</a> or use “Report artwork” beside a portrait. Include the image name or URL, the work you represent and the change you’re requesting. I review reports personally and can hide a portrait while we clarify permission.</p>
-  <p>If activated, the Corvus AI agent may flag objections from verified official rights-holder addresses and suggest a change. I decide whether to amend or remove the artwork.</p>
+  <p>The Court is an independent Corvus studio project. All sixteen portraits are original Corvus characters. Nintendo and The Pokémon Company have no affiliation with this gallery and have not endorsed it. Viewing this gallery grants no licence to reuse the portraits. Your legal rights are unaffected.</p>
+  <h3>From the studio</h3><p>I developed these sixteen portraits with Claude and Recraft. I’d love to talk to the Pokémon and Nintendo teams about licensing an official character for the Court. If you represent a studio or a creator whose work you recognise, my door is open. 😇 <span class="signature">— Gabe</span></p>
+  <h3>Raise a concern</h3><p>Email <a href="${reportLink('')}">${mailbox}</a> or use “Report artwork” beside a portrait. Include the image name or URL, the work concerned and the change you’re requesting. I hide a reported portrait within 48 hours while I review it and reply within 7 days.</p>
+  <p>Anyone can report — no proof of status needed. I decide whether to amend or remove the artwork.</p>
   <h3>Cookies on this page</h3><p>The gallery needs no cookies or tracking. The entry button acknowledges these page terms for this visit. <a href="https://corvus.gent/privacy/">Corvus privacy policy</a></p></section>`;
 
 function entrance() {
