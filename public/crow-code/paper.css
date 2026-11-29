@@ -43,6 +43,10 @@ h1 span { color: #d3c4e9 }
 .prose section + section { margin-top: 2.9rem }
 .prose h2 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 3vw, 2.4rem); line-height: 1.15; scroll-margin-top: 1rem }
 .prose p { margin: 0 0 1.1rem }
+.prose blockquote { margin: 1rem 0; padding: .75rem 1rem; border-left: 3px solid var(--purple) }
+.prose blockquote p { margin: 0 }
+.paper-table-scroll { overflow-x: auto }
+.paper-table-scroll:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
 .prose ol { padding-left: 1.65rem }
 .prose li { margin-bottom: .9rem; padding-left: .25rem }
 .prose li::marker { color: var(--gold); font-variant-numeric: tabular-nums }
@@ -55,12 +59,17 @@ th:first-child { text-align: left }
 tbody th { font-weight: 400 }
 tbody tr:nth-child(even) { background: #17121e }
 footer { border-top: 1px solid var(--purple); padding-bottom: 2rem }
+@media (min-width: 48.01rem) {
+  .contents div { max-height: calc(100vh - 2.5rem); overflow-y: auto }
+}
 @media (max-width: 48rem) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-top: 1.1rem }
   .contents div { display: flex; flex-wrap: wrap; gap: 0 1.1rem; border: 0; padding: 0; position: static }
   th,td { padding: .5rem .22rem }
   table { font-size: .9rem; table-layout: fixed }
   th:first-child { width: 33% }
+  .paper-table-scroll table { min-width: 34rem; table-layout: auto }
+  .paper-table-scroll th:first-child { width: auto }
 }
 @media print {
   :root { color-scheme: light; --text: #111; --ink: white; --muted: #444; --gold: #333; --purple: #777 }
