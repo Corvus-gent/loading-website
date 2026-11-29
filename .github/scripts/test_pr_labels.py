@@ -1,0 +1,57 @@
+import unittest
+
+from pr_labels import derived
+
+
+def example(**changes):
+    return {
+        "state": "OPEN", "isDraft": False, "baseRefName": "main", "changedFiles": 3,
+        "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": None,
+        "reviewRequests": {"totalCount": 0},
+        "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS", "contexts": {"totalCount": 2}}}}]},
+    } | changes
+
+
+class PullRequestLabels(unittest.TestCase):
+    triaged = {"type: fix", "area: platform", "priority: P2"}
+
+    def test_readiness_requires_positive_evidence(self):
+        self.assertEqual(derived(example(), "main", self.triaged), {"ready to merge", "ci: passing", "size: S"})
+        cases = [
+            ({"mergeable": "UNKNOWN"}, "merge: waiting"),
+            ({"mergeStateStatus": "BLOCKED"}, "merge: blocked"),
+            ({"mergeStateStatus": "BEHIND"}, "merge: update branch"),
+            ({"mergeStateStatus": "UNSTABLE"}, "merge: checks failing"),
+            ({"reviewDecision": "CHANGES_REQUESTED"}, "merge: needs review"),
+            ({"reviewRequests": {"totalCount": 1}}, "merge: needs review"),
+            ({"commits": {"nodes": []}}, "ci: no result"),
+            ({"commits": {"nodes": [{"commit": {"statusCheckRollup": None}}]}}, "ci: no result"),
+        ]
+        for change, expected in cases:
+            with self.subTest(change=change):
+                labels = derived(example(**change), "main", self.triaged)
+                self.assertIn(expected, labels)
+                self.assertNotIn("ready to merge", labels)
+
+    def test_independent_flags_and_manual_hold(self):
+        pr = example(isDraft=True, baseRefName="parent", mergeable="CONFLICTING")
+        self.assertEqual(derived(pr, "main", self.triaged),
+                         {"merge: conflicts", "ci: passing", "size: S", "flow: draft", "flow: stacked"})
+        for hold in ["hold: owner decision", "hold: closure review"]:
+            self.assertIn("merge: on hold", derived(example(), "main", self.triaged | {hold}))
+
+    def test_ci_changes_and_lifecycle(self):
+        pr = example()
+        for state, expected in [("FAILURE", "ci: failing"), ("ERROR", "ci: failing"), ("PENDING", "ci: pending")]:
+            pr["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["state"] = state
+            labels = derived(pr, "main", self.triaged)
+            self.assertIn(expected, labels)
+            self.assertNotIn("ready to merge", labels)
+        self.assertEqual(derived(example(state="MERGED"), "main", self.triaged), {"merge: merged"})
+        self.assertEqual(derived(example(state="CLOSED"), "main", self.triaged), {"merge: closed"})
+
+    def test_triage_and_size_boundaries(self):
+        self.assertIn("triage: needed", derived(example(), "main", set()))
+        self.assertIn("triage: needed", derived(example(), "main", self.triaged | {"priority: P1"}))
+        for count, size in [(5, "S"), (6, "M"), (25, "M"), (26, "L"), (99, "L"), (100, "XL")]:
+            self.assertIn("size: " + size, derived(example(changedFiles=count), "main", self.triaged))
