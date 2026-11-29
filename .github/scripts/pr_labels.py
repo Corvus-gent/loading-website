@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import subprocess
+import time
 from urllib.parse import quote, urlencode
 
 
@@ -86,7 +87,7 @@ PR_FIELDS = """
     number state isDraft baseRefName mergeable mergeStateStatus reviewDecision changedFiles
     reviewRequests(first: 1) { totalCount }
     labels(first: 100) { nodes { name } pageInfo { hasNextPage } }
-    commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 1) { totalCount } } } } }
+    commits(last: 1) { nodes { commit { oid statusCheckRollup { state contexts(first: 1) { totalCount } } } } }
 """
 OPEN = """
   query($owner:String!, $name:String!, $after:String) {
@@ -147,6 +148,25 @@ def pull_requests(repo, number):
         if not page["pageInfo"]["hasNextPage"]:
             return
         variables["after"] = page["pageInfo"]["endCursor"]
+
+
+def resolve_unknown(repo, pr):
+    if pr["state"] != "OPEN" or "UNKNOWN" not in (pr["mergeable"], pr["mergeStateStatus"]):
+        return pr
+    # Listing PRs can return UNKNOWN after a base push. Reading a PR by number
+    # asks GitHub to compute the test merge. Match the head before using it.
+    commits = pr["commits"]["nodes"]
+    head = commits[-1]["commit"]["oid"] if commits else None
+    for delay in (0, 1, 2):
+        if delay:
+            time.sleep(delay)
+        detail = api(f"repos/{repo}/pulls/{pr['number']}")
+        if detail["head"]["sha"] != head or detail["base"]["ref"] != pr["baseRefName"] or detail["state"] != "open":
+            return next(pull_requests(repo, pr["number"]))[1]
+        state = (detail.get("mergeable_state") or "unknown").upper()
+        if detail.get("mergeable") is not None and state != "UNKNOWN":
+            return pr | {"mergeable": "MERGEABLE" if detail["mergeable"] else "CONFLICTING", "mergeStateStatus": state}
+    return pr
 
 
 def ci_label(pr):
@@ -218,6 +238,7 @@ def targets(repo, number):
 
 def reconcile(repo, number=None, dry_run=False):
     for base, pr in targets(repo, number):
+        pr = resolve_unknown(repo, pr)
         endpoint = f"repos/{repo}/issues/{pr['number']}/labels"
         labels = {row["name"] for row in pr["labels"]["nodes"]}
         if pr["labels"]["pageInfo"]["hasNextPage"]:

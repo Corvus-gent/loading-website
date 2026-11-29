@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from pr_labels import derived
+from pr_labels import derived, resolve_unknown
 
 
 def example(**changes):
@@ -8,7 +9,7 @@ def example(**changes):
         "state": "OPEN", "isDraft": False, "baseRefName": "main", "changedFiles": 3,
         "mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN", "reviewDecision": None,
         "reviewRequests": {"totalCount": 0},
-        "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS", "contexts": {"totalCount": 2}}}}]},
+        "commits": {"nodes": [{"commit": {"oid": "head", "statusCheckRollup": {"state": "SUCCESS", "contexts": {"totalCount": 2}}}}]},
     } | changes
 
 
@@ -49,6 +50,16 @@ class PullRequestLabels(unittest.TestCase):
             self.assertNotIn("ready to merge", labels)
         self.assertEqual(derived(example(state="MERGED"), "main", self.triaged), {"merge: merged"})
         self.assertEqual(derived(example(state="CLOSED"), "main", self.triaged), {"merge: closed"})
+
+    def test_unknown_list_state_uses_individual_pr(self):
+        pr = example(number=175, mergeable="UNKNOWN", mergeStateStatus="UNKNOWN")
+        detail = {"state": "open", "head": {"sha": "head"}, "base": {"ref": "main"},
+                  "mergeable": False, "mergeable_state": "dirty"}
+        with patch("pr_labels.api", return_value=detail):
+            self.assertIn("merge: conflicts", derived(resolve_unknown("org/site", pr), "main", self.triaged))
+        with patch("pr_labels.api", return_value=detail | {"head": {"sha": "new"}}), \
+             patch("pr_labels.pull_requests", return_value=iter([("main", example(state="MERGED"))])):
+            self.assertEqual(resolve_unknown("org/site", pr)["state"], "MERGED")
 
     def test_triage_and_size_boundaries(self):
         self.assertIn("triage: needed", derived(example(), "main", set()))
