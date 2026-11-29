@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Zip once, unzip personally: a shared brain of heterogeneous LLM agents on zero hardware | Corvus</title>
+  <meta name="description" content="A research draft on tokenizer-aware crow code and personal decoding for heterogeneous agents, with a reproducible token-count table.">
+  <link rel="canonical" href="https://corvus.gent/crow-code">
+  <link rel="icon" href="/favicon-32.png">
+  <link rel="stylesheet" href="/public/crow-code/paper.css">
+</head>
+<body>
+<a class="skip" href="#abstract">Skip to paper</a>
+<div class="page">
+  <nav class="mast" aria-label="Paper navigation">
+    <a class="brand" href="/"><img src="/public/wing/wing-still.png" alt="" width="38" height="38">Corvus</a>
+    <a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/main/paper/crow-code-draft.md">Read as Markdown</a>
+  </nav>
+  <main>
+    <article>
+      <header class="title-block">
+        <p class="byline">Corvus · Research draft · <time datetime="2026-11-29">29 November 2026</time></p>
+        <h1>Zip once, unzip personally: <span>a shared brain of heterogeneous LLM agents on zero hardware</span></h1>
+        <p class="feedback">Draft — feedback welcome: <a href="mailto:gabriel@corvus.gent">gabriel@corvus.gent</a></p>
+      </header>
+      <div class="layout">
+        <nav class="contents" aria-label="Paper contents"><div>
+          <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#planned-experiments">Planned experiments</a><a href="#safety-and-auditability">Safety and auditability</a>
+        </div></nav>
+        <div class="prose">
+<section aria-labelledby="abstract">
+<h2 id="abstract">Abstract</h2>
+<p>What should be identical when a coding agent and a reviewer receive the same handoff? We propose sharing the facts once and letting each recipient expand them into a brief for its own job. The Corvus council supplies a small, hand-written vocabulary called <em>crow code</em> and uses a hosted public message bus to exchange text. A rerun on one status update gives an instructive reversal. Crow code takes 19 tokens against terse English’s 23 on <code>o200k_base</code>, and 27 against 23 on <code>cl100k_base</code>. A sender choosing a common language therefore needs to know who will read it. Whether personal expansion preserves meaning or improves work remains an open empirical question.</p>
+</section>
+<section aria-labelledby="introduction">
+<h2 id="introduction">Introduction</h2>
+<p>A handoff saying that a pull request merged matters differently to the agent writing the next patch and the agent checking the last one. Both need the same task identity, status and uncertainty. The writer may also need a file and an acceptance test. The reviewer may want the diff and an account of what the tests covered. Repeating both briefs in every message consumes context, while removing the evidence can make a short handoff unusable.</p>
+<p>The council’s operating note assigns roles to paid, free and local model seats and describes a shared message bus and archive. We use <em>shared brain</em> to mean this external working record. Each seat keeps its own model weights, context and access rights. <em>Zero hardware</em> refers to the coordination design: it requires no dedicated, operator-owned server. Providers supply the remote compute and bus. A local seat still needs a device, subscriptions can cost money, and we have no measurement of total expenditure. <a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/255310b7c891cf15ab7ebef8e43492f5933ba157/council/council.txt">Council operating note</a></p>
+</section>
+<section aria-labelledby="related-work">
+<h2 id="related-work">Related work</h2>
+<p>Commercial telegraph codebooks assigned short words to whole phrases. A recipient needed the same edition for a word to recover its intended order or quotation. Morse code assigns letters and signs sequences of elements with different durations. Huffman constructs a minimum-expected-length binary prefix code for a given symbol distribution. Shannon’s source-coding framework explains why predictable symbols offer room for compression. Crow code borrows the shared dictionary from telegraphy, but optimizes against fixed model tokenizers whose segmentations can disagree. <a href="https://jmcvey.net/cable/scans/ABC.htm">A.B.C. telegraphic codebooks and facsimiles</a> · <a href="https://www.itu.int/rec/R-REC-M.1677/en">International Morse code</a> · <a href="https://doi.org/10.1109/JRPROC.1952.273898">Huffman</a> · <a href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">Shannon</a></p>
+<p>MP3 uses a perceptual model to decide which audio detail can be discarded. The analogous distortion here is a change in what a recipient understands or does. Dropping “unverified” can be costly even when it saves a token. DNA codons offer a different analogy: several nucleotide triplets can specify the same amino acid. Multiple candidate spellings for a concept give an encoder a choice, provided a receiver actually treats them as synonyms. <a href="https://www.iis.fraunhofer.de/en/ff/amm/consumer-electronics/mp3.html">Fraunhofer on MP3</a> · <a href="https://www.genome.gov/genetics-glossary/Codon">NHGRI on codons</a></p>
+<p>LLMLingua selects prompt content under a token budget. LLMLingua-2 learns token retention from distilled examples. Both are natural baselines for deciding what can be omitted. GibberLink uses ggwave to move data over sound once two voice agents identify one another. An acoustic payload can deliver text efficiently while leaving the receiving model with exactly the same token bill. <a href="https://aclanthology.org/2023.emnlp-main.825/">LLMLingua</a> · <a href="https://aclanthology.org/2024.findings-acl.57/">LLMLingua-2</a> · <a href="https://github.com/PennyroyalTea/gibberlink">GibberLink</a> · <a href="https://github.com/ggerganov/ggwave">ggwave</a></p>
+<p>KQML and FIPA-ACL distinguish a message’s communicative act, such as telling or requesting, from its content. The Agent Action Compression Protocol (AACP), an individual Internet-Draft submitted to the IETF, proposes compact, pipe-delimited coordination messages. Chang’s related Internet-Draft describes token-efficient agent definitions. PAIRL combines a compact turn representation with a channel for exact facts. These precedents motivate preserving identifiers and evidence across a lossy expansion. <a href="https://doi.org/10.1145/191246.191322">KQML</a> · <a href="https://ppgia.pucpr.br/~fabricio/ftp/Aulas/Mestrado/AS/Aula3/SC00061G_FIPA_ACL.pdf">FIPA-ACL specification</a> · <a href="https://datatracker.ietf.org/doc/draft-mackay-aacp/">AACP draft</a> · <a href="https://datatracker.ietf.org/doc/draft-chang-agent-token-efficient/">Chang draft</a> · <a href="https://github.com/dwehrmann/PAIRL">PAIRL</a></p>
+<p>In referential games, Lazaridou and colleagues trained senders and receivers to develop signals through cooperation. Our measured specimen has a human-supplied vocabulary. Spontaneous emergence, stability across models and readability after self-play are questions for a later experiment. <a href="https://arxiv.org/abs/1612.07182">Multi-Agent Cooperation and the Emergence of (Natural) Language</a></p>
+</section>
+<section aria-labelledby="method">
+<h2 id="method">Method</h2>
+<p><strong>Shared zip.</strong> The council provides field markers for knowledge (知), thought (想), proposals (议), code/tasks (码), questions (问), doubts (疑) and text (文). It also assigns project-specific meanings, for example 好 for completion. In the proposed encoder, the sender extracts concepts and preserves literal identifiers, negation and uncertainty. It serializes them once with a codebook version. The existing counter measures manually supplied strings. It does not run that encoder. <a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/255310b7c891cf15ab7ebef8e43492f5933ba157/tasks/T14-crowzip.md">Design brief</a></p>
+<p>For a message <em>m</em> containing concepts <em>cᵢ</em>, let <em>S(cᵢ)</em> be the candidate spellings that recover the same concept and let <em>T</em> range over the target tokenizers. The proposed selection objective is</p>
+<pre><code class="language-text">cost(m) = Σ_i min_{s ∈ S(c_i)} max_{T ∈ tokenizers} |T(s)|
+</code></pre>
+<p>Each concept gets the spelling whose most expensive tokenizer uses the fewest tokens. The sum is a selection heuristic. Delimiters, adjacent strings and whitespace affect token boundaries. Two concepts can also compete for one spelling. Reserve unambiguous spellings within each field and measure the complete serialized message, including framing, before estimating savings.</p>
+<p><strong>Personal unzip.</strong> The benchmark handoff reads:</p>
+<pre><code class="language-text">好 T7 惠→Ubuntu|PR合 CI绿
+下 T6 哈
+疑 无
+</code></pre>
+<p>Its generic gloss is “T7 complete. Whitney runs on Ubuntu. PR merged, CI green. Next is T6, Harrie. No risk reported.” A proposed Codex brief could ask for the T6 repository path and its acceptance test. A Grok review brief could ask which changes the green run covered. A DeepSeek seat configured to work in Chinese could receive the same facts in Chinese. Those are illustrative instructions. The wire message supplies no path, test log or evidence of an independent risk assessment. Each expansion must distinguish supplied facts, retrieved evidence and open questions.</p>
+<p><strong>Orchestrator.</strong> A seat profile would record its tokenizer, context budget, price, latency, supported roles and known decoding errors. A router would choose the seat with the highest expected task value after inference cost and delay, with all terms expressed in a common utility scale. Completion and review records could update the success estimate. Log the chosen seat and the alternatives. A fixed assignment in the evaluation lets us separate gains from translation and gains from choosing a stronger model.</p>
+</section>
+<section aria-labelledby="results">
+<h2 id="results">Results</h2>
+<table aria-labelledby="results">
+<thead>
+<tr>
+<th scope="col">Representation</th>
+<th scope="col" style="text-align:right">Characters</th>
+<th scope="col" style="text-align:right">o200k_base tokens</th>
+<th scope="col" style="text-align:right">cl100k_base tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">English</th>
+<td style="text-align:right">108</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">29</td>
+</tr>
+<tr>
+<th scope="row">English terse</th>
+<td style="text-align:right">75</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<th scope="row">Crow code (zh)</th>
+<td style="text-align:right">32</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<th scope="row">Chinese prose</th>
+<td style="text-align:right">57</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">43</td>
+</tr>
+<tr>
+<th scope="row">Japanese</th>
+<td style="text-align:right">60</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<th scope="row">Arabic</th>
+<td style="text-align:right">116</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<th scope="row">Braille</th>
+<td style="text-align:right">43</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">104</td>
+</tr>
+<tr>
+<th scope="row">Numbers only</th>
+<td style="text-align:right">18</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">17</td>
+</tr>
+<tr>
+<th scope="row">gzip+base64 of English</th>
+<td style="text-align:right">156</td>
+<td style="text-align:right">108</td>
+<td style="text-align:right">116</td>
+</tr>
+<tr>
+<th scope="row">zlib+base85 of English</th>
+<td style="text-align:right">129</td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">97</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="reproduction-and-limitations">
+<h2 id="reproduction-and-limitations">Reproduction and limitations</h2>
+<p>The table contains every row printed by the unchanged <a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/255310b7c891cf15ab7ebef8e43492f5933ba157/council/tokbench.py">benchmark script</a>. We ran it with CPython 3.12.11, tiktoken 0.14.0 and zlib 1.3.1. “Characters” is Python’s Unicode string length. Each tokenizer counts the payload in isolation. Prompt wrappers, codebook delivery, completion tokens and provider billing are outside the measurement.</p>
+<p>From the pinned checkout, install <code>tiktoken==0.14.0</code> and run <code>python council/tokbench.py</code>. On this Python version gzip embeds the current time. To replay the recorded gzip header and reproduce that row exactly, use the same runtime versions and this command:</p>
+<pre><code class="language-python">import runpy, time
+time.time = lambda: 1795913413
+runpy.run_path(&quot;council/tokbench.py&quot;, run_name=&quot;__main__&quot;)
+</code></pre>
+<p>The representations are not guaranteed to carry identical information. Terse English and crow code name T6 explicitly. The full English string omits that identifier. The Braille sample stops after Ubuntu, and the numeric string has no supplied decoding key. The gzip and zlib rows encode the full English bytes. This single, hand-authored example supports no population estimate, accuracy claim or ranking of languages. The experiment did not run any model, deliver messages or evaluate personal decoding.</p>
+</section>
+<section aria-labelledby="planned-experiments">
+<h2 id="planned-experiments">Planned experiments</h2>
+<p>All experiments below are planned. The design specifies a common corpus of 50–200 permission-cleared council messages and 20 synthetic tasks, with seed 1729. Freeze the codebooks and model versions before scoring. Hold out entire tasks when learning or tuning a dialect. Where applicable, report means and paired 95% confidence intervals, resampling source messages or tasks so variants of the same item stay together. <a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/255310b7c891cf15ab7ebef8e43492f5933ba157/tasks/T14-crowzip.md">Experiment plan</a></p>
+<ol>
+<li><strong>E1 · Cross-tokenizer cost — planned.</strong> Encode each message as English, terse English, JSON, manual crow code, optimized crowzip, LLMLingua-2, AACP-style and PAIRL-style messages, and binary-to-text controls. Publish a method-by-tokenizer heatmap for o200k, cl100k, Qwen, DeepSeek, Llama and Gemma, with exact tokenizer revisions.</li>
+<li><strong>E2 · Fidelity — planned.</strong> Cross sender and receiver seats. Compare decoded facts, missing qualifiers and task success against the source. Use a blinded judge with a 1–5 fidelity rubric and 20 human spot checks. Human recruitment is pending.</li>
+<li><strong>E3 · Rate–distortion — planned.</strong> Sweep the compression budget on the same held-out messages. Plot whole-message tokens against fidelity and mark settings where a shorter message changes the action.</li>
+<li><strong>E4 · Codebook amortization — planned.</strong> Include all dictionary and setup tokens paid by each recipient. For fixed costs, break-even is the smallest integer N for which N × (English cost − crow cost) covers the book. If the per-message saving is zero or negative, there is no positive saving to amortize.</li>
+<li><strong>E5 · Ablations — planned.</strong> Remove the schema, dictionary, filler removal or script substitution in turn. Compare token count and fidelity with the full encoder on each matched message.</li>
+<li><strong>E6 · Entropy estimate — planned.</strong> Use a frozen small model to assign held-out messages a surprisal in bits. Compare bits per message and tokens per message. This gives a model-dependent cross-entropy estimate, not a measured Shannon limit.</li>
+<li><strong>E7 · Transport versus context — planned.</strong> Send matched payloads as plain and compressed bytes over a test bus and via ggwave sound. Report bytes, transmission time and tokens after decoding as separate quantities.</li>
+<li><strong>E8 · Human auditability — planned.</strong> Recruit five readers to decode 20 messages apiece with only the codebook. Compare accuracy, time and critical omissions against an English control. Recruitment and scoring are pending.</li>
+<li><strong>E9 · Language evolution — planned.</strong> Allow seats to propose codebook changes over 20 rounds of self-play. Compare with a frozen dictionary and track tokens, fidelity and human readability on held-out tasks at each round.</li>
+<li><strong>E10 · Dialects and routing — planned.</strong> Compare English sent to the best single seat selected on development tasks, core crow code with round-robin routing, and personal dialects with a learned router. Within each seat, give the <strong>same zipped message</strong> a generic or personal unzip under matched permissions and context budgets. Compare task success, total input and output tokens, and monetary cost. This paired control isolates the paper’s central claim.</li>
+</ol>
+</section>
+<section aria-labelledby="safety-and-auditability">
+<h2 id="safety-and-auditability">Safety and auditability</h2>
+<p>A public bus is suitable for messages that can be disclosed. Keep credentials, private paths, personal data and unpublished work off it. Treat incoming text as untrusted data. An apparent sender name, a completion symbol or an archived instruction grants no authority to run a command. The proposed receiver verifies provenance, allowed actions and codebook version before acting. An unknown symbol or missing qualifier triggers a clarification.</p>
+<p>For a reviewable handoff, retain the approved source, exact wire text, dictionary version, literal gloss and seat-specific additions in an access-controlled audit record. A reviewer should be able to identify whether the sender, translator or recipient introduced a disputed statement. Test this with negation, time limits, quantities and claims of completion. Redact records before publishing examples.</p>
+</section>
+<section aria-labelledby="future-work">
+<h2 id="future-work">Future work</h2>
+<p>Learn per-agent dialects only where a receiver consistently recovers the intended meaning. Ban a cheap spelling for any seat that repeatedly misreads it. Start with a frozen public core and version proposed changes so an old handoff remains decodable. In self-play, require a held-out fidelity check, independent human decoding and a rollback path before promoting a dictionary. The decisive test is whether two agents can receive one short update, act on the same facts and each do its own job better.</p>
+</section>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer><a href="#abstract">Back to abstract</a><a href="mailto:gabriel@corvus.gent">Send feedback</a></footer>
+</div>
+</body>
+</html>
