@@ -1,11 +1,13 @@
 // - stats.corvus.gent serves the stats pages at clean URLs; corvus.gent/stats redirects there
 // - curl / wget / scripts get counted, and curling the homepage gets a little reply
+import { channelInvite } from './the6cube-invites.js';
+import { cubeGate } from './the6cube-gate.js';
 import {tierPath} from './js/site/page-tiers.js';
 import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -32,11 +34,39 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
+    return Response.redirect('https://corvus.gent/admin/recap', 308);
+  }
+  const invite = channelInvite(url);
+  if (invite) return Response.redirect(invite, 307);
+  if (url.pathname.startsWith('/lend-api/')) {
+    const route = url.pathname.slice('/lend-api'.length);
+    const methods = { '/stats': 'GET', '/lend': 'POST', '/revoke': 'POST' };
+    const headers = { 'cache-control': 'no-store' };
+    if (!Object.hasOwn(methods, route)) return new Response(null, { status: 404, headers });
+    if (request.method !== methods[route]) return new Response(null, { status: 405, headers });
+    const origin = process.env.LEND_URL || '';
+    if (!/^https:\/\/corvus-lend\.[a-z0-9-]+\.workers\.dev\/?$/.test(origin)) {
+      return Response.json({ error: 'key lending is temporarily unavailable' }, { status: 503, headers });
+    }
+    const upstream = new Headers();
+    for (const name of ['content-type', 'origin']) {
+      if (request.headers.has(name)) upstream.set(name, request.headers.get(name));
+    }
+    return rewrite(new URL(route, origin), { headers, request: { headers: upstream } });
+  }
+  if (url.pathname === '/the6cube' || url.pathname.startsWith('/the6cube/')) {
+    return cubeGate(request).then(gated => gated || routeRequest(request, url));
+  }
+  return routeRequest(request, url);
+}
+
+function routeRequest(request, url) {
   // Filesystem assets can win over rewrites: never serve the seed or templates.
   if (url.pathname === '/data/warm-contacts.json' || /^\/api\/_leads(?:\/|$)/.test(url.pathname)) {
     return new Response(null, { status:404, headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'} });
   }
-  if (/^\/api\/_openrisk(?:\/|$)/.test(url.pathname)) {
+  if (/^\/api\/_(?:openrisk|court)(?:\/|$)/.test(url.pathname)) {
     return new Response(null, { status:404, headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'} });
   }
   if (/^\/project-cto(?:\/|$)/.test(url.pathname)) {

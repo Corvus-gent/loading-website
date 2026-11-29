@@ -1,0 +1,114 @@
+/* The stack's language tiles, measured lanes and ritual palette share one surface. */
+:root {
+  --line: #3a2c4d;
+  --lav: #cab5e7;
+  --dim: #b9adc7;
+  --serif: "Bodoni Moda", Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+[hidden] { display:none !important }
+.mast-links,.brain-controls { display:flex; flex-wrap:wrap; align-items:center; gap:1rem }
+.mast-links a,.section-bar>a { color:var(--muted); font: .86rem var(--mono) }
+.bench-hero { display:grid; grid-template-columns:1.2fr .85fr; align-items:center; gap:1.5rem; padding:clamp(2rem,4vw,4.5rem) 0 2rem }
+.eyebrow,.signal,.figure-note,.rain-tools,.quiet-button,.models button { font-family:var(--mono) }
+.eyebrow,.signal { text-transform:uppercase; font-size:.76rem; letter-spacing:.13em; font-weight:600 }
+.eyebrow { margin:0 0 .95rem; color:var(--lav) }
+.eyebrow span { margin:0 .28rem; color:var(--purple) }
+.bench-hero h1 { font-size:clamp(3rem,6.4vw,6.3rem); line-height:.98; letter-spacing:-.055em }
+.bench-hero h1 em { color:var(--gold); font-weight:inherit }
+.subtitle { max-width:36ch; margin:1rem 0 .6rem; color:var(--text); font-size:clamp(1.05rem,1.6vw,1.3rem); line-height:1.34 }
+.bench-hero .byline,.figure-note { font-size:.87rem; color:var(--muted) }
+.hero-measure { display:flex; position:relative; isolation:isolate; flex-direction:column; justify-content:center; align-items:center; min-height:16rem; border:1px solid var(--line); border-radius:1.1rem; overflow:hidden; background:radial-gradient(ellipse at center,#2a1c3d 0%,#16101f 48%,var(--ink) 90%); text-align:center }
+.hero-measure::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.32; background-image:radial-gradient(#9584a8 .8px,transparent 1px); background-size:9px 9px; mask-image:linear-gradient(90deg,black,transparent 70%,black) }
+.packet { width:56%; height:9.5rem; overflow:visible }
+.packet-core { transform-box:fill-box; transform-origin:center; animation:suspend 6s ease-in-out 2 }
+.orbit { fill:none; stroke:var(--gold); stroke-width:.8; stroke-dasharray:2 4; opacity:.7 }
+.hero-measure>div { padding-bottom:1rem }
+.hero-measure .eyebrow { display:block; margin:0; color:var(--muted) }
+.hero-measure strong { display:block; font:700 3.3rem/.98 var(--serif); color:var(--gold) }
+.hero-measure strong span { font-size:.59em }
+.hero-measure small { color:var(--muted) }
+@keyframes suspend { 50% { transform:translateY(-4px) rotate(-2deg) } }
+.bench-section,.transmission { border-top:1px solid var(--line); padding:1.7rem 0 2.1rem }
+.bench-section>p { margin:.35rem 0 1.1rem; color:var(--muted) }
+.section-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1rem }
+.section-bar h2 { font-size:clamp(1.65rem,3vw,2.55rem); line-height:1.12; margin:0 }
+.quiet-button,.models button,select { min-height:2.75rem; color:var(--text); font-size:.87rem; border:1px solid var(--line); border-radius:.55rem; background:#1c1525; padding:.45rem .8rem; cursor:pointer }
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+.quiet-button:hover,.models button:hover { border-color:var(--lav) }
+.wire { display:grid; grid-template-columns:1fr 1fr; margin:1rem 0; background:#15111c; border:1px solid var(--line); border-radius:1rem; overflow:hidden }
+.wire-side { padding:clamp(.9rem,2.2vw,1.7rem); min-width:0 }
+.wire-side p { max-width:42ch; margin:.8rem 0 0; line-height:1.5 }
+.wire-output { background:linear-gradient(110deg,#241a32,#18121f); border-left:1px solid var(--line) }
+.signal { color:var(--lav); display:flex; align-items:center; justify-content:space-between; gap:.5rem }
+.signal b { text-transform:none; font-variant-numeric:tabular-nums; letter-spacing:0; color:var(--gold) }
+.wire-output pre { margin:.8rem 0 0; border:0; padding:0; background:transparent; font:1rem/1.65 var(--mono); color:#ffe19b }
+.brief-label { margin:1.25rem 0 .65rem }
+.briefs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.briefs .mono,.planned-tiles .mono { width:2.6rem; height:2.6rem; font-size:1.03rem; border-radius:.65rem; box-shadow:none }
+.briefs .lang { gap:.7rem }
+.briefs .lang p { font-size:.92rem }
+.wire-running #wire-message { animation:wire-in .9s cubic-bezier(.2,.8,.2,1) both }
+.wire-running .briefs .lang { animation:open-brief .36s .9s both }
+.wire-running .briefs .lang:nth-child(2) { animation-delay:1.05s }
+.wire-running .briefs .lang:nth-child(3) { animation-delay:1.20s }
+@keyframes wire-in { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
+@keyframes open-brief { from { opacity:.1; transform:translateY(.45rem) } to { opacity:1; transform:none } }
+.models { display:inline-flex; gap:2px; background:#1b1523; border:1px solid var(--line); border-radius:.65rem; padding:2px }
+.models button { border:0; background:transparent; min-height:2.5rem; min-width:4.2rem }
+.models button[aria-pressed="true"] { background:#423052; color:#ffe3a0 }
+.lane { grid-template-columns:minmax(7rem,10rem) minmax(0,1fr) 3.2rem }
+.lane.lowest .who { color:var(--gold); font-weight:700 }
+.bench-section .figure-note { margin:.8rem 0 0; font-size:.83rem }
+.rain-tools { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.5rem; margin:1rem 0 }
+.rain-tools select { margin-left:.3rem; max-width:100% }
+.rain-tools strong { color:var(--gold); font-size:.9rem }
+#rain-source { margin:.65rem 0; font:1rem/1.55 var(--mono); color:#d9cbe8; overflow-wrap:anywhere }
+#token-rain { display:flex; align-content:start; flex-wrap:wrap; gap:4px; padding:1rem; background:#15111c; border:1px solid var(--line); border-radius:.85rem; min-height:5.5rem }
+.token { border:0; border-radius:.28rem; font:600 .84rem/1.2 var(--mono); padding:.55rem .45rem; color:#130e19; background:var(--tint); cursor:pointer; overflow-wrap:anywhere }
+.token[aria-pressed="true"] { outline:2px solid white; outline-offset:1px }
+@media (prefers-reduced-motion:no-preference) {
+  #token-rain.entered .token { animation:settle-token .22s var(--arrival) backwards }
+  @keyframes settle-token { from { opacity:.1; transform:translateY(-.45rem) } to { opacity:1; transform:none } }
+}
+#token-detail { min-height:1.5em; overflow-wrap:anywhere }
+#brain-scene { position:relative; background:radial-gradient(ellipse at center,#281d36,#100d15 65%); border:1px solid var(--line); border-radius:1.1rem; overflow:hidden }
+#brain-map { width:100%; height:clamp(18rem,40vw,27rem); display:block }
+#brain-map text { font-family:var(--mono); fill:var(--text); font-size:11px; paint-order:stroke; stroke:#15101c; stroke-width:2px }
+#brain-map>text { font-size:8px }
+#brain-map .seat-edge { stroke:#674d86; stroke-width:.9 }
+#brain-map .pulse { fill:var(--gold); opacity:0 }
+#brain-map.running .pulse { animation:dispatch 3s var(--delay) linear infinite }
+@keyframes dispatch { 0%{opacity:0;transform:translate(0,0)} 20%{opacity:1} 85%{opacity:1} 100%{opacity:0;transform:translate(var(--dx),var(--dy))} }
+#brain-scene canvas { display:block; width:100%; height:clamp(18rem,40vw,27rem); touch-action:pan-y }
+.planned-tiles { margin-top:1rem; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.planned-tiles .lang { flex-direction:column; gap:.55rem; border-style:dashed; background:#151019 }
+.planned-tiles .mono { --c:#a598b1 }
+.planned-tiles .lang b { font-size:1.08rem; color:#d4c9df }
+.planned-tiles small { display:block; margin-top:.2rem }
+.feedback { border-top:1px solid var(--line); padding-top:1.2rem }
+@media(max-width:48rem) {
+  .briefs { grid-template-columns:1fr }
+  .planned-tiles { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .hero-measure { min-height:12rem }
+  .packet { height:6.5rem }
+}
+@media(max-width:36rem) {
+  .mast-links { gap:.75rem }
+  .mast-links a { font-size:.78rem }
+  .bench-hero { grid-template-columns:minmax(0,1fr); gap:.9rem }
+  .hero-measure { min-height:6.4rem; flex-direction:row; gap:1.1rem }
+  .packet { width:7.5rem; height:6rem }
+  .hero-measure>div { padding:0; text-align:left }
+  .hero-measure strong { font-size:2.4rem }
+  .wire { grid-template-columns:minmax(0,1fr) }
+  .wire-output { border-left:0; border-top:1px solid var(--line) }
+  .race { padding:.8rem }
+  .lane { grid-template-columns:6.8rem minmax(0,1fr) 2rem; gap:.5rem }
+  .lane b { font-size:1.1rem }
+  .track { height:.8rem }
+}
+@media(prefers-reduced-motion:reduce) {
+  .packet-core,.wire-running #wire-message,.wire-running .briefs .lang,#brain-map.running .pulse { animation:none }
+  .track i,.lang { transition:none }
+}

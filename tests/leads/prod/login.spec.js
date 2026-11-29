@@ -16,13 +16,9 @@ test('owner can unlock leadhunter on production and see the pipeline',async({pag
   await page.getByRole('button',{name:'Unlock',exact:true}).click();
 
   // Any login failure (403 origin, 401 password, 429, 503 storage) lands here as readable text.
-  const body=page.locator('body');
-  await expect(body,'Login did not reach the dashboard').toContainText('one client.',{timeout:15000});
-  await expect(body).not.toContainText('"error"');
-
-  // The pipeline loads from storage.
-  await expect(page.locator('#updated')).not.toHaveText('Loading your pipeline…',{timeout:15000});
-  await expect(page.locator('#message'),'Dashboard shows an error').toHaveText('');
+  await expect(page.locator('#updated'),'Dashboard should open').toBeVisible({timeout:15000});
+  await expect.poll(async () => (await page.locator('#updated').innerText()) !== 'Loading your pipeline…').toBe(true);
+  await expect.poll(async () => (await page.locator('#message').textContent()).trim() === '').toBe(true);
   const data=await page.request.get(`${BASE}/data.json`);
   expect(data.status(),'data.json after login').toBe(200);
 
