@@ -394,3 +394,7 @@ Verified 67 public destinations and all seven requested flows on mobile and desk
 ## 2026-11-09 — honorary Senate spotlights
 - Single-use honorary Senator invites with custom titles, claim-activated spotlights and separate hashed edit tokens. Simon’s title is Parisian Philosopher.
 - Private own-profile editor, safe text/HTTPS links, re-encoded photo uploads, publish preview, save history, owner revert/lock/revoke and aggregate spotlight counters.
+
+## 2026-11-07 — ig-ready
+- Keep Instagram checkout in the current tab, avoiding in-app popup restrictions.
+- Verify the five launch slugs, source fallback, actual V1 playback and voting in an Instagram iOS browser context. Existing redirect/attribution work is already on daily.
