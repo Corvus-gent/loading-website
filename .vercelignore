@@ -26,6 +26,7 @@ tools/plethora/*
 tools/site/*
 !tools/site/build.mjs
 !tools/site/build-all.mjs
+!tools/site/performance.mjs
 !tools/site/generate-directory.mjs
 !tools/site/link-inventory.mjs
 
