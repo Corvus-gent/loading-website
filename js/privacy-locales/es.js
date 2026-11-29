@@ -15,7 +15,8 @@ export default {
     [
       "counts",
       "qué contamos",
-      "PostHog EU cuenta visitas y acciones permitidas por defecto, sin cookies, almacenamiento del navegador, perfiles ni grabaciones. crea temporalmente un seudónimo diario con información de red/navegador; solo los totales son anónimos. no recibe nombres, emails ni formularios. GPC, DNT o ‘no me cuentes’ impiden cargar PostHog: solo aumenta un contador página/día, sin ID, hash ni cabeceras guardadas. esos accesos no son personas únicas."
+      "PostHog EU cuenta visitas y acciones permitidas por defecto, sin cookies, almacenamiento del navegador, perfiles ni grabaciones. crea temporalmente un seudónimo diario con información de red/navegador; solo los totales son anónimos. no recibe nombres, emails ni formularios. GPC, DNT o ‘no me cuentes’ impiden cargar PostHog: solo aumenta un contador página/día, sin ID, hash ni cabeceras guardadas. esos accesos no son personas únicas.",
+      "Si el servicio está activado y tus preferencias de analítica lo permiten, Cloudflare Web Analytics puede contar las páginas vistas sin cookies ni almacenamiento en el navegador."
     ],
     [
       "why",

@@ -2,28 +2,36 @@ import {GENERATED_ROUTES} from './routes.generated.js';
 // Single source for navigation, hubs, the directory and the command palette.
 export const SECTIONS = [
   {
+    "id": "legion",
+    "label": "Legion",
+    "path": "/legion/",
+    "line": "The Legion is forming. Higher ranks are earned.",
+    "next": "/legion/#waitlist",
+    "cta": "join the waitlist"
+  },
+  {
     "id": "quests",
     "label": "Quests",
     "path": "/quests/",
-    "line": "things built. lessons earned.",
-    "next": "/hack/3/",
-    "cta": "Meet the robots"
+    "line": "What we built, won and learned, hackathon by hackathon.",
+    "next": "/hack/",
+    "cta": "See the work"
   },
   {
     "id": "daily",
     "label": "Daily",
     "path": "/daily/",
-    "line": "a small reason to come back.",
+    "line": "Today’s puzzle, the live stream and the music vote.",
     "next": "/games/",
     "cta": "Play today"
   },
   {
-    "id": "legion",
-    "label": "Legion",
-    "path": "/legion/",
-    "line": "different worlds. one shared standard.",
-    "next": "/legion/#enlist",
-    "cta": "Enlist"
+    "id": "gabe",
+    "label": "Gabe",
+    "path": "/gabe/",
+    "line": "The person behind the crow, and how to reach him.",
+    "next": "/call/",
+    "cta": "Meet Gabe"
   },
   {
     "id": "live",
@@ -31,18 +39,21 @@ export const SECTIONS = [
     "path": "/live/",
     "line": "one-man army. many editors.",
     "next": "/live/",
-    "cta": "Watch live"
-  },
-  {
-    "id": "gabe",
-    "label": "Gabe",
-    "path": "/gabe/",
-    "line": "builder. fighter. sidequest collector.",
-    "next": "/call/",
-    "cta": "Book a call"
+    "cta": "Watch live",
+    "nav": false
   }
 ];
+export const ROOMS = [
+  ...['gabe', 'legion', 'quests', 'daily'].map(id => {
+    const room = SECTIONS.find(section => section.id === id);
+    return id === 'quests' ? {...room, label: '(Side) Quests'} : room;
+  }),
+  {id: 'stats', label: 'Stats', path: '/stats/map/',
+    line: 'See where visitors come from.', cta: 'Open the visitor map'},
+];
+
 export const CURATED_ROUTES = [
+  {path:"/tattoo/",file:"tattoo/index.html",section:"gabe",title:"tattoo / inspiration book",description:"Michael, the Fallen Angel, fire, philosophy and a new creative brief each day.",status:"open",public:true},
   {"path":"/compound/impact/","file":"compound/impact/index.html","title":"Compound impact 💎","description":"The videos, the numbers and the clicks sent back. Gabe’s public scorecard.","section":"quests","status":"live","public":true},
   {
     "path": "/friends/cardneto/",
@@ -91,6 +102,14 @@ export const CURATED_ROUTES = [
     "title": "daily",
     "description": "A small reason to come back.",
     "status": "open"
+  },
+  {
+    "path": "/week/",
+    "file": "week/index.html",
+    "section": "daily",
+    "title": "the week",
+    "description": "Gabe’s week in five cities, seven days and daily GitHub stats.",
+    "status": "week 48"
   },
   {
     "path": "/quests/",

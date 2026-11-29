@@ -1,0 +1,47 @@
+*{box-sizing:border-box}body{margin:0;background:#201d2b;color:#fff1d6;font:16px/1.45 ui-monospace,monospace}header,main{max-width:1060px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid #51475e}a{color:#9ce7bf}h1{font-size:clamp(2.6rem,7vw,5rem);letter-spacing:-.07em;margin:.4em 0}h2{margin-top:2rem}figure{margin:0;display:grid;place-items:center;background:#f6edcf;aspect-ratio:1;max-width:360px}img{width:87%;image-rendering:pixelated}#controls{margin-top:16px}button{font:inherit;color:inherit;border:1px solid #aaa0ae;background:transparent;padding:12px 16px;cursor:pointer}button:first-child{background:#9ce7bf;color:#201d2b;margin-right:8px}button:disabled{opacity:.55}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}table{border-collapse:collapse;width:100%;max-width:700px}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #51475e}[hidden]{display:none!important}@media(max-width:560px){header,main{padding:16px}.grid{gap:6px}.grid h3{font-size:.86rem}.grid p{font-size:.78rem}table{font-size:.8rem}}
+
+.vote-hero{padding:8px 0 28px;border-bottom:1px solid #51475e;margin-bottom:28px}
+#vote-total-trigger{display:block;border:0;background:transparent;color:#9ce7bf;padding:0;text-align:left;margin:0;cursor:pointer}
+#vote-total{display:block;font-size:clamp(84px,18vw,190px);line-height:1;font-weight:800;letter-spacing:-.08em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vote-total-label{display:block;font-size:14px;letter-spacing:.06em;color:#ffd86e;margin-top:12px}
+#vote-total-note,.snitch-note{font-size:12px;color:#c0b7cb;line-height:1.8}
+#vote-total-trigger:focus-visible{outline:2px solid #ffd86e;outline-offset:8px}
+.vote-hero.caught #vote-total{color:#ffd86e}
+.vote-hero .count-updated{animation:count-glow .7s ease-out}
+@keyframes count-glow{50%{text-shadow:0 0 30px #9ce7bf88}}
+@media(prefers-reduced-motion:reduce){.vote-hero .count-updated{animation:none}}
+
+.vote-hero-row{display:flex;align-items:center;gap:clamp(24px,7vw,90px)}
+.hero-wing{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;flex:0 1 240px;min-width:0}
+.hero-wing img{display:block;width:100%;max-width:240px;height:auto;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.hero-wing span{font-size:13px;color:#ffd86e}
+@media(max-width:560px){.vote-hero-row{gap:24px}.hero-wing{flex-basis:150px}.hero-wing span{font-size:12px}#vote-total-trigger{flex:none}}
+
+/* Put the vote within reach on a phone. */
+header{padding-top:16px;padding-bottom:16px}main{padding-top:18px}
+.vote-hero{padding-bottom:20px;margin-bottom:20px}
+.vote-hero-row{justify-content:space-between;gap:20px}
+#vote-total-trigger{min-width:0}
+#vote-total{font-size:clamp(76px,15vw,150px)}
+.hero-wing{flex-basis:200px}
+.vote-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#9ce7bf;color:#201d2b;border-radius:8px;padding:12px 20px;font-weight:700;text-decoration:none;margin-top:8px}
+main>h1{font-size:clamp(24px,4vw,40px);line-height:1.15;letter-spacing:-.045em;margin:12px 0}
+main>h1+p,.vote-hint{font-size:13px;color:#c0b7cb;line-height:1.7}
+#vote-heading{font-size:22px;margin:24px 0 6px;scroll-margin-top:16px}
+.vote-hint{margin:0 0 18px}
+#choices{scroll-margin-top:20px}
+#choices article{min-width:0;border:1px solid #51475e;border-radius:10px;padding:12px;background:#ffffff04}
+#choices figure{max-width:none;border-radius:6px}
+#choices h3{font-size:14px;margin:12px 0}
+#choices button{width:100%;margin:0;min-height:48px;border-radius:6px;border-color:#9ce7bf;background:#9ce7bf;color:#201d2b;padding:10px 6px;font-size:13px}
+#choices article.is-picked{border-color:#ffd86e;background:#ffd86e0a}
+#choices article.is-picked button{background:#ffd86e;border-color:#ffd86e}
+#status{font-size:13px;line-height:1.7}
+main>details{padding:14px 0;border-top:1px solid #51475e;font-size:13px}
+main>details summary{cursor:pointer;min-height:32px}
+a:focus-visible,button:focus-visible{outline:2px solid #ffd86e;outline-offset:4px}
+@media(max-width:560px){.hero-wing{flex-basis:132px}.vote-hero-row{gap:16px}.vote-total-label{font-size:12px}#vote-total-note{font-size:11px;margin:10px 0}.vote-cta{width:100%}.grid{gap:8px}#choices article{padding:7px}#choices h3{font-size:11px;margin:10px 0}#choices button{font-size:12px}main>h1{font-size:25px}.snitch-note{font-size:11px}}
+
+#choices article.is-picked button:disabled{opacity:1}
+
+.logo-submission{margin-top:28px;padding:26px;border:1px solid #70617e;border-radius:14px;background:#ffffff04;scroll-margin-top:20px}.logo-submission h2{margin:4px 0 12px;font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}.submission-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffd86e}.logo-submission>p{font-size:13px;line-height:1.7}.logo-submission form{display:grid;gap:14px}.logo-drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:25px 16px;border:2px dashed #9ce7bf88;border-radius:10px;background:#9ce7bf08;cursor:pointer}.logo-drop>span:first-child{font-size:34px;color:#9ce7bf}.logo-drop>span:last-of-type{font-size:11px;color:#c0b7cb}.logo-drop:focus-within,.logo-drop.dragging{border-color:#ffd86e;background:#ffd86e10}.logo-drop input{max-width:100%;font-size:12px}.submission-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.logo-submission form>label:not(.logo-drop),.submission-fields label{display:grid;gap:8px;font-size:12px}.logo-submission input:not([type=file]),.logo-submission textarea{width:100%;padding:13px;border:1px solid #70617e;border-radius:7px;background:#191622;color:#fff1d6;font:16px ui-monospace,monospace}.logo-submission textarea{resize:vertical}.logo-submission .submission-send{background:#9ce7bf;color:#201d2b;border:0;border-radius:8px;font-weight:700;min-height:48px;margin:0}.submission-trap{position:absolute;left:-10000px;opacity:0}.submission-privacy,#logo-file-name,#logo-upload-status{font-size:12px;line-height:1.7;margin:0}#logo-file-preview{max-height:160px;max-width:220px;width:auto;object-fit:contain;image-rendering:auto;border-radius:8px}#logo-upload-status{color:#ffd86e}@media(max-width:560px){.logo-submission{padding:18px}.submission-fields{grid-template-columns:1fr}}
