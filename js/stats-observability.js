@@ -1,3 +1,4 @@
+// js: renders the Cloudflare totals in the browser DOM.
 // Extra panel: Cloudflare Web Analytics totals. Stays hidden unless the server reports data.
 const panel=document.querySelector('[data-observability]');
 export function render(panel,body){

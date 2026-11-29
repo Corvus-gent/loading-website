@@ -1,3 +1,4 @@
+// js: browser loader that checks analytics preferences and inserts the beacon into the DOM.
 // Cloudflare Web Analytics beacon: cookieless, no storage. Loaded only after the
 // same consent check as PostHog, and only when the server has a beacon token set.
 import {analyticsAllowed} from '/js/analytics-consent.js';
@@ -9,7 +10,7 @@ export async function load(){
   if(!cfg?.enabled||!/^[0-9a-f]{32}$/.test(cfg.token||'')||!analyticsAllowed()||loaded)return false;
   loaded=true;
   const s=document.createElement('script');
-  s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';
   s.referrerPolicy='no-referrer';
   s.setAttribute('data-cf-beacon',JSON.stringify({token:cfg.token,spa:false}));
   document.body.appendChild(s);

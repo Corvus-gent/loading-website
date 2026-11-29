@@ -1,3 +1,4 @@
+// js: exercises the Vercel Node handler and its JSON response contract.
 // T04: Cloudflare Web Analytics stays off without env vars and never leaks tokens.
 import assert from 'node:assert/strict';
 import {cloudflareConfig,beaconToken,summarize,createObservabilityHandler} from '../api/_observability.js';
@@ -20,8 +21,9 @@ let r=await run(off,{observability:'1'});
 assert.equal(r.code,200);assert.deepEqual(r.body,{cloudflare:{enabled:false},grafana:{enabled:false}});assert.equal(called,0);
 r=await run(off,{observability:'beacon'});assert.deepEqual(r.body,{enabled:false});
 
-const rows={data:{viewer:{accounts:[{days:[{count:5,sum:{visits:3},dimensions:{date:'2026-11-28'}},{count:'x',sum:{visits:-1},dimensions:{date:'bad'}}],countries:[{count:4,dimensions:{countryName:'BE'}},{count:1,dimensions:{countryName:'<b>'}}]}]}}};
-assert.deepEqual(summarize(rows,{from:'f',to:'t'}),{from:'f',to:'t',days:[{day:'2026-11-28',pageviews:5,visits:3}],countries:[{country:'BE',pageviews:4}],pageviews:5,visits:3});
+const rows={data:{viewer:{accounts:[{days:[{count:5,sum:{visits:3},dimensions:{date:'2026-11-28'}},{count:'x',sum:{visits:-1},dimensions:{date:'bad'}}],countries:[{count:4,dimensions:{countryName:'BE'}},{count:1,dimensions:{countryName:'<b>'}},{count:8,dimensions:{countryName:'ZZ'}}]}]}}};
+assert.deepEqual(summarize(rows,{from:'2026-11-23',to:'2026-11-29'}),{from:'2026-11-23',to:'2026-11-29',days:[{day:'2026-11-28',pageviews:5,visits:3}],countries:[{country:'BE',pageviews:4}],pageviews:5,visits:3});
+assert.equal(summarize(rows,{from:SECRET,to:'2026-11-29'}),null);
 assert.equal(summarize({errors:[{message:'x'}],data:null},{}),null);
 
 let sent;
@@ -37,4 +39,32 @@ r=await run(on,{observability:'beacon'});assert.deepEqual(r.body,{enabled:true,t
 const failing=createObservabilityHandler({env:full,request:async()=>{throw new Error('down');},...noCache});
 r=await run(failing,{observability:'1'});assert.equal(r.code,200);assert.deepEqual(r.body.cloudflare,{enabled:true,ok:false});
 
+const grafanaToken = 'g'.repeat(32);
+const fixtureEnv = {...full, GRAFANA_METRICS_TOKEN: grafanaToken};
+assert.equal(beaconToken({...fixtureEnv, CF_WEB_ANALYTICS_TOKEN: grafanaToken}), null);
+
+let cached, requests = 0;
+const commands = [];
+const withCache = createObservabilityHandler({
+  env: fixtureEnv, now: () => new Date('2026-11-29T01:00:00Z'), isConnected: () => true,
+  async request() { requests++; return {ok: true, json: async () => rows}; },
+  async cache(command) {
+    commands.push(command);
+    if (command[0] === 'GET') return cached;
+    cached = command[2];
+  }
+});
+const first = await run(withCache, {observability:'1'});
+assert.deepEqual(commands[1].slice(-2), ['EX', '600']);
+const stored = JSON.parse(cached);
+stored.private = SECRET;
+stored.days[0].private = grafanaToken;
+cached = JSON.stringify(stored);
+const second = await run(withCache, {observability:'1'});
+assert.deepEqual(first.body, second.body);
+assert.equal(requests, 1);
+for (const mode of ['1', 'beacon']) {
+  const response = JSON.stringify((await run(withCache, {observability:mode})).body);
+  for (const secret of [SECRET, grafanaToken]) assert.ok(!response.includes(secret));
+}
 console.log('observability: ok');

@@ -1,18 +1,32 @@
-// Cloudflare Web Analytics (cookieless RUM) read via the GraphQL Analytics API.
-// Everything is off unless the env vars are set. No token ever reaches the browser
-// except the public beacon site token, which Cloudflare designs to be public.
-import {redis,connected} from './_redis.js';
+// js: I/O-bound Cloudflare proxy shared by the existing Vercel Hobby stats function.
+import {connected, redis} from './_redis.js';
 
-const GRAPHQL='https://api.cloudflare.com/client/v4/graphql';
-const HEX32=/^[0-9a-f]{32}$/i;
-const tzDay=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels'}).format(d);
+const GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql';
+const HEX32 = /^[0-9a-f]{32}$/i;
+const brusselsDate = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Brussels'});
+// ISO 3166-1 alpha-2 assignments (the IANA tzdb iso3166.tab list).
+const countries = new Set(`AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ
+BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR
+CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
+GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU
+ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ
+LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ
+MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF
+PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI
+SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR
+TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW`.split(/\s+/));
 
-export function cloudflareConfig(env=process.env){
- const account=env.CF_ACCOUNT_ID,site=env.CF_WEB_ANALYTICS_SITE_TAG,token=env.CF_ANALYTICS_API_TOKEN;
- return HEX32.test(account||'')&&HEX32.test(site||'')&&typeof token==='string'&&token.length>=20?{account,site,token}:null;
+export function cloudflareConfig(env = process.env) {
+  const {CF_ACCOUNT_ID: account, CF_WEB_ANALYTICS_SITE_TAG: site, CF_ANALYTICS_API_TOKEN: token} = env;
+  return HEX32.test(account) && HEX32.test(site) && typeof token === 'string' && token.length >= 20
+    ? {account, site, token} : null;
 }
-export function beaconToken(env=process.env){
- const t=env.CF_WEB_ANALYTICS_TOKEN;return HEX32.test(t||'')?t.toLowerCase():null;
+
+export function beaconToken(env = process.env) {
+  const token = env.CF_WEB_ANALYTICS_TOKEN;
+  if (!HEX32.test(token) || [env.CF_ANALYTICS_API_TOKEN, env.GRAFANA_METRICS_TOKEN]
+    .some(secret => secret?.toLowerCase() === token.toLowerCase())) return null;
+  return token.toLowerCase();
 }
 
 export const QUERY=`query($account:String!,$site:String!,$from:Date!,$to:Date!){viewer{accounts(filter:{accountTag:$account}){
@@ -20,43 +34,80 @@ days:rumPageloadEventsAdaptiveGroups(limit:31,filter:{siteTag:$site,date_geq:$fr
 countries:rumPageloadEventsAdaptiveGroups(limit:5,filter:{siteTag:$site,date_geq:$from,date_leq:$to},orderBy:[count_DESC]){count dimensions{countryName}}
 }}}`;
 
-const int=v=>Number.isFinite(Number(v))&&Number(v)>=0?Math.round(Number(v)):0;
-// Shape provider output into a small allowlisted summary; never pass raw rows through.
-export function summarize(json,{from,to}){
- const acct=json?.data?.viewer?.accounts?.[0];
- if(!acct||json?.errors?.length)return null;
- const days=(acct.days||[]).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r?.dimensions?.date||'')).map(r=>({day:r.dimensions.date,pageviews:int(r.count),visits:int(r.sum?.visits)}));
- const countries=(acct.countries||[]).filter(r=>/^[A-Z]{2}$/.test(r?.dimensions?.countryName||'')).map(r=>({country:r.dimensions.countryName,pageviews:int(r.count)}));
- const total=k=>days.reduce((n,d)=>n+d[k],0);
- return {from,to,days,countries,pageviews:total('pageviews'),visits:total('visits')};
+function validDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
 }
 
-export async function cloudflareSummary({env=process.env,request=fetch,now=new Date()}={}){
- const cfg=cloudflareConfig(env);if(!cfg)return {enabled:false};
- const to=tzDay(now),from=tzDay(new Date(now.getTime()-6*86400000));
- const r=await request(GRAPHQL,{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+cfg.token,'Content-Type':'application/json'},body:JSON.stringify({query:QUERY,variables:{account:cfg.account,site:cfg.site,from,to}})});
- if(!r.ok)return {enabled:true,ok:false};
- const s=summarize(await r.json(),{from,to});
- return s?{enabled:true,ok:true,source:'cloudflare-web-analytics',...s}:{enabled:true,ok:false};
+function count(value) {
+  const rounded = Math.round(Number(value));
+  return Number.isSafeInteger(rounded) && rounded >= 0 ? rounded : 0;
 }
 
-export function createObservabilityHandler({env=process.env,request=fetch,cache=redis,isConnected=connected,now=()=>new Date()}={}){
- return async(req,res)=>{
-  res.setHeader('X-Content-Type-Options','nosniff');
-  if(req.query.observability==='beacon'){
-   res.setHeader('Cache-Control','public, max-age=300');
-   const token=beaconToken(env);return res.status(200).json(token?{enabled:true,token}:{enabled:false});
-  }
-  const grafana=typeof env.GRAFANA_METRICS_TOKEN==='string'&&env.GRAFANA_METRICS_TOKEN.length>=32;
-  if(!cloudflareConfig(env)){res.setHeader('Cache-Control','public, max-age=300');return res.status(200).json({cloudflare:{enabled:false},grafana:{enabled:grafana}});}
-  res.setHeader('Cache-Control','public, max-age=300');
-  const key='obs:cf:v1:'+tzDay(now());
-  try{
-   if(isConnected()){const hit=await cache(['GET',key]);if(hit)return res.status(200).json({cloudflare:JSON.parse(hit),grafana:{enabled:grafana}});}
-   const cloudflare=await cloudflareSummary({env,request,now:now()});
-   if(cloudflare.ok&&isConnected())await cache(['SET',key,JSON.stringify(cloudflare),'EX','600']).catch(()=>{});
-   return res.status(200).json({cloudflare,grafana:{enabled:grafana}});
-  }catch{return res.status(200).json({cloudflare:{enabled:true,ok:false},grafana:{enabled:grafana}});}
- };
+function publicSummary(rows, {from, to}) {
+  if (!validDay(from) || !validDay(to) || from > to ||
+      !Array.isArray(rows?.days) || !Array.isArray(rows.countries)) return null;
+
+  const days = rows.days.filter(row => validDay(row?.day) && row.day >= from && row.day <= to)
+    .map(row => ({day: row.day, pageviews: count(row.pageviews), visits: count(row.visits)}));
+  const top = rows.countries.filter(row => countries.has(row?.country))
+    .map(row => ({country: row.country, pageviews: count(row.pageviews)}));
+  const total = key => days.reduce((n, day) => n + day[key], 0);
+  return {from, to, days, countries: top, pageviews: total('pageviews'), visits: total('visits')};
 }
+
+export function summarize(json, range) {
+  const account = json?.data?.viewer?.accounts?.[0];
+  if (json?.errors?.length || !Array.isArray(account?.days) || !Array.isArray(account.countries)) return null;
+  return publicSummary({
+    days: account.days.map(row => ({day: row?.dimensions?.date, pageviews: row?.count, visits: row?.sum?.visits})),
+    countries: account.countries.map(row => ({country: row?.dimensions?.countryName, pageviews: row?.count}))
+  }, range);
+}
+
+async function fetchSummary(config, range, request) {
+  const response = await request(GRAPHQL, {
+    method: 'POST', signal: AbortSignal.timeout(8000),
+    headers: {Authorization: 'Bearer ' + config.token, 'Content-Type': 'application/json'},
+    body: JSON.stringify({query: QUERY, variables: {account: config.account, site: config.site, ...range}})
+  });
+  return response.ok ? summarize(await response.json(), range) : null;
+}
+
+export function createObservabilityHandler({env = process.env, request = fetch, cache = redis,
+  isConnected = connected, now = () => new Date()} = {}) {
+  return async (req, res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    if (req.query.observability === 'beacon') {
+      const token = beaconToken(env);
+      return res.status(200).json(token ? {enabled: true, token} : {enabled: false});
+    }
+
+    const grafana = {enabled: (env.GRAFANA_METRICS_TOKEN?.length ?? 0) >= 32};
+    const config = cloudflareConfig(env);
+    if (!config) return res.status(200).json({cloudflare: {enabled: false}, grafana});
+
+    const to = brusselsDate.format(now());
+    const from = new Date(Date.parse(to) - 6 * 86400000).toISOString().slice(0, 10);
+    const range = {from, to};
+    const key = `obs:cf:v2:${config.account}:${config.site}:${to}`;
+    let summary;
+    if (isConnected()) {
+      try { summary = publicSummary(JSON.parse(await cache(['GET', key])), range); }
+      catch { /* A bad cache entry or unavailable Redis is a miss. */ }
+    }
+    if (!summary) {
+      summary = await fetchSummary(config, range, request).catch(() => null);
+      if (summary && isConnected()) {
+        await cache(['SET', key, JSON.stringify(summary), 'EX', '600']).catch(() => {});
+      }
+    }
+    const cloudflare = summary ? {enabled: true, ok: true, source: 'cloudflare-web-analytics', ...summary}
+      : {enabled: true, ok: false};
+    return res.status(200).json({cloudflare, grafana});
+  };
+}
+
 export default createObservabilityHandler();
