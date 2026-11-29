@@ -51,6 +51,6 @@ Everything is off when its env vars are missing. No keys are in the code.
 
 Endpoints: `/api/stats?observability=1` (summary) and `/api/stats?observability=beacon` (public token or `{enabled:false}`). Tests: `npm run test:observability`.
 
-Before turning the beacon on, add Cloudflare Web Analytics to `/privacy`. The privacy browser test also expects PostHog as the only third party; that test is mocked and unaffected while the var is unset.
+Use manual beacon installation in Cloudflare so the site controls loading. The privacy page describes the shared analytics preference, including opt-out and browser privacy signals.
 
 Sources: [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) · [Cloudflare GraphQL datasets](https://developers.cloudflare.com/analytics/graphql-api/features/data-sets/) · [Grafana Cloud free tier](https://grafana.com/products/cloud/free-tier/) · [Grafana pricing](https://grafana.com/products/cloud/pricing/) · [Vercel Drains](https://vercel.com/docs/drains) · [Vercel Web Analytics limits](https://vercel.com/docs/analytics/limits-and-pricing) · [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [AWS free tier change, Jul 2025](https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan)
