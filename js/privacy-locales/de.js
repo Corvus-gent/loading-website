@@ -15,7 +15,8 @@ export default {
     [
       "counts",
       "was gezählt wird",
-      "PostHog EU zählt besuche und erlaubte aktionen standardmäßig, ohne cookies, browserspeicher, profile oder aufnahmen. aus netzwerk-/browserdaten entsteht vorübergehend ein tagespseudonym; nur die summen sind anonym. keine namen, emails oder formularinhalte. GPC, DNT oder ‘zähl mich nicht’ verhindern das laden von PostHog: nur ein seiten-/tageszähler steigt, ohne ID, hash oder gespeicherte header. diese aufrufe sind keine eindeutigen personen."
+      "PostHog EU zählt besuche und erlaubte aktionen standardmäßig, ohne cookies, browserspeicher, profile oder aufnahmen. aus netzwerk-/browserdaten entsteht vorübergehend ein tagespseudonym; nur die summen sind anonym. keine namen, emails oder formularinhalte. GPC, DNT oder ‘zähl mich nicht’ verhindern das laden von PostHog: nur ein seiten-/tageszähler steigt, ohne ID, hash oder gespeicherte header. diese aufrufe sind keine eindeutigen personen.",
+      "Wenn der Dienst aktiviert ist und deine Datenschutzeinstellungen es erlauben, kann Cloudflare Web Analytics Seitenaufrufe ohne Cookies oder Browserspeicher zählen."
     ],
     [
       "why",

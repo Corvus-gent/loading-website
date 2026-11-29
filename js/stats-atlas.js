@@ -3,12 +3,34 @@ import { number } from './stats-view.js';
 import { renderCountries, countryPeriod } from './stats-countries.js';
 const container=document.querySelector('#visitor-map');
 let visible=false,started=false,data,update,mode=null,daily,shownDay;
+let pendingHotspot;
 function mount(){
   if(update){update(data);return;}
   if(!visible||started||!data)return;
   started=true;
   const css=document.createElement('link');css.rel='stylesheet';css.href='/js/vendor/leaflet/leaflet.css';document.head.append(css);
-  import('./stats-map.js?v=20261122contrib1').then(async({initMap})=>{const initial=data;update=await initMap(initial);if(initial!==data)update?.(data);}).catch(()=>{document.querySelector('#visitor-map-status').textContent='the lantern is out.';});
+  import('./stats-map.js?v=20261122contrib1').then(async ({initMap}) => {
+    const initial = data;
+    update = await initMap(initial);
+    if (!update) throw Error('map unavailable');
+    if (initial !== data) update(data);
+    const button = pendingHotspot;
+    pendingHotspot = null;
+    button?.click();
+  }).catch(() => {
+    started = false;
+    document.querySelector('#visitor-map-status').textContent = 'the lantern is out.';
+  });
+}
+for (const button of document.querySelectorAll('[data-map-hotspot]')) {
+  button.addEventListener('click', event => {
+    if (update) return;
+    event.stopImmediatePropagation();
+    pendingHotspot = button;
+    visible = true;
+    container.scrollIntoView({block:'center', behavior:'instant'});
+    mount();
+  }, true);
 }
 const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){visible=true;observer.disconnect();mount();}});observer.observe(container);
 function show(payload,day){

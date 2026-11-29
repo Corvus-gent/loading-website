@@ -15,7 +15,8 @@ export default {
     [
       "counts",
       "wat we tellen",
-      "PostHog EU telt standaard bezoeken en toegestane acties, zonder cookies, browseropslag, profielen of opnames. PostHog maakt tijdelijk een dagelijks pseudoniem uit netwerk- en browserinfo; enkel de totalen zijn anoniem. namen, e-mails en formulierinhoud blijven eruit. bij GPC, DNT of ‘tel mij niet mee’ laadt PostHog niet: enkel een teller per pagina/dag stijgt, zonder ID, hash of opgeslagen headers. die hits zijn geen unieke personen."
+      "PostHog EU telt standaard bezoeken en toegestane acties, zonder cookies, browseropslag, profielen of opnames. PostHog maakt tijdelijk een dagelijks pseudoniem uit netwerk- en browserinfo; enkel de totalen zijn anoniem. namen, e-mails en formulierinhoud blijven eruit. bij GPC, DNT of ‘tel mij niet mee’ laadt PostHog niet: enkel een teller per pagina/dag stijgt, zonder ID, hash of opgeslagen headers. die hits zijn geen unieke personen.",
+      "Als Cloudflare Web Analytics is ingeschakeld, kan het paginaweergaven tellen zonder cookies of browseropslag, alleen wanneer je privacykeuze en browsersignalen dit toestaan."
     ],
     [
       "why",

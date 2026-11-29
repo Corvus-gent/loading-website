@@ -36,3 +36,5 @@ execFileSync("node", ["lib/hackersbay/build-landing.js"], {stdio:'inherit'});
 
 // Bundle the isolated Ray storefront interactions without changing site chrome.
 execFileSync("node", ["app/raygifts/build.mjs"], {stdio:'inherit'});
+
+execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});

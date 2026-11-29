@@ -8,6 +8,7 @@ const tzDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "
 
 async function handler(req, res) {
   if (req.query.supportRates === "1") return (await import("./_support-rates.js")).default(req,res);
+  if (req.query.court === "gallery" || req.query.court === "manage") return (await import("./_court/handler.js")).default(req, res);
   if (req.query.recapChat === "1") return (await import("./_recap-chat.js")).default(req, res);
   if (req.query.recap) return (await import("./_recap.js")).default(req, res);
   if (req.query.weekAuth === "1") return (await import("./_week-auth.js")).default(req, res);
@@ -40,6 +41,7 @@ async function handler(req, res) {
   if(req.query.sf === "1") return (await import("./_sf.js")).default(req,res);
   if(req.query.hit === "1") return (await import("./_hit.js")).default(req,res);
   if(req.query.game === "1") return (await import("./_game.js")).default(req,res);
+  if(["1", "beacon"].includes(req.query.observability)) return (await import("./_observability.js")).default(req,res);
   if(req.query.section === "coffee") return (await import("./_coffee.js")).default(req,res);
   if(req.query.section) return sections(req,res);
   if(req.query.page)return (await import('./_stats-snap.js')).default(req,res);

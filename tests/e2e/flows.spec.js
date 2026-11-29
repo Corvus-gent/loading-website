@@ -13,9 +13,9 @@ async function enter(context) {
   const res = await context.request.get('/6');
   expect(res.status()).toBe(200);
 }
-for (const [slug, budget] of pages) {
+for (const [slug, budget, publicPath] of pages) {
   test(`page /${slug} loads within budget`, async ({page,context}, info) => {
-    await enter(context);
+    if (!publicPath) await enter(context);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
@@ -25,7 +25,7 @@ for (const [slug, budget] of pages) {
           .observe({type:'largest-contentful-paint', buffered:true});
       }
     });
-    const res = await page.goto('/the6cube/' + slug);
+    const res = await page.goto(publicPath || '/the6cube/' + slug);
     expect(res.status()).toBe(200);
     await expect(page.getByRole('heading', {name:'Speak the word.'})).toHaveCount(0);
     await expect(page.locator('body')).not.toBeEmpty();

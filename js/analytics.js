@@ -60,6 +60,7 @@
     start();
   }
   function start(){
+  import('/js/cf-beacon.js').then(m=>m.load()).catch(()=>{});
   const attribution=questTags();
   const x=xContext(location.pathname,arrivalSearch);
   const catalog=x?fetch('/api/x-stats?catalog=1',{signal:AbortSignal.timeout(3000),credentials:'omit'}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
