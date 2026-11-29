@@ -31,3 +31,18 @@ await persistSnapshot({ ...snapshot, updated: '2026-11-18T00:00:00Z' }, fallback
 assert.equal(writes, 2);
 await assert.rejects(persistSnapshot(snapshot, { ...fallback, load: unavailable }), /offline/);
 console.log('Verified fallback survives Redis failure, concurrent create and out-of-order publish.');
+
+const { readRecord } = await import('../../api/_week-store.js');
+const originalToken = process.env.WEEK_BLOB_READ_WRITE_TOKEN;
+const getBlob = async (_path, { headers }) => ({
+  stream: new Response('{"ok":true}').body,
+  blob: { etag: new Headers(headers).get('Accept-Encoding') === 'identity' ? '"v1"' : 'W/"v1"' },
+});
+try {
+  process.env.WEEK_BLOB_READ_WRITE_TOKEN = 'fixture';
+  assert.equal((await readRecord('fixture', { getBlob })).etag, '"v1"');
+  assert.deepEqual((await readRecord('fixture', { forUpdate: false, getBlob })).data, { ok: true });
+} finally {
+  if (originalToken === undefined) delete process.env.WEEK_BLOB_READ_WRITE_TOKEN;
+  else process.env.WEEK_BLOB_READ_WRITE_TOKEN = originalToken;
+}

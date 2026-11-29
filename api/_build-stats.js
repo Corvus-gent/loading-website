@@ -60,7 +60,7 @@ async function redisSnapshot() {
 export async function read() {
   const [redisData, blob] = await Promise.all([
     redisSnapshot().catch(() => null),
-    process.env.WEEK_BLOB_READ_WRITE_TOKEN ? readRecord(blobKey).catch(() => null) : null,
+    process.env.WEEK_BLOB_READ_WRITE_TOKEN ? readRecord(blobKey, { forUpdate: false }).catch(() => null) : null,
   ]);
   const data = [redisData?.saved, blob?.data].reduce((best, row) => row?.updated > best.updated ? row : best, seed);
   const deployments = [...new Map([...(data.deployments || []), ...(redisData?.events || [])].map(d => [d.id, d])).values()];

@@ -6,8 +6,12 @@ function options() {
   return {access:'private', token};
 }
 
-export async function readRecord(name) {
-  const result = await get('week/' + name + '.json', {...options(), useCache:false});
+export async function readRecord(name, { forUpdate = true, getBlob = get } = {}) {
+  // The CDN weakens the ETag on compressed responses. If-Match requires the original strong ETag.
+  const result = await getBlob('week/' + name + '.json', {
+    ...options(), useCache: false,
+    ...(forUpdate ? { headers: { 'Accept-Encoding': 'identity' } } : {}),
+  });
   if (!result) return {data:null, etag:null};
   return {data:await new Response(result.stream).json(), etag:result.blob.etag};
 }
