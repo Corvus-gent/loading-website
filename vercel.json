@@ -452,12 +452,12 @@
     {
       "source": "/donate",
       "destination": "/support",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/donate/",
       "destination": "/support",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/people",
