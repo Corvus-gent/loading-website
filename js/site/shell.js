@@ -68,11 +68,11 @@ if (!document.getElementById('lang-switcher')) {
  document.querySelector('.site-quiet-footer a[href$="#lang-switcher"]')?.remove();
 }
 
-// The vision lives at /nevermore. Two ways in, no links:
+// The vision lives at /vision. Two ways in, no links:
 // type "nevermore" anywhere (outside a text field), or hold the footer raven for 1.6s.
 {
  let typed = '';
- const fly = via => { try { window.posthog?.capture('vision_found', {via}); } catch {} location.href = '/nevermore'; };
+ const fly = via => { try { window.posthog?.capture('vision_found', {via}); } catch {} location.href = '/vision'; };
  addEventListener('keydown', e => {
   const t = e.target;
   if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
