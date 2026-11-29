@@ -28,3 +28,33 @@ tools/site/*
 !tools/site/build-all.mjs
 !tools/site/generate-directory.mjs
 !tools/site/link-inventory.mjs
+
+# Feedback form config compiler and isolated Sonar shell.
+!tools/forms
+tools/forms/*
+!tools/forms/build.mjs
+!tools/forms/page.html
+
+!tools/philosophy
+!tools/philosophy/build.mjs
+
+!tools/cv
+tools/cv/*
+!tools/cv/build.mjs
+!tools/cv/build-pdfs.py
+output
+
+!tools/site/chrome-policy.mjs
+
+!tools/cv/build-bougie.mjs
+!tools/cv/build-bougie-pdf.py
+
+!tools/cv/build-hospitality.mjs
+!tools/cv/build-hospitality-pdfs.py
+
+!tools/site/build-hall-shader.mjs
+
+# Private leadhunter credentials and scrape snapshots never ship as assets.
+.env*
+.runtime/
+output/

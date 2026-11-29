@@ -6,19 +6,29 @@ import {readLanguagePreference, saveLanguagePreference} from '../storage.js';
  * Elements with data-i18n="key" get their text replaced.
  */
 
-export const LANGS = [
+const curiosityLanguages = /^\/(?:curiositycraft(?:\/|$)|worldcraft(?:\/|$)|curiosity(?:\/|$)|quests(?:\/|$)|hack(?:\/?$|\/4(?:\/|$)))/.test(location.pathname);
+export const LANGS = curiosityLanguages ? [["en","EN"],["es","ES"],["zh","中文"],["fr","FR"],["pt","PT"],["nl","NL"],["de","DE"],["hi","हिन्दी"],["ta","தமிழ்"]] : [
   ["en", "EN"], ["nl", "NL"], ["es", "ES"], ["fr", "FR"],
   ["pt", "PT"], ["de", "DE"], ["zh", "中文"],
 ];
 
+// Optional route-local translations: other languages retain the homepage switcher.
+let routeLanguages=null;
+try{const value=JSON.parse(document.documentElement.dataset.languageRoutes||'null');if(value&&typeof value==='object'&&!Array.isArray(value)&&Object.values(value).every(p=>typeof p==='string'&&p.startsWith('/')&&!p.startsWith('//')))routeLanguages=value;}catch{}
+const routeLanguage=()=>Object.entries(routeLanguages||{}).find(([,path])=>path===location.pathname.replace(/\/$/,''))?.[0];
 const callbacks = new Set();
-const load = code => import(`../locales/${code}.js`).then(module => ({...module.default, ...siteStrings(code)}));
+async function load(code) {
+  const locale = ['hi', 'ta'].includes(code) ? 'en' : code;
+  const {default: dictionary} = await import(`../locales/${locale}.js`);
+  return {...dictionary, ...siteStrings(locale)};
+}
 const requested = new URLSearchParams(location.search).get('lang');
 if (LANGS.some(([code]) => code === requested)) saveLanguagePreference(requested);
 const english = await load('en');
 let strings = await load(getLang()).catch(() => english);
 
 export function getLang() {
+  const local=routeLanguage();if(local)return local;
   const codes = LANGS.map(l => l[0]);
   const q = new URLSearchParams(location.search).get("lang");
   if (codes.includes(q)) return q;
@@ -96,25 +106,45 @@ export function applyI18n(lang = getLang()) {
   });
 }
 
+const flags = {
+  en: ['uk', 'usa'], nl: ['netherlands', 'flanders'], es: ['spain', 'bolivia'],
+  fr: ['france', 'france'], pt: ['brazil', 'portugal'], de: ['germany', 'germany'],
+  zh: ['china', 'hong-kong'],
+};
+
 export function renderSwitcher(onChange) {
   const box = document.getElementById("lang-switcher");
   if (onChange) callbacks.add(onChange);
   if (!box) return;
   const current = getLang();
+  const names = new Intl.DisplayNames(current, { type: 'language' });
   box.innerHTML = "";
-  LANGS.forEach(([code, label]) => {
+  const flagLetters = box.matches?.(".arena > [data-site-languages], [data-flag-languages]") ?? false;
+  const languages = flagLetters ? Object.keys(flags).map(code => LANGS.find(([lang]) => lang === code)) : LANGS;
+  languages.forEach(([code, label]) => {
     const a = document.createElement("a");
     const url = new URL(location.href);
-    url.searchParams.set('lang', code);
+    if(routeLanguages){url.pathname=routeLanguages[code]||'/';url.search='';if(!routeLanguages[code])url.searchParams.set('lang',code);}else url.searchParams.set('lang', code);
     a.href = url.href;
     a.hreflang = code;
-    a.textContent = label;
+    a.setAttribute('aria-label', names.of(code));
+    if (flagLetters) {
+      [...label].forEach((letter, index) => {
+        const glyph = document.createElement('span');
+        glyph.dataset.flag = flags[code][index];
+        glyph.textContent = letter;
+        a.append(glyph);
+      });
+    } else {
+      a.textContent = label;
+    }
     if (code === current) {
       a.className = "active";
       a.setAttribute('aria-current', 'true');
     }
     a.addEventListener("click", async e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if(routeLanguages){saveLanguagePreference(code);return;}
       e.preventDefault();
       saveLanguagePreference(code);
       const currentURL = new URL(location.href);
@@ -134,6 +164,19 @@ export function renderSwitcher(onChange) {
   const stats = document.createElement("a");
   stats.href = location.hostname === 'stats.corvus.gent' ? 'https://corvus.gent/languages/' : '/languages/';
   stats.className = "stats";
-  stats.textContent = "· " + t("lang.title");
+  if (flagLetters) {
+    const label = document.createElement('span');
+    for (const [flag, text] of [
+      ['spain', '· poly'], ['china', 'glot '], ['portugal', 'st'], ['france', 'ats'],
+    ]) {
+      const part = document.createElement('span');
+      part.dataset.flag = flag;
+      part.textContent = text;
+      label.append(part);
+    }
+    stats.append(label);
+  } else {
+    stats.textContent = '· ' + t('lang.title');
+  }
   box.appendChild(stats);
 }
