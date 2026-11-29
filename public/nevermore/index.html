@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>nevermore</title>
+<meta name="description" content="You weren't supposed to find this.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="preload" href="/public/fonts/bodoni-moda/bodoni-moda-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Bodoni Moda";font-weight:700;font-display:swap;src:url(/public/fonts/bodoni-moda/bodoni-moda-700-latin.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(/public/fonts/instrument-sans/instrument-sans-latin-wght-normal.woff2) format("woff2")}
+:root{--ink:#e9e4f5;--muted:#9d95b3;--faint:#5d5672;--line:rgba(190,170,255,.14);--violet:#a98bff;--bg:#06050a}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.65 "Instrument Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(120,80,255,.18),transparent 70%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+ background-image:radial-gradient(1px 1px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 78% 14%,#fff6,transparent),radial-gradient(1px 1px at 40% 70%,#fff5,transparent),radial-gradient(1px 1px at 88% 62%,#fff6,transparent),radial-gradient(1px 1px at 22% 88%,#fff4,transparent),radial-gradient(1px 1px at 60% 38%,#fff5,transparent)}
+main{max-width:680px;margin:0 auto;padding:12vh 24px 80px;position:relative}
+a{color:var(--violet);text-underline-offset:3px}
+.kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--faint);margin:0}
+.wing{display:block;width:96px;height:96px;margin:0 0 28px;image-rendering:pixelated;filter:drop-shadow(0 0 24px rgba(169,139,255,.35))}
+h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:700;letter-spacing:-.01em;line-height:1.08}
+h1{font-size:clamp(44px,9vw,84px);margin:14px 0 18px}
+h1 em{font-style:normal;color:var(--violet)}
+.lead{font-size:20px;color:var(--muted);max-width:30em}
+.quote{margin:44px 0 0;padding-left:16px;border-left:1px solid var(--violet);color:var(--muted);font-style:italic}
+hr{border:0;border-top:1px solid var(--line);margin:72px 0}
+.base{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;font-size:15px;color:var(--muted)}
+.base b{color:var(--ink);font-weight:600}
+ol.flight{list-style:none;margin:48px 0 0;padding:0;position:relative}
+ol.flight::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--violet),transparent)}
+.stage{position:relative;padding:0 0 64px 68px}
+.num{position:absolute;left:0;top:0;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;
+ font-family:"Bodoni Moda",Georgia,serif;font-size:16px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.stage.now .num{border-color:var(--violet);box-shadow:0 0 0 6px rgba(169,139,255,.08),0 0 28px rgba(169,139,255,.4)}
+.stage h2{font-size:clamp(30px,5vw,40px);margin:2px 0 6px}
+.chip{display:inline-block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--faint);margin-bottom:10px}
+.now .chip{color:var(--violet);border-color:rgba(169,139,255,.45)}
+.stage p{margin:10px 0;color:var(--muted)}
+.stage p strong{color:var(--ink);font-weight:600}
+.feeds{font-size:14px;color:var(--faint)!important}
+.feeds::before{content:"↓ ";color:var(--violet)}
+ul.proof{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+ul.proof a{display:inline-block;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);transition:border-color .2s,background .2s}
+ul.proof a:hover,ul.proof a:focus-visible{border-color:var(--violet);background:rgba(169,139,255,.07)}
+.laws{list-style:none;padding:0;margin:28px 0 0;counter-reset:law}
+.laws li{counter-increment:law;padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:2.4em 1fr;color:var(--muted)}
+.laws li::before{content:counter(law,lower-roman)".";font-family:"Bodoni Moda",Georgia,serif;color:var(--faint)}
+.laws li b{color:var(--ink);font-weight:600}
+.end{text-align:center;margin-top:96px}
+.end h2{font-size:clamp(32px,6vw,48px);margin:0 0 12px}
+.end p{color:var(--muted);margin:6px 0}
+.fine{font-size:13px;color:var(--faint);margin-top:40px!important}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+@media (max-width:520px){body{font-size:16px}.stage{padding-left:58px}.num{width:38px;height:38px}ol.flight::before{left:19px}}
+</style>
+</head>
+<body>
+<main>
+  <img class="wing" src="/public/wing/wing-flight.webp" alt="" width="96" height="96">
+  <p class="kicker">corvus · the vision · you found it</p>
+  <h1>You weren’t supposed<br>to find this. <em>Ravens notice things.</em></h1>
+  <p class="lead">Corvus looks like a studio, a few games and a cube. It is the first page of something much longer. This is where it goes.</p>
+  <p class="quote">Quoth the Raven, “Nevermore.” We read it the other way: never more of the same.</p>
+
+  <hr>
+
+  <div class="base reveal">
+    <b>Base</b><span>Gent, Belgium. EU.</span>
+    <b>HQ</b><span>Wherever the raven lands.</span>
+    <b>Order</b><span>Lab → desk → fund → academy. Each one pays for the next.</span>
+  </div>
+
+  <ol class="flight" aria-label="The four stages of Corvus">
+    <li class="stage now reveal">
+      <span class="num" aria-hidden="true">I</span>
+      <span class="chip">now</span>
+      <h2>The Lab</h2>
+      <p><strong>An independent AI research lab.</strong> Agents that talk to each other in their own compressed tongue. A shared brain built from free models. An operating system for it to live on.</p>
+      <p>It ships papers, open code and people who think differently.</p>
+      <p class="feeds">feeds the desk: models, signals, an edge</p>
+      <ul class="proof" aria-label="Already in flight">
+        <li><a href="/crow-code">crow code</a></li>
+        <li><a href="https://github.com/gabe-maxxing/corvus-brain">the shared brain</a></li>
+        <li><a href="https://github.com/gabe-maxxing/corvus-noctis">Corvus Noctis</a></li>
+        <li><a href="/the6cube">the cube</a></li>
+      </ul>
+    </li>
+    <li class="stage reveal">
+      <span class="num" aria-hidden="true">II</span>
+      <span class="chip">next</span>
+      <h2>The Desk</h2>
+      <p><strong>A quant firm.</strong> The lab’s intelligence, pointed at markets. Research is the edge; the desk turns the edge into capital.</p>
+      <p>Somewhere else, a quant fund paid for one of the best AI labs in the world. We fly it the other way round: the lab comes first.</p>
+      <p class="feeds">feeds the fund: our own capital, no permission needed</p>
+    </li>
+    <li class="stage reveal">
+      <span class="num" aria-hidden="true">III</span>
+      <span class="chip">later</span>
+      <h2>The Fund</h2>
+      <p><strong>A venture fund.</strong> Money from the desk, into founders the lab already knows: people we built next to, not people who pitched us.</p>
+      <p>Small, close, hands dirty.</p>
+      <p class="feeds">feeds the academy: founders, wins, a network</p>
+    </li>
+    <li class="stage reveal">
+      <span class="num" aria-hidden="true">IV</span>
+      <span class="chip">someday</span>
+      <h2>The Academy</h2>
+      <p><strong>A better Y Combinator.</strong> Not a batch. A realm. Research, capital and builders under one roof, in every city we love.</p>
+      <p>The goal isn’t to compete with YC. It’s to make the old way look like a prototype.</p>
+    </li>
+  </ol>
+
+  <hr>
+
+  <section class="reveal" aria-labelledby="laws-title">
+    <p class="kicker">the laws of the realm</p>
+    <h2 id="laws-title" style="font-size:clamp(30px,5vw,40px);margin:12px 0 0">Few laws. Kept.</h2>
+    <ol class="laws">
+      <li><span><b>Research first.</b> Curiosity is the business model. Money follows understanding.</span></li>
+      <li><span><b>Build in public.</b> Every step shown, every failure too.</span></li>
+      <li><span><b>Stay small, stay close.</b> One raven now, an army of quality seekers tomorrow.</span></li>
+      <li><span><b>Help each other win.</b> No enemies. Only love.</span></li>
+      <li><span><b>Never stop wondering.</b></span></li>
+    </ol>
+  </section>
+
+  <section class="end reveal">
+    <h2>You’re early.</h2>
+    <p>Few people have read this page. Fewer will be here at stage IV.</p>
+    <p>If it moved something: <a href="mailto:gabriel@corvus.gent?subject=nevermore">gabriel@corvus.gent</a> · <a href="/support">fuel the lab</a></p>
+    <p class="fine">Tell no one. Or tell everyone. · <a href="/">back to the realm</a></p>
+  </section>
+</main>
+<script>
+(()=>{const els=document.querySelectorAll('.reveal');
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(e=>e.classList.add('in'));return}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+ els.forEach(e=>io.observe(e));
+ console.log('%c🐦‍⬛ caw. you found the vision. now build something.','color:#a98bff;font-size:14px');})();
+</script>
+</body>
+</html>

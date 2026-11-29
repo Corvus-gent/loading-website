@@ -3,6 +3,8 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/nevermore", "destination": "/vision", "permanent": false},
+    {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
     {"source": "/week/", "destination": "/recap/2026/w48", "permanent": true},
     {"source": "/week/index.html", "destination": "/recap/2026/w48", "permanent": true},
@@ -508,6 +510,8 @@
       "source": "/court/manage",
       "destination": "/api/stats?court=manage"
     },
+    {"source": "/vision", "destination": "/public/nevermore/index.html"},
+    {"source": "/vision/", "destination": "/public/nevermore/index.html"},
     {"source": "/crow-code", "destination": "/public/crow-code/index.html"},
     {"source": "/crow-code/", "destination": "/public/crow-code/index.html"},
     {"source":"/recap/chat","destination":"/recap/chat.html"},
@@ -1283,6 +1287,9 @@
     }
   },
   "headers": [
+    {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
+    {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
+    {"source":"/public/nevermore/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/admin/recap","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
     {"source":"/public/recap-admin/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
     {
