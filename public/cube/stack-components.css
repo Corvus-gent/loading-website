@@ -1,0 +1,16 @@
+/* Shared language tiles and measured race lanes from The Cube. */
+.langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.lang{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:18px;padding:16px;background:rgba(10,8,16,.72);transition:transform .25s,border-color .25s}
+.lang:hover{transform:translateY(-3px);border-color:rgba(255,215,106,.4)}
+.mono{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font:600 22px var(--mono);color:#0a0710;background:var(--c);box-shadow:0 0 26px -6px var(--c)}
+.mono{position:relative;overflow:hidden}.mono img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;background:#fff;border-radius:8px;padding:4px;box-sizing:border-box}.mono img+span{visibility:hidden}
+/* The owl fragment is square inside a portrait SVG artboard. */
+.mono img[src^="logos/prolog.svg"]{object-fit:fill}
+.lang b{font:400 21px var(--serif)}.lang p{margin:4px 0 6px;color:var(--dim);font-size:14px}.lang small{font:10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lav)}
+.race{border:1px solid var(--line);border-radius:20px;padding:22px;background:rgba(10,8,16,.72)}
+.lane{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:14px;align-items:center;margin:10px 0}
+.who{font:12.5px var(--mono);color:var(--dim)}.lane b{font:400 22px var(--serif);color:var(--gold);text-align:right}.lane em{font:12px var(--mono);font-style:normal;color:var(--dim);text-align:right}
+.track{height:18px;border-radius:999px;background:rgba(239,231,210,.06);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:999px;background:var(--c);box-shadow:0 0 18px -2px var(--c);transition:width 2.4s cubic-bezier(.2,.8,.2,1)}
+.race.go .track i{width:var(--w)}
+@media (prefers-reduced-motion: reduce){.lang,.track i{transition:none}.lang:hover{transform:none}}

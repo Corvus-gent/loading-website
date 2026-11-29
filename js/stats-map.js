@@ -1,3 +1,4 @@
+import { formatPageText, translatePageText } from './i18n/page-copy.js';
 import {cityCatalog} from './data/geo-cities.generated.js?v=20261108cities1';
 // Each visitor belongs to one city per country in the selected time window.
 export function projected(point,zoom){const size=256*2**zoom,sin=Math.sin(Math.max(-85,Math.min(85,point.lat))*Math.PI/180);return{x:(point.lng+180)/360*size,y:(.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*size};}
@@ -13,13 +14,24 @@ export function mergeLocations(cities,zoom){
   }
   return [...groups.values()].map(g=>({...g,lat:g.lat/g.visitors,lng:g.lng/g.visitors,level:g.points.length>1?'cluster':g.unknown?'country':g.precision==='region'?'region':'city'}));
 }
-export function locationLabel(group){
-  const n=group.visitors.toLocaleString('en')+' '+(group.visitors===1?'soul':'souls');
-  if(group.unknown)return `${group.country} · city unknown · ${n}`.toLowerCase();
-  if(group.level==='cluster')return `${group.points.slice(0,2).map(p=>p.city||p.regionName||p.region).join(' + ')}${group.points.length>2?' + '+(group.points.length-2)+' areas':''} · ${n}`.toLowerCase();
-  if(group.precision==='region')return `${group.regionName||group.region}, ${group.country} · city unknown · ${n}`.toLowerCase();
-  const name=group.city||group[group.level]||group.country||'somewhere';
-  return `${name}${group.precision==='metro'?' area':''}${group.region?', '+group.region:''} · ${n}`.toLowerCase();
+const language = () => globalThis.document?.documentElement.lang || 'en';
+export function locationLabel(group, regions = new Intl.DisplayNames(language(), {type: 'region'})) {
+  const count = group.visitors.toLocaleString(language());
+  const n = formatPageText(group.visitors === 1 ? '{count} soul' : '{count} souls', {count});
+  const country = /^[A-Z]{2}$/.test(group.countryCode || '') ? regions.of(group.countryCode) : group.country;
+  const cityUnknown = translatePageText('city unknown');
+  if (group.unknown) return `${country} · ${cityUnknown} · ${n}`;
+  if (group.level === 'cluster') {
+    const names = group.points.slice(0, 2).map(point => point.city || point.regionName || point.region);
+    if (group.points.length > 2) names.push(formatPageText('{count} areas', {
+      count: (group.points.length - 2).toLocaleString(language())
+    }));
+    return names.join(' + ') + ' · ' + n;
+  }
+  if (group.precision === 'region') return `${group.regionName || group.region}, ${country} · ${cityUnknown} · ${n}`;
+  const name = group.city || group[group.level] || country || translatePageText('somewhere');
+  const area = group.precision === 'metro' ? formatPageText('{name} area', {name}) : name;
+  return `${area}${group.region ? ', ' + group.region : ''} · ${n}`;
 }
 export function referenceCities(zoom,bounds){
   const cells=new Set(),result=[];
@@ -32,11 +44,79 @@ export function referenceCities(zoom,bounds){
 }
 const referencePalette = ['#64c7ed','#b5a0ff','#ee98d4','#71d9c0'];
 const referenceColor = code => referencePalette[[...code].reduce((n,c)=>n+c.charCodeAt(0),0)%referencePalette.length];
-const hotspots = [
-  {id:'sf',name:'san francisco',lat:37.8,lng:-122.4,color:'#57e1df'},
-  {id:'hk',name:'hong kong',lat:22.3,lng:114.2,color:'#ed9aff'},
-  {id:'brussels',name:'brussel',lat:50.8503,lng:4.3517,color:'#ffab83',zoom:10,labelDirection:'bottom'},
-  {id:'ghent',name:'gent',lat:51.0543,lng:3.7174,color:'#a2ed98',zoom:10}
+export const hotspots = [
+  {
+    "id": "sf",
+    "name": "san francisco",
+    "lat": 37.7749,
+    "lng": -122.4194,
+    "zoom": 10,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "nyc",
+    "name": "NYC",
+    "lat": 40.7128,
+    "lng": -74.006,
+    "zoom": 10,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "guangdong",
+    "name": "guangdong",
+    "lat": 23.1291,
+    "lng": 113.2644,
+    "zoom": 7,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "shanghai",
+    "name": "shanghai",
+    "lat": 31.2304,
+    "lng": 121.4737,
+    "zoom": 9,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "lisboa",
+    "name": "lisboa",
+    "lat": 38.7223,
+    "lng": -9.1393,
+    "zoom": 11,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "paris",
+    "name": "paris",
+    "lat": 48.8566,
+    "lng": 2.3522,
+    "zoom": 11,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "london",
+    "name": "london",
+    "lat": 51.5074,
+    "lng": -0.1278,
+    "zoom": 10,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "brussels",
+    "name": "brussel",
+    "lat": 50.8503,
+    "lng": 4.3517,
+    "zoom": 11,
+    "color": "#d6b4ee"
+  },
+  {
+    "id": "ghent",
+    "name": "gent",
+    "lat": 51.0543,
+    "lng": 3.7174,
+    "zoom": 12,
+    "color": "#d6b4ee"
+  }
 ];
 export const dotRadius = visitors => Math.max(4, Math.min(24, Math.sqrt(visitors)));
 
@@ -63,10 +143,12 @@ async function initMap(snapshot) {
   map.createPane('corvusHotspots').style.zIndex=450;
   for(const hotspot of hotspots){
     const icon=document.createElement('span');icon.className='corvus-hotspot-light';icon.style.setProperty('--hotspot',hotspot.color);
-    const label=document.createElement('span');label.textContent=hotspot.name+' · corvus hotspot';
+    const label=document.createElement('span');label.textContent=hotspot.name;
     const marker=L.marker([hotspot.lat,hotspot.lng],{pane:'corvusHotspots',icon:L.divIcon({className:'corvus-hotspot',html:icon,iconSize:[44,44],iconAnchor:[22,22]}),title:hotspot.name+' · corvus hotspot (highlight, not visitor count)',keyboard:true}).addTo(map);
-    marker.bindTooltip(label,{permanent:true,direction:hotspot.labelDirection||'top',offset:[0,hotspot.labelDirection==='bottom'?12:-12],className:'corvus-hotspot-label'});
-    const focusHotspot=()=>map.setView([hotspot.lat,hotspot.lng],hotspot.zoom||6,{animate:!reduced});
+    marker.bindTooltip(label,{permanent:false,direction:'auto',offset:[0,hotspot.labelDirection==='bottom'?12:-12],className:'corvus-hotspot-label'});
+    const focusHotspot=()=>{map.setView([hotspot.lat,hotspot.lng],hotspot.zoom||6,{animate:!reduced});marker.openTooltip();document.querySelectorAll('[data-map-hotspot]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mapHotspot===hotspot.id)));};
+    marker.getElement()?.addEventListener('focus',()=>marker.openTooltip());
+    marker.getElement()?.addEventListener('blur',()=>marker.closeTooltip());
     marker.on('click',focusHotspot);
     document.querySelector('[data-map-hotspot="'+hotspot.id+'"]')?.addEventListener('click',focusHotspot);
   }
@@ -88,17 +170,18 @@ async function initMap(snapshot) {
     function draw() {
       markers.clearLayers();references.clearLayers();
       const zoom=map.getZoom();
-      referenceCities(zoom,map.getBounds()).forEach((city,index)=>{
+      const regions = new Intl.DisplayNames(language(), {type: 'region'});
+      (zoom>=4?referenceCities(zoom,map.getBounds()):[]).forEach((city,index)=>{
         const color=referenceColor(city.country);
         const dot=L.circleMarker([city.lat,city.lng],{radius:3,color,weight:1,fillColor:color,fillOpacity:.5,className:'reference-city-dot',interactive:false}).addTo(references);
-        if((zoom>=3&&index<35)||(zoom>=2&&index<8)){const label=document.createElement('span');label.textContent=city.city.toLowerCase();dot.bindTooltip(label,{permanent:true,direction:'top',className:'reference-city',offset:[0,-2]});}
+        if(zoom>=5&&index<8){const label=document.createElement('span');label.textContent=city.city.toLowerCase();dot.bindTooltip(label,{permanent:true,direction:'top',className:'reference-city',offset:[0,-2]});}
       });
       mergeLocations(cities.filter(c=>!c.unknown||countryToggle?.checked), zoom).forEach((group, index) => {
         const radius = dotRadius(group.visitors), size = radius * 2, hit = Math.max(44,size);
         const dot = document.createElement('span');
         dot.className = 'visitor-flame' + (group.unknown ? ' visitor-unknown' : '');
         dot.style.cssText = `width:${size}px;height:${size}px;animation-delay:-${index % 9}s`;
-        const label = locationLabel(group);
+        const label = locationLabel(group, regions);
         const tooltip = document.createElement('span');
         tooltip.textContent = label; // Never interpret location names as HTML.
         const marker = L.marker([group.lat, group.lng], {
@@ -118,17 +201,50 @@ async function initMap(snapshot) {
     updateTiles(data?.tiles);
     if(!Array.isArray(data?.cities)){out();return;}
     cities=data.cities;
-    if(focus){const current=focus.value;const options=[new Option('world','')];const names=new Intl.DisplayNames(['en'],{type:'region'});for(const c of data.countries||[])if(c.c!=='?'&&cityCatalog.some(p=>p[0]===c.c))options.push(new Option(names.of(c.c),c.c));focus.replaceChildren(...options);focus.value=options.some(o=>o.value===current)?current:'';}
+    if(focus){const current=focus.value;const options=[new Option(translatePageText('world'),'')];const names=new Intl.DisplayNames(language(),{type:'region'});for(const c of data.countries||[])if(c.c!=='?'&&cityCatalog.some(p=>p[0]===c.c))options.push(new Option(names.of(c.c),c.c));focus.replaceChildren(...options);focus.value=options.some(o=>o.value===current)?current:'';}
 
     if(!fitted&&cities.length){map.fitBounds(cities.map(c=>[c.lat,c.lng]),{padding:[25,25],maxZoom:3,animate:false});fitted=true;}
     draw();
     const note=document.querySelector('#visitor-map-coverage');
     const precise=cities.filter(c=>!c.unknown).reduce((n,c)=>n+c.visitors,0),coarse=cities.filter(c=>c.unknown).reduce((n,c)=>n+c.visitors,0);
-    const coarseLabel=document.querySelector('#map-country-only-count');if(coarseLabel)coarseLabel.textContent=coarse.toLocaleString('en');
-    if(note)note.textContent=`${precise.toLocaleString('en')} located to a city area or region · ${coarse.toLocaleString('en')} country only${data.unlocated ? ` · ${data.unlocated} country unknown` : ''}. gold = recorded visitors; coloured cities and corvus hotspots = reference highlights, not visitor counts.${data.cityUnavailable ? ' city details temporarily unavailable.' : ''}`;
+    const coarseLabel=document.querySelector('#map-country-only-count');if(coarseLabel)coarseLabel.textContent=coarse.toLocaleString(language());
+    if (note) note.textContent = [
+      formatPageText('{precise} located to a city area or region · {coarse} country only', {
+        precise: precise.toLocaleString(language()), coarse: coarse.toLocaleString(language())
+      }) + (data.unlocated ? ' · ' + formatPageText('{count} country unknown', {
+        count: data.unlocated.toLocaleString(language())
+      }) : '') + '.',
+      translatePageText('gold = recorded visitors; coloured cities and corvus hotspots = reference highlights, not visitor counts.'),
+      data.cityUnavailable ? translatePageText('city details temporarily unavailable.') : ''
+    ].filter(Boolean).join(' ');
     status.textContent = precise || countryToggle?.checked ? '' : 'city-level pings appear here as they arrive.';
     status.hidden = cities.length>0;
   };
-  update(snapshot);return update;
+  update(snapshot);
+  if (new URLSearchParams(location.search).has('contributors')) contributorLights(L, map, reduced);
+  return update;
+}
+// Feedback contributors light up where their flag points: the biggest city of that country.
+async function contributorLights(L, map, reduced) {
+  let people = [];
+  try { people = (await (await fetch('/api/feedback', {cache: 'no-store'})).json()).contributors || []; } catch { return; }
+  const capital = {};
+  for (const [cc, , , lat, lng, pop] of cityCatalog) if (!capital[cc] || pop > capital[cc][2]) capital[cc] = [lat, lng, pop];
+  const code = flag => { const cps = [...(flag || '')].map(c => c.codePointAt(0) - 0x1f1e6); return cps.length === 2 && cps.every(n => n >= 0 && n < 26) ? String.fromCharCode(65 + cps[0], 65 + cps[1]) : null; };
+  if (!map.getPane('corvusContributors')) { map.createPane('corvusContributors'); map.getPane('corvusContributors').style.zIndex = 660; }
+  const style = document.createElement('style');
+  style.textContent = '.contributor-light span{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff8dd 0,#ffd76a 30%,#ffd76a00 70%);animation:clight 2.6s ease-in-out infinite}.contributor-light.guest span{background:radial-gradient(circle,#f3ecff 0,#b9a3ff 30%,#b9a3ff00 70%)}@keyframes clight{50%{transform:scale(1.35);opacity:.7}}@media(prefers-reduced-motion:reduce){.contributor-light span{animation:none}}';
+  document.head.append(style);
+  const bounds = [];
+  people.forEach((p, i) => {
+    const cc = code(p.flag), at = cc && capital[cc]; if (!at) return;
+    const jitter = (n) => ((Math.sin((i + 1) * n) * 10000) % 1) * 1.6;
+    const lat = at[0] + jitter(12.9898), lng = at[1] + jitter(78.233), size = Math.min(54, 22 + p.count * 4);
+    L.marker([lat, lng], {pane: 'corvusContributors', icon: L.divIcon({className: 'contributor-light' + (p.verified ? '' : ' guest'), html: '<span></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2]}), title: `${p.flag} ${p.name} · ${p.count} contribution${p.count === 1 ? '' : 's'}${p.verified ? ' · verified' : ''}`, keyboard: true}).addTo(map);
+    bounds.push([lat, lng]);
+  });
+  if (bounds.length) map.fitBounds(bounds, {padding: [60, 60], maxZoom: 5, animate: !reduced});
+  const status = document.getElementById('visitor-map-status');
+  if (status) { status.hidden = false; status.textContent = bounds.length ? `${bounds.length} feedback contributor${bounds.length === 1 ? '' : 's'} light up the map: gold = verified, lilac = guest.` : 'No contributors with a flag yet.'; }
 }
 export {initMap};

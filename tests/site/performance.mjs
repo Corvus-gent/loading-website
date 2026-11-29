@@ -14,8 +14,9 @@ for(let i=0;i<files.length;i++){
  assert.equal(content(html),content(before[i]),files[i]+': gate, scripts, metadata and page content preserved');
  assert.deepEqual(images(html).map(t=>['alt','id','class','title'].map(k=>read(t,k))),images(before[i]).map(t=>['alt','id','class','title'].map(k=>read(t,k))));
  assert(!images(html).some(t=>read(t,'src')==='/logo.png'));
- const icon=[...html.matchAll(/<link\b[^>]*>/gi)].map(m=>m[0]).find(t=>read(t,'rel')==='icon');
- assert.equal(read(icon,'href'),result.icon.url);
+ const icons = source => [...source.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]).filter(tag => read(tag,'rel') === 'icon');
+ const expectedIcons = icons(before[i]).map(tag => read(tag,'href') === '/logo.png' || read(tag,'data-perf-icon') === 'true' ? result.icon.url : read(tag,'href'));
+ assert.deepEqual(icons(html).map(tag => read(tag,'href')), expectedIcons, files[i] + ': preserve custom and rotating icons');
 }
 const gallery=(await fs.readFile('sf/larp/index.html','utf8')).match(/<div class="site-grid sf-photos"[^>]*>([\s\S]*?)<\/div>/)[1];
 const tags=images(gallery);assert.equal(tags.length,result.photos.size);
