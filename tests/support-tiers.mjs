@@ -74,6 +74,8 @@ for (const [name,engine,config] of [['desktop',chromium,{viewport:{width:1280,he
     await input.fill('2.99');
     assert.equal(await customReferral.isVisible(),true);
     assert.equal(await page.locator('#custom-card').isVisible(),false);
+    await input.blur();
+    await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     await page.screenshot({path:evidence+'/referrals-'+name+'.png',fullPage:true,animations:'disabled'});
     const referrals = page.locator('a[rel~=sponsored]');
     assert.equal(await referrals.count(),4);
