@@ -62,7 +62,8 @@
     "build:leads": "tsc -p lib/leads/tsconfig.json",
     "test:leads": "npm run build:leads && node --test tests/leads/*.test.mjs",
     "e2e:leads": "playwright test -c playwright.leads.config.mjs",
-    "live:leads": "playwright test -c playwright.leads-prod.config.mjs"
+    "live:leads": "playwright test -c playwright.leads-prod.config.mjs",
+    "test:observability": "node tests/observability.mjs"
   },
   "overrides": {
     "@vercel/cli-config": {

@@ -48,6 +48,40 @@ async function setup(page,{realSpotify=false}={}){
  return {requests,events,errors};
 }
 test.use({userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'});
+const beaconURL = 'https://static.cloudflareinsights.com/beacon.min.js';
+const fixtureToken = 'c'.repeat(32);
+test('Cloudflare stays off without a configured token on the production host', async ({page}) => {
+  const {requests} = await setup(page);
+  await page.route('**/api/stats?observability=beacon', route => route.fulfill({json:{enabled:false}}));
+  await page.route('**/api/stats?observability=1', route => route.fulfill({json:{cloudflare:{enabled:false}, grafana:{enabled:false}}}));
+  await page.goto('https://stats.corvus.gent/');
+  await expect.poll(() => requests.some(url => url.endsWith('observability=beacon'))).toBe(true);
+  await expect(page.locator('[data-observability]')).toBeHidden();
+  expect(await page.evaluate(async () => (await import('/js/cf-beacon.js')).load())).toBe(false);
+  expect(requests.filter(url => new URL(url).hostname.endsWith('cloudflareinsights.com'))).toEqual([]);
+});
+test('Cloudflare loads once on the production host with an allowed preference and valid token', async ({page}) => {
+  const {requests} = await setup(page);
+  await page.route('**/api/stats?observability=beacon', route => route.fulfill({json:{enabled:true, token:fixtureToken}}));
+  await page.route(beaconURL, route => route.fulfill({contentType:'text/javascript', body:''}));
+  await page.goto('https://corvus.gent/privacy/');
+  await expect.poll(() => requests.filter(url => url === beaconURL).length).toBe(1);
+  expect(await page.evaluate(async () => (await import('/js/cf-beacon.js')).load())).toBe(false);
+  await expect(page.locator('script[data-cf-beacon]')).toHaveAttribute('data-cf-beacon', JSON.stringify({token:fixtureToken, spa:false}));
+});
+test('withdrawing while Cloudflare configuration loads prevents the beacon request', async ({page}) => {
+  const {requests} = await setup(page);
+  await page.route('**/api/stats?observability=beacon', async route => {
+    await page.evaluate(async () => (await import('/js/analytics-consent.js')).chooseAnalytics('deny'));
+    await route.fulfill({json:{enabled:true, token:fixtureToken}});
+  });
+  const response = page.waitForResponse(r => r.url().endsWith('observability=beacon'));
+  await page.goto('https://corvus.gent/privacy/');
+  await (await response).finished();
+  await expect(page.locator('#analytics-status')).toHaveText(strings.en.off);
+  expect(requests.filter(url => url === beaconURL)).toEqual([]);
+  await expect(page.locator('script[data-cf-beacon]')).toHaveCount(0);
+});
 for(const path of ['/','/call/','/music/','/games/','/stats/','/stats/map/','/stats/games/','/stats/music/','/stats/pidgy/','/stats/hunt/','/stats/x/','/sf/']){
  test(`new visitor ${path}: no Spotify, no tracking cookies or remote libraries`,async({page,context})=>{
   const {requests,events,errors}=await setup(page);await page.goto(path);
