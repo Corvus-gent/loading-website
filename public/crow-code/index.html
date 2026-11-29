@@ -9,21 +9,83 @@
   <link rel="canonical" href="https://corvus.gent/crow-code">
   <link rel="icon" href="/favicon-32.png">
   <link rel="stylesheet" href="/public/crow-code/paper.css">
+  <link rel="stylesheet" href="/public/cube/stack-components.css">
+  <link rel="stylesheet" href="/public/crow-code/benchmark.css">
+  <script type="module" src="/public/crow-code/benchmark.js"></script>
 </head>
 <body>
 <a class="skip" href="#abstract">Skip to paper</a>
 <div class="page">
   <nav class="mast" aria-label="Paper navigation">
     <a class="brand" href="/"><img src="/public/wing/wing-still.png" alt="" width="38" height="38">Corvus</a>
-    <a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/main/paper/crow-code-draft.md">Read as Markdown</a>
+    <div class="mast-links"><a href="#results">Data table</a><a href="#abstract">Paper</a><a href="https://github.com/gabe-maxxing/gabe-maxxing/blob/main/paper/crow-code-draft.md">Markdown</a></div>
   </nav>
   <main>
     <article>
-      <header class="title-block">
-        <p class="byline">Corvus · Research draft · <time datetime="2026-11-29">29 November 2026</time></p>
-        <h1>Zip once, unzip personally: <span>a shared brain of heterogeneous LLM agents on zero hardware</span></h1>
-        <p class="feedback">Draft — feedback welcome: <a href="mailto:gabriel@corvus.gent">gabriel@corvus.gent</a></p>
+      <header class="bench-hero">
+        <div class="hero-heading">
+          <p class="eyebrow">Crow code <span>/</span> Token benchmark</p>
+          <h1>Zip once,<br><em>unzip personally.</em></h1>
+          <p class="subtitle">A shared brain of heterogeneous LLM agents on zero hardware</p>
+          <p class="byline">Research draft · <time datetime="2026-11-29">29 November 2026</time></p>
+        </div>
+        <div class="hero-measure">
+          <svg class="packet" aria-hidden="true" viewBox="-130 -112 260 224">
+            <path class="orbit" d="M-128 25 Q-60 65 50 -20 T128 -50 M-125 42 Q-52 82 60 -2 T132 -33"/>
+            <g class="packet-core"><g stroke="#7a5cb0" stroke-width="2.5"><path d="M0 -92 L80 -46 L0 0 L-80 -46 Z" fill="#160f24"/><path d="M-80 -46 L0 0 L0 92 L-80 46 Z" fill="#110b1c"/><path d="M80 -46 L0 0 L0 92 L80 46 Z" fill="#1b1330"/></g>
+<path d="M-26.7 -76.7 L53.3 -30.7 M26.7 -76.7 L-53.3 -30.7 M-80 -15.3 L0 30.7 M-80 15.3 L0 61.3 M80 -15.3 L0 30.7 M80 15.3 L0 61.3 M-26.7 -15.3 L-26.7 76.7 M26.7 -15.3 L26.7 76.7" stroke="#7a5cb0" stroke-width="1.6" fill="none"/>
+<circle cx="0" cy="-46" r="7" fill="#ffd76a"/></g>
+          </svg>
+          <div><span class="eyebrow">o200k_base</span><strong>34<span>%</span></strong><small>fewer tokens in this handoff</small></div>
+        </div>
       </header>
+      <section class="transmission" aria-labelledby="handoff-heading">
+        <div class="section-bar"><h2 id="handoff-heading">One handoff</h2><button id="replay" class="quiet-button" type="button" hidden>Replay handoff</button></div>
+        <div class="wire">
+          <div class="wire-side"><div class="signal"><span>English</span><b>29 tokens</b></div><p id="source-message">Task 7 is done: Whitney now runs on Ubuntu, pull request merged, tests green. Next: Harrie repo. Risk: none.</p></div>
+          <div class="wire-side wire-output"><div class="signal"><span>Crow code</span><b><span id="zip-count">19</span> tokens</b></div><pre id="wire-message">好 T7 惠→Ubuntu|PR合 CI绿
+下 T6 哈
+疑 无</pre></div>
+        </div>
+        <h3 class="eyebrow brief-label">Personal unzip <span>/</span> Illustrative briefs</h3>
+        <div class="langs briefs">
+          <div class="lang"><div class="mono" aria-hidden="true" style="--c:#b5a0d2">~/</div><div><b>Codex</b><p>Locate the T6 Harrie repo. Identify its files and acceptance tests.</p></div></div>
+          <div class="lang"><div class="mono" aria-hidden="true" style="--c:#ffd166">?</div><div><b>Grok</b><p>No risk was reported. Which changes did the green CI run cover?</p></div></div>
+          <div class="lang"><div class="mono" aria-hidden="true" style="--c:#acbdd8">译</div><div><b>DeepSeek</b><p lang="zh">T7 已完成。Whitney 在 Ubuntu 上运行。下一步是 T6 Harrie；未报告风险。</p></div></div>
+        </div>
+        <noscript><p><a href="#results">Read the full benchmark table</a></p></noscript>
+      </section>
+      <div class="explorer" hidden>
+        <section aria-labelledby="race-heading" class="bench-section">
+          <div class="section-bar"><h2 id="race-heading">The race</h2><div class="models" role="group" aria-label="Tokenizer"><button type="button" data-model="o200k_base" aria-pressed="true">o200k</button><button type="button" data-model="cl100k_base" aria-pressed="false">cl100k</button></div></div>
+          <p>Tokens per encoding. The shortest bar wins among the eight shown.</p>
+          <div class="race" id="token-race" aria-label="Token counts"></div>
+          <p class="figure-note" id="race-verdict" aria-live="polite"></p>
+        </section>
+        <section aria-labelledby="rain-heading" class="bench-section">
+          <div class="section-bar"><h2 id="rain-heading">Token rain</h2><div class="models" role="group" aria-label="Tokenizer"><button type="button" data-model="o200k_base" aria-pressed="true">o200k</button><button type="button" data-model="cl100k_base" aria-pressed="false">cl100k</button></div></div>
+          <p>One tile per token. Select a tile to inspect its ID and exact bytes.</p>
+          <div class="rain-tools"><label>Encoding <select id="encoding"></select></label><strong id="rain-count"></strong></div>
+          <pre id="rain-source" aria-label="Original encoded text" dir="auto"></pre>
+          <div id="token-rain" aria-label="Token sequence"></div>
+          <p id="token-detail" class="figure-note" aria-live="polite"></p>
+          <p class="figure-note">A middle dot marks a space. Hex tiles show tokens that cut through a UTF-8 character.</p>
+        </section>
+        <section aria-labelledby="brain-heading" class="bench-section">
+          <div class="section-bar"><h2 id="brain-heading">The brain</h2><div class="brain-controls"><button type="button" id="brain-pause" class="quiet-button">Pause pulses</button><button type="button" id="brain-3d" class="quiet-button" aria-pressed="false">Explore in 3D</button></div></div>
+          <p>Ten seats share the ntfy bus. Pulses illustrate a handoff through the orchestrator.</p>
+          <div id="brain-scene"><svg id="brain-map" role="img" aria-labelledby="brain-title" viewBox="-190 -155 380 310"><title id="brain-title">Council seats connected to ntfy and the orchestrator</title></svg></div>
+          <p id="brain-status" class="figure-note" role="status"></p>
+        </section>
+      </div>
+      <section class="bench-section" aria-labelledby="next-heading">
+        <div class="section-bar"><h2 id="next-heading">Planned experiments</h2><a href="#planned-experiments">Full protocol</a></div>
+        <div class="langs planned-tiles"><div class="lang"><div class="mono">E3</div><div><b>Rate–distortion curve</b><small>Coming soon</small></div></div>
+<div class="lang"><div class="mono">E1</div><div><b>Cross-tokenizer heatmap</b><small>Coming soon</small></div></div>
+<div class="lang"><div class="mono">E4</div><div><b>Codebook break-even</b><small>Coming soon</small></div></div>
+<div class="lang"><div class="mono">E9</div><div><b>Self-play drift</b><small>Coming soon</small></div></div></div>
+      </section>
+      <p class="feedback">Draft — feedback welcome: <a href="mailto:gabriel@corvus.gent">gabriel@corvus.gent</a></p>
       <div class="layout">
         <nav class="contents" aria-label="Paper contents"><div>
           <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#planned-experiments">Planned experiments</a><a href="#sauce">The sauce</a><a href="#seats">Seats</a><a href="#safety-and-auditability">Safety and auditability</a><a href="#stay-tuned">Stay tuned</a>

@@ -14,8 +14,8 @@ try {
   const response = await context.request.get(base + '/6');
   if (!response.ok()) throw Error('Public invitation failed');
   const scores = {};
-  for (const [slug] of pages) {
-    const url = base + '/the6cube/' + slug;
+  for (const [slug,, publicPath] of pages) {
+    const url = base + (publicPath || '/the6cube/' + slug);
     const document = await context.request.get(url);
     if (!document.ok() || (await document.text()).includes('<h1>Speak the word.')) throw Error('Could not access ' + slug);
     const {lhr} = await lighthouse(url, {port:chrome.port,output:'json',logLevel:'error',onlyCategories:['performance','accessibility'],
