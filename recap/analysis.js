@@ -6,22 +6,21 @@ function bounds(date) {
 
 export function activity(snapshot, start, end) {
   const repo = snapshot?.config?.repo;
-  const updated = Date.parse(snapshot?.updated);
-  const relevant = rows => Array.isArray(rows) ? rows.filter(row => {
+  const verified = Date.parse(snapshot?.githubVerifiedAt ?? snapshot?.updated);
+  if (!repo || !(start <= verified) || !Array.isArray(snapshot.commits) || !Array.isArray(snapshot.prs)) return null;
+  const relevant = rows => rows.filter(row => {
     const timestamp = Date.parse(row.date);
-    return timestamp >= start && timestamp < end;
-  }) : null;
-  const commits = relevant(snapshot?.commits);
-  const prs = relevant(snapshot?.prs);
-  if (!repo || ((!commits?.length && !prs?.length) &&
-      !(updated >= end && snapshot.commits?.some(row => Date.parse(row.date) <= start)))) return null;
+    return timestamp >= start && timestamp < end && timestamp <= verified;
+  });
+  const commits = relevant(snapshot.commits);
+  const prs = relevant(snapshot.prs);
   return {
-    commits: commits?.length ?? null,
-    added: commits?.reduce((sum, commit) => sum + commit.added, 0) ?? null,
-    removed: commits?.reduce((sum, commit) => sum + commit.removed, 0) ?? null,
-    prs: prs?.length ?? null,
-    files: commits ? new Set(commits.flatMap(row => row.files)).size : null,
-    repos: commits?.length || prs?.length ? [repo] : [],
+    commits: commits.length,
+    added: commits.reduce((sum, commit) => sum + commit.added, 0),
+    removed: commits.reduce((sum, commit) => sum + commit.removed, 0),
+    prs: prs.length,
+    files: new Set(commits.flatMap(row => row.files)).size,
+    repos: commits.length || prs.length ? [repo] : [],
   };
 }
 

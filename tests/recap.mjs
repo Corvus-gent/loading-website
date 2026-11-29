@@ -36,10 +36,11 @@ assert.deepEqual(effectiveLines(week, DEFAULT_LINES), DEFAULT_LINES);
 assert.equal(filterWeek(week, DEFAULT_LINES).days[date].hours['22'].line, options['22']);
 
 const handler = createRecapHandler({
+  today: () => '2026-11-29', social: async () => null,
   authorized: () => false, readWeek: async () => ({ data: { week, revision: 0 } }),
   readGlobal: async () => ({ data: { lines: DEFAULT_LINES } }), snapshot: async () => null,
 });
-async function request(recap, period, method = 'GET') {
+async function request(recap, period, method = 'GET', serve = handler) {
   const result = {};
   const res = {
     setHeader(key, value) { result[key] = value; },
@@ -48,7 +49,7 @@ async function request(recap, period, method = 'GET') {
     send(value) { result.body = value; return this; },
     end() { return this; },
   };
-  await handler({ query: { recap, period }, method, headers: { origin: 'https://corvus.gent' } }, res);
+  await serve({ query: { recap, period }, method, headers: { origin: 'https://corvus.gent' } }, res);
   return result;
 }
 
@@ -73,5 +74,24 @@ const og = await request('image', date + '/22');
 assert.equal(og['Content-Type'], 'image/png');
 assert.equal(og.body.subarray(1, 4).toString(), 'PNG');
 assert.match((await request('page', '2026-10-25/02')).body, /href="\/recap\/2026-10-25\/02-2" rel="next"/);
-assert.match((await request('page', '2026-03-29/01')).body, /href="\/recap\/2026-03-29\/03" rel="next"/);
+const spring = createRecapHandler({
+  today: () => '2026-03-29', readWeek: async () => ({ data: { week: emptyWeek() } }),
+  readGlobal: async () => ({ data: { lines: DEFAULT_LINES } }), snapshot: async () => null,
+});
+assert.match((await request('page', '2026-03-29/01', 'GET', spring)).body, /href="\/recap\/2026-03-29\/03" rel="next"/);
 console.log('Recap auth, privacy, HTML, API, OG, deterministic placeholders, override/fallback and DST passed.');
+
+const home = (await request('page')).body;
+assert.match(home, /href="\/recap\/2026\/w40"/);
+assert.doesNotMatch(home, /href="\/recap\/2026\/w39"/);
+for (const period of ['2026/w39', '2026-09-27', '2026-09-27/23']) {
+  assert.match((await request('page', period)).body, /Work in progress/);
+  assert.equal((await request('json', period)).body.status, 'wip');
+}
+assert.doesNotMatch((await request('page', '2026/w40')).body, /Work in progress/);
+const { periodActivity } = await import('../recap/analysis.js');
+const snapshot = { config: { repo: 'fixture' }, githubVerifiedAt: '2026-11-29T10:05:00Z',
+  updated: '2026-12-01T10:00:00Z', commits: [], prs: [] };
+assert.equal(periodActivity(snapshot, '2026-11-29', '2026-11-30').commits, 0);
+assert.equal(periodActivity(snapshot, '2026-11-30', '2026-12-01'), null);
+console.log('Rolling archive, WIP deep links and verified zero activity passed.');

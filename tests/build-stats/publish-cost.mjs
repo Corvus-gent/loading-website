@@ -12,3 +12,22 @@ assert(calls.length<=7,'unchanged history costs index reads and two writes, not 
 const old=rows.get('stats:build:2026-11-19-17');
 await publish({...snapshot,updated:'2026-11-19T18:01:00.000Z',deployments:[...snapshot.deployments,{id:'dpl_new',date:at}]},{store,batch});assert.equal(deployments.size,601);assert.equal(rows.get('stats:build:2026-11-19-17'),old,'historical snapshots stay immutable');
 console.log('PASS: 600 historical hours + 600 deployments re-publish in at most seven commands; new deployments still appear.');
+
+const { persistSnapshot } = await import('../../api/_build-stats.js');
+const unavailable = async () => { throw Error('Redis offline'); };
+let saved = null, writes = 0;
+const fallback = {
+  publishRedis: unavailable, blobEnabled: true,
+  load: async () => ({ data: saved, etag: saved?.updated }),
+  save: async (_, data) => {
+    if (++writes === 1) return false; // Another writer created the object first.
+    saved = data;
+    return true;
+  },
+};
+await persistSnapshot(snapshot, fallback);
+assert.equal(saved, snapshot);
+await persistSnapshot({ ...snapshot, updated: '2026-11-18T00:00:00Z' }, fallback);
+assert.equal(writes, 2);
+await assert.rejects(persistSnapshot(snapshot, { ...fallback, load: unavailable }), /offline/);
+console.log('Verified fallback survives Redis failure, concurrent create and out-of-order publish.');

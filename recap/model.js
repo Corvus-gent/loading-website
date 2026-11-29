@@ -17,6 +17,9 @@ export function weekFor(date) {
   const week = 1 + (Date.parse(monday) - Date.parse(first)) / 604800000;
   return { monday, path: `/recap/${year}/w${String(week).padStart(2, '0')}` };
 }
+// Include the current ISO week and the eight full weeks before it.
+export const archiveStart = today => addDays(weekFor(today).monday, -8 * 7);
+
 export function localHours(date) {
   const seen = new Set();
   const slots = [];
