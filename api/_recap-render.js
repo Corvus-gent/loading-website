@@ -70,7 +70,7 @@ function weekBody({ route, week, line, snapshot, social, addDays, weekFor, now }
   ${navigation(weekFor(addDays(route.monday, -7)).path, weekFor(addDays(route.monday, 7)).path)}`;
 }
 
-function dayBody({ route, week, snapshot, addDays, now }) {
+function dayBody({ route, week, snapshot, addDays, now, notesUnavailable }) {
   const current = dayAnalysis(route.date, week.days[route.date], snapshot);
   const prior = addDays(route.date, -1);
   const previous = prior >= archiveStart(now) ? dayAnalysis(prior, null, snapshot).activity : null;
@@ -79,14 +79,14 @@ function dayBody({ route, week, snapshot, addDays, now }) {
   ${previous ? `<p>Change vs ${link(datePath(prior), 'previous day')} · ${delta(current.activity?.commits, previous.commits)} commits · ${delta(current.activity?.prs, previous.prs)} merged PRs</p>` : ''}
   <p>Focus blocks · ${current.blocks.length ? current.blocks.map(block => esc(`${block.first}–${block.last} (${block.hours} hours)`)).join(', ') : current.activity || current.slots.some(slot => slot.active) ? 'none recorded' : 'no data'}</p>
   <h2>Activity by hour</h2><div class="hours">${current.slots.map(slot =>
-    `<div class="cell ${slot.active ? 'active' : ''}">${link(hourPath(route.date, slot.key), slot.label)} <span>${esc(entryText(slot.entry))}</span></div>`).join('')}</div>
+    `<div class="cell ${slot.active ? 'active' : ''}">${link(hourPath(route.date, slot.key), slot.label)} <span>${notesUnavailable ? '🔒' : esc(entryText(slot.entry))}</span></div>`).join('')}</div>
   ${navigation(datePath(prior), datePath(addDays(route.date, 1)))}`;
 }
 
-function hourBody({ route, week, snapshot, addDays }) {
+function hourBody({ route, week, snapshot, addDays, notesUnavailable }) {
   const slot = dayAnalysis(route.date, week.days[route.date], snapshot).slots.find(item => item.key === route.hour);
-  const canShowStats = ['public', 'empty'].includes(slot.entry.status);
-  return `<p class="tagline">${esc(entryText(slot.entry))}</p>${canShowStats ? lines(slot.activity) + '<h2>Hour analysis</h2>' + stats(slot.activity) : ''}
+  const canShowStats = !notesUnavailable && ['public', 'empty'].includes(slot.entry.status);
+  return `<p class="tagline">${notesUnavailable ? '🔒' : esc(entryText(slot.entry))}</p>${canShowStats ? lines(slot.activity) + '<h2>Hour analysis</h2>' + stats(slot.activity) : ''}
   ${navigation(hourAdjacent(route, -1, addDays), hourAdjacent(route, 1, addDays))}`;
 }
 
@@ -125,6 +125,7 @@ export function renderPage(model) {
   <body><main><nav class="breadcrumbs" aria-label="Breadcrumb">${crumb.join(' <span aria-hidden="true">›</span> ')}</nav>
   <h1>${esc(title)}</h1><p class="muted">Europe/Brussels${model.snapshot?.config?.repo ? ' · GitHub metrics cover ' + esc(model.snapshot.config.repo) : ''}</p>
   ${sync ? `<p class="muted">${Date.now() - Date.parse(verifiedAt) > 75 * 60000 ? 'Refresh pending · ' : ''}GitHub data through <time datetime="${esc(verifiedAt)}">${esc(sync)}</time> (Brussels).</p>` : ''}
+  ${model.notesUnavailable ? '<p class="muted">Recap notes temporarily unavailable.</p>' : ''}
   ${body}<p>${link("/recap/chat" + (route ? "?period=" + encodeURIComponent(path.slice(7)) : ""), "Open Shared Brain Chat")}</p><footer>${link('/support', '> sudo support corvus  // goal: €1,000')}</footer></main></body></html>`;
 }
 

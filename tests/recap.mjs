@@ -95,3 +95,12 @@ const snapshot = { config: { repo: 'fixture' }, githubVerifiedAt: '2026-11-29T10
 assert.equal(periodActivity(snapshot, '2026-11-29', '2026-11-30').commits, 0);
 assert.equal(periodActivity(snapshot, '2026-11-30', '2026-12-01'), null);
 console.log('Rolling archive, WIP deep links and verified zero activity passed.');
+
+const storageOut = createRecapHandler({
+  today: () => '2026-11-29', readWeek: async () => { throw Error('offline'); },
+  readGlobal: async () => ({ data: { lines: DEFAULT_LINES } }), snapshot: async () => snapshot,
+  social: async () => null,
+});
+assert.match((await request('page', '2026/w48', 'GET', storageOut)).body, /<dt>Commits<\/dt><dd>0<\/dd>/);
+assert.doesNotMatch((await request('page', date + '/21', 'GET', storageOut)).body, /Hour analysis/);
+assert.equal((await request('json', '2026/w48', 'GET', storageOut)).code, 503);

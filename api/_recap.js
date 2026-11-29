@@ -98,10 +98,20 @@ export function createRecapHandler(deps = {}) {
     const home = path === '/recap';
     const route = home ? null : parsePath(path);
     if (!home && !route) return res.status(404).send('Recap not found.');
-    const global = (await loadGlobal()).data.lines;
     const now = (deps.today ?? brusselsDate)();
     const archived = Boolean(route && route.monday < archiveStart(now));
-    const { data } = home || archived ? { data: { week: emptyWeek() } } : await loadWeek(route.monday);
+    let data = { week: emptyWeek() }, global = DEFAULT_LINES, notesUnavailable = false;
+    if (route && !archived) {
+      try {
+        const [record, settings] = await Promise.all([loadWeek(route.monday), loadGlobal()]);
+        data = record.data;
+        global = settings.data.lines;
+      } catch {
+        // Public Git figures are independent of the private editorial store.
+        notesUnavailable = true;
+        if (mode === 'json') return res.status(503).json({ error: 'Recap notes temporarily unavailable.' });
+      }
+    }
     const week = filterWeek(data.week, global);
     const line = tagline(effectiveLines(data.week, global), home ? now : route.monday);
     if (mode === 'json') return res.status(200).json({ week, tagline: line, ...(archived ? { status: 'wip' } : {}) });
@@ -109,7 +119,7 @@ export function createRecapHandler(deps = {}) {
       mode === 'image' || !route || archived ? null : loadSnapshot().catch(() => null),
       mode === 'page' && !archived && route?.kind === 'week' ? loadSocial().catch(() => null) : null,
     ]);
-    const model = { route, archived, week, line, snapshot, social, now, addDays, weekFor };
+    const model = { route, archived, notesUnavailable, week, line, snapshot, social, now, addDays, weekFor };
     if (mode === 'image') {
       res.setHeader('Content-Type', 'image/png');
       return res.status(200).send(await image(model));
