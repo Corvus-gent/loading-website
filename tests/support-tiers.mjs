@@ -4,6 +4,7 @@ import {chromium,devices,webkit} from 'playwright';
 import middleware from '../middleware.js';
 import ratesHandler from '../api/_support-rates.js';
 import {estimate,localCurrency} from '../support/estimates.mjs';
+import {REVOLUT_REFERRAL_PERSONAL,REVOLUT_REFERRAL_BUSINESS} from '../support/support.config.mjs';
 
 const base = new URL('/support/',process.env.SUPPORT_URL || 'http://127.0.0.1:4761');
 const evidence = '.github/review/support-tiers';
@@ -35,6 +36,10 @@ for (const [name,engine,config] of [['desktop',chromium,{viewport:{width:1280,he
   const browser = await engine.launch(name === 'desktop' ? {channel:'chrome'} : {});
   try {
     const context = await browser.newContext({...config,locale:'en-US',reducedMotion:'reduce'});
+    const tracking = [];
+    context.on('request', request => {
+      if (/posthog|\/js\/(?:analytics\.js|outbound\.js)|\/api\/(?:hit|outbound)(?:[/?]|$)/i.test(request.url())) tracking.push(request.url());
+    });
     let country = 'BE', unavailable = false;
     await context.route('**/support/region',async route => {
       const resp = await middleware(new Request(base.origin+'/support/region',{headers:{'x-vercel-ip-country':country}}));
@@ -59,14 +64,42 @@ for (const [name,engine,config] of [['desktop',chromium,{viewport:{width:1280,he
       console.log(name,region,expected || 'EUR only');
     }
     const input = page.locator('#gift-eur');
+    const customReferral = page.locator('#custom-referral');
+    const tierReferrals = page.locator('.gift-tiers li:has(a[rel~=sponsored])');
+    assert.deepEqual(await tierReferrals.locator('strong').allTextContents(),['A shiny thing','Caw.']);
+    assert.equal(await page.getByText("The crow's cheapest trick: 6 cents, zero fees.",{exact:true}).count(),1);
+    assert.equal(await customReferral.isVisible(),false);
+    await input.fill('0.01');
+    assert.equal(await customReferral.isVisible(),true);
     await input.fill('2.99');
+    assert.equal(await customReferral.isVisible(),true);
     assert.equal(await page.locator('#custom-card').isVisible(),false);
+    await page.screenshot({path:evidence+'/referrals-'+name+'.png',fullPage:true,animations:'disabled'});
+    const referrals = page.locator('a[rel~=sponsored]');
+    assert.equal(await referrals.count(),4);
+    const destinations = [REVOLUT_REFERRAL_PERSONAL,REVOLUT_REFERRAL_PERSONAL,REVOLUT_REFERRAL_PERSONAL,REVOLUT_REFERRAL_BUSINESS];
+    for (const destination of new Set(destinations)) {
+      await context.route(url => url.href === destination, route => route.fulfill({contentType:'text/plain',body:'Referral destination verified'}));
+    }
+    for (const [i,destination] of destinations.entries()) {
+      await input.fill('2.99');
+      const link = referrals.nth(i);
+      assert.equal(await link.getAttribute('href'),destination);
+      assert.equal(await link.getAttribute('rel'),'sponsored noopener');
+      assert.ok(await link.getByText('(referral link)',{exact:true}).isVisible());
+      await link.click();
+      await page.waitForURL(url => url.href === destination);
+      await page.goBack();
+    }
+    await page.waitForFunction(() => document.querySelector('.gift-tiers [data-estimate="1"]').textContent === '≈ ₹101.90');
     await input.fill('3');
     assert.equal(await page.locator('#custom-card').isVisible(),true);
+    assert.equal(await customReferral.isVisible(),false);
     assert.equal(await page.locator('#custom-estimate').textContent(),'≈ ₹305.71');
-    for (const n of ['0','0.001']) {
+    for (const n of ['','0','0.001']) {
       await input.fill(n);
       assert.equal(await input.evaluate(i=>i.checkValidity()),false);
+      assert.equal(await customReferral.isVisible(),false);
     }
     await input.fill('4.25');
     await page.evaluate(() => Object.defineProperty(navigator,'clipboard',{value:{writeText:async s => {window.lastAmount=s;}}}));
@@ -81,12 +114,16 @@ for (const [name,engine,config] of [['desktop',chromium,{viewport:{width:1280,he
     unavailable = true;
     await page.reload({waitUntil:'load'});
     assert.equal(await dollarGift.textContent(),'');
+    assert.deepEqual(tracking,[]);
     await context.close();
     const plain = await browser.newContext({...config,javaScriptEnabled:false});
     const plainPage = await plain.newPage();
     await plainPage.goto(base.href);
     assert.equal(await plainPage.locator('#custom-fallback').isVisible(),true);
     assert.equal(await plainPage.locator('#custom-fallback').getAttribute('href'),'https://revolut.me/gabe6maxxing');
+    assert.equal(await plainPage.locator('a[rel~=sponsored]:visible').count(),3);
+    assert.equal(await plainPage.locator('.referral-label:visible').count(),3);
+    console.log(name,'four referral destinations, labels, custom threshold, JS-off links and no tracking passed');
     await plain.close();
   } finally { await browser.close(); }
 }

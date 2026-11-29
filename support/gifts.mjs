@@ -5,6 +5,7 @@ const form = document.querySelector('#custom-gift');
 const input = document.querySelector('#gift-eur');
 const status = document.querySelector('#gift-status');
 const card = document.querySelector('#custom-card');
+const customReferral = document.querySelector('#custom-referral');
 const language = navigator.language || 'en';
 let currency, rate;
 
@@ -18,9 +19,11 @@ function updateEstimate(node) {
 
 function updateCustom() {
   const node = document.querySelector('#custom-estimate');
-  node.dataset.estimate = input.validity.valid ? input.valueAsNumber.toFixed(2) : '';
+  const valid = input.validity.valid;
+  node.dataset.estimate = valid ? input.valueAsNumber.toFixed(2) : '';
   updateEstimate(node);
-  card.hidden = !input.validity.valid || input.valueAsNumber < 3;
+  card.hidden = !valid || input.valueAsNumber < 3;
+  customReferral.hidden = !valid || input.valueAsNumber >= 3;
 }
 
 async function copyAndOpen(amount) {

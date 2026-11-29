@@ -9,6 +9,11 @@
 .tier-links { grid-column:2/-1; display:flex; align-items:center; gap:.5rem 1rem; flex-wrap:wrap }
 .tier-links a,.tier-links button { color:#ffd166; font:inherit; padding:.35rem 0; text-decoration:underline; text-underline-offset:.2rem }
 .tier-links button { background:none; border:0; cursor:pointer }
+.donate .gift-referral,.support-referral { margin:.3rem 0; color:#c2b9d2; font-size:.9rem; line-height:1.5 }
+.gift-tiers .gift-referral { grid-column:2/-1 }
+.gift-referral a,.support-referral a { color:#ffd166; text-underline-offset:.2em }
+.referral-label { white-space:nowrap }
+.people-page .support-referral { max-width:32.5rem; margin:1rem auto 2rem }
 .custom-gift { text-align:left; padding:1rem; border:1px solid #5b3f8c; border-radius:.45rem; background:#2a1f40 }
 .custom-gift h3 { margin:0 0 .6rem }
 .custom-gift input { width:7.5rem; font:inherit; color:#e8e4f0; border:1px solid #8a80a0; padding:.4rem; background:#0c0a10 }
