@@ -53,7 +53,12 @@ Vercel runs `node tools/site/build-all.mjs`, in this exact order:
    patch image attributes in the selected home/gate, Realm, Legion, Gabe, Daily and SF pages.
 
 Keep this order: site generation must precede SEO, and image rewriting runs last.
-`sharp` is an existing dependency used by SEO/image processing.
+Nightfall prepares the logo and SF photo variants. From a trusted checkout, run
+`tools/site/refresh-prepared-images.sh corvus-remote` to refresh them. Commit the
+files in `img/performance/` together with `tools/site/prepared-images.json`.
+Each build verifies the encoded bytes and regenerates individual variants when
+the source, recipe or codecs change, or a prepared file is missing or damaged.
+The build log reports how many variants it reused and how many it encoded.
 
 Edit source templates/data rather than generated copies:
 

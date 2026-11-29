@@ -10,15 +10,66 @@ function set(tag,key,value) {
   const field = ' '+key+'="'+String(value).replaceAll('&','&amp;').replaceAll('"','&quot;')+'"';
   return re.test(tag) ? tag.replace(re,()=>field) : tag.replace(/\s*\/?>$/,end=>field+end);
 }
-async function asset(name, image, width, png=false) {
-  const resized = sharp(image).resize(name==='logo'?{width,height:width,fit:'fill',withoutEnlargement:true}:{width,withoutEnlargement:true});
-  const data = await (png ? resized.png({compressionLevel:9}) : resized.webp(name==='logo'?{lossless:true}:{quality:82})).toBuffer();
-  const hash = createHash('sha256').update(data).digest('hex').slice(0,12);
-  const file = output+'/'+name+'-'+width+'-'+hash+(png?'.png':'.webp');
-  await fs.writeFile(file,data); return {url:'/'+file+'?v='+hash,file,width,bytes:data.length};
+const manifestPath = 'tools/site/prepared-images.json';
+const sha256 = data => createHash('sha256').update(data).digest('hex');
+
+async function readPreparedImages() {
+  try {
+    const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+    return manifest && typeof manifest === 'object' ? manifest : {};
+  } catch (error) {
+    if (error.code === 'ENOENT' || error instanceof SyntaxError) return {};
+    throw error;
+  }
 }
-export async function optimizeImages() {
-  await fs.mkdir(output,{recursive:true});
+
+async function encode(image, name, width, png) {
+  const isLogo = name === 'logo';
+  const size = isLogo ? {width, height: width, fit: 'fill'} : {width};
+  const resized = sharp(image).resize({...size, withoutEnlargement: true});
+  return png ? resized.png({compressionLevel: 9}).toBuffer()
+             : resized.webp(isLogo ? {lossless: true} : {quality: 82}).toBuffer();
+}
+
+async function prepareImages(refresh = false) {
+  await fs.mkdir(output, {recursive: true});
+  const prepared = refresh ? {} : await readPreparedImages();
+  const entries = {};
+  // Include the encoder source and codec versions so recipe changes miss the cache.
+  const recipe = sha256(await fs.readFile(new URL(import.meta.url)));
+  const versions = [sharp.versions.sharp, sharp.versions.vips, sharp.versions.webp, sharp.versions.png];
+  let reused = 0;
+  let encoded = 0;
+
+  async function asset(name, image, width, png = false) {
+    const key = sha256(JSON.stringify([recipe, versions, sha256(image), name, width, png]));
+    const prefix = output + '/' + name + '-' + width + '-';
+    const suffix = png ? '.png' : '.webp';
+    const filename = hash => prefix + hash.slice(0,12) + suffix;
+    let hash = prepared[key];
+    let bytes;
+    if (typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash)) {
+      try {
+        const stored = await fs.readFile(filename(hash));
+        if (sha256(stored) === hash) bytes = stored.length;
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+    }
+    if (bytes === undefined) {
+      const data = await encode(image, name, width, png);
+      hash = sha256(data);
+      await fs.writeFile(filename(hash), data);
+      bytes = data.length;
+      encoded++;
+    } else {
+      reused++;
+    }
+    entries[key] = hash;
+    const file = filename(hash);
+    return {url: '/' + file + '?v=' + hash.slice(0,12), file, width, bytes};
+  }
+
   const logo = await fs.readFile('logo.png');
   const logos = await Promise.all([asset('logo',logo,32),asset('logo',logo,64)]);
   const icon = await asset('logo',logo,64,true), photos = new Map();
@@ -29,6 +80,16 @@ export async function optimizeImages() {
     if (dimensions.width>720) for (const width of [360,720]) variants.push(await asset(row.photo.split('/').at(-1).replace(/\.\w+$/,''),input,width));
     photos.set(src,{dimensions,variants});
   }
+  if (refresh) {
+    await fs.writeFile(manifestPath, JSON.stringify(entries, null, 2) + '\n');
+  }
+  console.log('Image variants: ' + reused + ' reused, ' + encoded + ' encoded.');
+  return {logos, icon, photos, reused, encoded};
+}
+
+export async function optimizeImages() {
+  const result = await prepareImages();
+  const {logos, icon, photos} = result;
   for (const file of files) {
     let photoIndex=0, html=await fs.readFile(file,'utf8');
     html=html.replace(/<link\b[^>]*>/gi,tag => attr(tag,'rel')==='icon' && (attr(tag,'href')==='/logo.png' || attr(tag,'data-perf-icon')==='true') ? set(set(tag,'data-perf-icon','true'),'href',icon.url) : tag);
@@ -57,6 +118,9 @@ export async function optimizeImages() {
     await fs.writeFile(file,html);
   }
   console.log('Performance: small content-hashed logo/favicon, responsive SF photos, explicit dimensions and lazy below-fold images.');
-  return {files,logos,icon,photos};
+  return {files, ...result};
 }
-if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) await optimizeImages();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv[2] === '--prepare-assets') await prepareImages(true);
+  else await optimizeImages();
+}
