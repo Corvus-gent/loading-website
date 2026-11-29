@@ -1,0 +1,17 @@
+name: plain-words
+on:
+  pull_request:
+    paths: ['**/*.html', 'tools/site/plain-words.mjs', '.github/workflows/plain-words.yml']
+permissions:
+  contents: read
+jobs:
+  plain-words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Flag AI-sounding copy on new and changed pages
+        env: {BASE_REF: 'origin/${{ github.base_ref }}'}
+        run: node tools/site/plain-words.mjs
