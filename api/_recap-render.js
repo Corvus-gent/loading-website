@@ -1,4 +1,4 @@
-import { localHours } from '../recap/model.js';
+import { addDays, archiveStart, localHours } from '../recap/model.js';
 import { dayAnalysis, periodActivity, streak } from '../recap/analysis.js';
 
 const origin = 'https://corvus.gent';
@@ -27,8 +27,9 @@ const delta = (a, b) => a == null || b == null ? 'no data' : (a > b ? '+' : '') 
 const sum = a => (a?.commits ?? 0) + (a?.prs ?? 0);
 const peak = (rows, value) => rows.filter(row => value(row) > 0).sort((a, b) => value(b) - value(a))[0];
 
-function meta({ route, week, line }) {
+function meta({ route, week, line, archived }) {
   if (!route) return { title: 'Corvus recaps', description: line };
+  if (archived) return { title: (route.date || 'Week of ' + route.monday) + ' · WIP', description: 'Historical recap · Work in progress' };
   if (route.kind === 'week') return { title: week.title || 'Week of ' + label(route.monday), description: week.goal || line };
   const day = week.days[route.date];
   if (route.kind === 'day') return { title: day?.title || label(route.date), description: 'Day recap · ' + label(route.date) };
@@ -48,43 +49,44 @@ function hourAdjacent(route, direction, addDays) {
   return hourPath(date, (direction < 0 ? localHours(date).at(-1) : localHours(date)[0]).key);
 }
 
-function weekBody({ route, week, line, snapshot, social, addDays, weekFor }) {
+function weekBody({ route, week, line, snapshot, social, addDays, weekFor, now }) {
   const dates = Array.from({ length: 7 }, (_, index) => addDays(route.monday, index));
   const days = dates.map(date => dayAnalysis(date, week.days[date], snapshot));
   const measured = days.some(day => day.activity || day.slots.some(slot => slot.active));
   const busiestDay = peak(days, day => sum(day.activity) + day.slots.filter(slot => slot.entry.status === 'public').length);
   const busiestHour = peak(days.flatMap(day => day.slots.map(slot => ({ ...slot, date: day.date }))), slot => sum(slot.activity) + Number(slot.entry.status === 'public'));
   const total = periodActivity(snapshot, route.monday, addDays(route.monday, 7));
-  const previous = periodActivity(snapshot, addDays(route.monday, -7), route.monday);
-  return `${lines(total)}${socialStats(social)}<p class="tagline">${esc(line)}</p><p><strong>Goal</strong> ${esc(week.goal || '—')}</p>
-  <p><strong>Progress</strong> ${week.progress == null ? 'no data' : week.progress + '%'} ${week.progress == null ? '' : `<progress max="100" value="${week.progress}"></progress>`}</p>
+  const previous = route.monday > archiveStart(now) ? periodActivity(snapshot, addDays(route.monday, -7), route.monday) : null;
+  return `${lines(total)}${socialStats(social)}<p class="tagline">${esc(line)}</p>
+  ${week.goal ? `<p><strong>Goal</strong> ${esc(week.goal)}</p>` : ''}
+  ${week.progress == null ? '' : `<p><strong>Progress</strong> ${week.progress}% <progress max="100" value="${week.progress}"></progress></p>`}
   <h2>Week analysis</h2>${stats(total)}
   <p>Busiest day · ${busiestDay ? link(datePath(busiestDay.date), label(busiestDay.date)) : 'no data'}</p>
   <p>Busiest hour · ${busiestHour ? link(hourPath(busiestHour.date, busiestHour.key), busiestHour.label + ' · ' + busiestHour.date) : 'no data'}</p>
   <p>Longest streak · ${measured ? streak(days) + ' active days' : 'no data'}</p>
   <p>Top projects · ${esc(total?.repos.join(', ') || 'no data')}</p>
-  <p>Change vs last week · ${delta(total?.commits, previous?.commits)} commits · ${delta(total?.prs, previous?.prs)} merged PRs</p>
-  <h2>Days</h2><ul>${dates.map(date => `<li>${link(datePath(date), week.days[date]?.title || label(date))}</li>`).join('')}</ul>
+  ${previous ? `<p>Change vs last week · ${delta(total?.commits, previous.commits)} commits · ${delta(total?.prs, previous.prs)} merged PRs</p>` : ''}
+  <h2>Days</h2><ul>${days.map(({ date, activity }) => `<li>${link(datePath(date), week.days[date]?.title || label(date))} · ${activity ? count(activity.commits) + ' commits · ' + count(activity.prs) + ' merged PRs' : 'awaiting data'}</li>`).join('')}</ul>
   ${navigation(weekFor(addDays(route.monday, -7)).path, weekFor(addDays(route.monday, 7)).path)}`;
 }
 
-function dayBody({ route, week, snapshot, addDays }) {
+function dayBody({ route, week, snapshot, addDays, now, notesUnavailable }) {
   const current = dayAnalysis(route.date, week.days[route.date], snapshot);
   const prior = addDays(route.date, -1);
-  const previous = dayAnalysis(prior, null, snapshot);
+  const previous = prior >= archiveStart(now) ? dayAnalysis(prior, null, snapshot).activity : null;
   return `${lines(current.activity)}<h2>Day analysis</h2>${stats(current.activity)}
   <p>Top repositories · ${esc(current.activity?.repos.join(', ') || 'no data')}</p>
-  <p>Change vs ${link(datePath(prior), 'previous day')} · ${delta(current.activity?.commits, previous.activity?.commits)} commits · ${delta(current.activity?.prs, previous.activity?.prs)} merged PRs</p>
+  ${previous ? `<p>Change vs ${link(datePath(prior), 'previous day')} · ${delta(current.activity?.commits, previous.commits)} commits · ${delta(current.activity?.prs, previous.prs)} merged PRs</p>` : ''}
   <p>Focus blocks · ${current.blocks.length ? current.blocks.map(block => esc(`${block.first}–${block.last} (${block.hours} hours)`)).join(', ') : current.activity || current.slots.some(slot => slot.active) ? 'none recorded' : 'no data'}</p>
   <h2>Activity by hour</h2><div class="hours">${current.slots.map(slot =>
-    `<div class="cell ${slot.active ? 'active' : ''}">${link(hourPath(route.date, slot.key), slot.label)} <span>${esc(entryText(slot.entry))}</span></div>`).join('')}</div>
+    `<div class="cell ${slot.active ? 'active' : ''}">${link(hourPath(route.date, slot.key), slot.label)} <span>${notesUnavailable ? '🔒' : esc(entryText(slot.entry))}</span></div>`).join('')}</div>
   ${navigation(datePath(prior), datePath(addDays(route.date, 1)))}`;
 }
 
-function hourBody({ route, week, snapshot, addDays }) {
+function hourBody({ route, week, snapshot, addDays, notesUnavailable }) {
   const slot = dayAnalysis(route.date, week.days[route.date], snapshot).slots.find(item => item.key === route.hour);
-  const canShowStats = ['public', 'empty'].includes(slot.entry.status);
-  return `<p class="tagline">${esc(entryText(slot.entry))}</p>${canShowStats ? lines(slot.activity) + '<h2>Hour analysis</h2>' + stats(slot.activity) : ''}
+  const canShowStats = !notesUnavailable && ['public', 'empty'].includes(slot.entry.status);
+  return `<p class="tagline">${notesUnavailable ? '🔒' : esc(entryText(slot.entry))}</p>${canShowStats ? lines(slot.activity) + '<h2>Hour analysis</h2>' + stats(slot.activity) : ''}
   ${navigation(hourAdjacent(route, -1, addDays), hourAdjacent(route, 1, addDays))}`;
 }
 
@@ -97,8 +99,23 @@ export function renderPage(model) {
   if (route) crumb.push(link(weekFor(route.monday).path, 'Week'));
   if (route?.date) crumb.push(link(datePath(route.date), 'Day'));
   if (route?.hour) crumb.push('<span aria-current="page">Hour</span>');
-  const body = !route ? `<p class="tagline">${esc(model.line)}</p><ul><li>${link(weekFor(now).path, 'Current week')}</li><li>${link(datePath(now), 'Today')}</li><li>${link('/recap/2026/w48', 'Week 48 · 2026')}</li></ul>`
-    : ({ week: weekBody, day: dayBody, hour: hourBody })[route.kind](model);
+  let body;
+  if (!route) {
+    const current = weekFor(now).monday;
+    const weeks = [];
+    for (let monday = current; monday >= archiveStart(now); monday = addDays(monday, -7)) {
+      weeks.push(`<li>${link(weekFor(monday).path, 'Week of ' + label(monday))}</li>`);
+    }
+    body = `<p>${link(datePath(now), 'Today')}</p><h2>Weekly recaps</h2><ul>${weeks.join('')}</ul>`;
+  } else if (model.archived) {
+    body = `<p>Work in progress. The GitHub archive starts with the ${link(weekFor(archiveStart(now)).path, 'week of ' + label(archiveStart(now)))}.</p>`;
+  } else {
+    body = ({ week: weekBody, day: dayBody, hour: hourBody })[route.kind](model);
+  }
+  const verifiedAt = model.snapshot?.githubVerifiedAt ?? model.snapshot?.updated;
+  const sync = verifiedAt && Number.isFinite(Date.parse(verifiedAt)) ? new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Brussels', dateStyle: 'medium', timeStyle: 'short',
+  }).format(new Date(verifiedAt)) : null;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${esc(title)} | Corvus</title><meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${origin + path}"><meta property="og:url" content="${origin + path}">
@@ -107,6 +124,8 @@ export function renderPage(model) {
   <link rel="stylesheet" href="/recap/recap.css"><script type="module" src="/recap/navigation.js"></script></head>
   <body><main><nav class="breadcrumbs" aria-label="Breadcrumb">${crumb.join(' <span aria-hidden="true">›</span> ')}</nav>
   <h1>${esc(title)}</h1><p class="muted">Europe/Brussels${model.snapshot?.config?.repo ? ' · GitHub metrics cover ' + esc(model.snapshot.config.repo) : ''}</p>
+  ${sync ? `<p class="muted">${Date.now() - Date.parse(verifiedAt) > 75 * 60000 ? 'Refresh pending · ' : ''}GitHub data through <time datetime="${esc(verifiedAt)}">${esc(sync)}</time> (Brussels).</p>` : ''}
+  ${model.notesUnavailable ? '<p class="muted">Recap notes temporarily unavailable.</p>' : ''}
   ${body}<p>${link("/recap/chat" + (route ? "?period=" + encodeURIComponent(path.slice(7)) : ""), "Open Shared Brain Chat")}</p><footer>${link('/support', '> sudo support corvus  // goal: €1,000')}</footer></main></body></html>`;
 }
 

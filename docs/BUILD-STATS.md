@@ -18,6 +18,8 @@ Successful Vercel deployments include previews and production. Initial history c
 - Vercel cron `/api/build?tick=1` at minute 19 every hour (UTC) creates a durable hourly snapshot, verifies the tracked Git head, and reports a pending source refresh rather than claiming stale source is current. Protected by the existing `CRON_SECRET`.
 - The Vercel project webhook sends only `deployment.succeeded` to `/api/build?deployment=1`. `BUILD_VERCEL_WEBHOOK_SECRET` verifies the original raw bytes via HMAC-SHA1 through the existing Web Request entrypoint. Replay delivery does not increment twice.
 - Redis: `stats:build:latest`, `stats:build:YYYY-MM-DD-HH` (UTC), `stats:build:deployments`. Aggregate history has no TTL. Historic hours with Git changes are backfilled once; no fake samples are created for empty historical hours.
+- If Redis cannot accept a verified snapshot, the uploader stores it in the existing private recap Blob store with a conditional write. Public reads select the latest persisted snapshot and the uploader checks its commit and merged PR rows through the public API. A failed GitHub PR fetch stops publication. The recap shows the GitHub verification time separately from the build heartbeat.
+- The recap index links the current Brussels ISO week and eight completed weeks. Earlier week, day and hour recaps display WIP. Counts use the same first-parent source history as the build ledger.
 - Public reads are cached for 60 seconds with stale-while-revalidate, backed by a bundled last verified snapshot if Redis is unavailable. The page refreshes once per minute while visible and retains its last data on API errors.
 
 ## Verification and operations

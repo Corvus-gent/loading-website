@@ -1,4 +1,5 @@
 import fs from 'node:fs';import crypto from 'node:crypto';import sharp from 'sharp';import{redis,pipeline}from'./_redis.js';
+import { readRecord, writeRecord } from './_week-store.js';
 const seed=JSON.parse(fs.readFileSync(new URL('../build/seed.json',import.meta.url),'utf8'));
 const latest='stats:build:latest';
 export function validSnapshot(s){return s?.version===1&&Number.isSafeInteger(s.total)&&s.total>=0&&Number.isFinite(Date.parse(s.updated))&&Array.isArray(s.commits)&&s.commits.length<20000&&s.commits.every(c=>/^[a-f0-9]{40}$/.test(c.sha)&&Number.isFinite(Date.parse(c.date))&&[c.added,c.removed].every(n=>Number.isSafeInteger(n)&&n>=0)&&Array.isArray(c.files)&&c.files.length<30000&&c.files.every(f=>typeof f==='string'))&&Array.isArray(s.history)&&s.history.length===s.commits.length&&s.history.every(h=>Number.isSafeInteger(h.lines)&&h.lines>=0&&Number.isFinite(Date.parse(h.date)));}
@@ -24,10 +25,50 @@ export async function publish(s,{store=redis,batch=pipeline}={}) {
  for(let i=0;i<commands.length;i+=100)await batch(commands.slice(i,i+100));
  await store(['EVAL',"local old=redis.call('GET',KEYS[1]);if old and cjson.decode(old).updated>ARGV[2] then return 0 end;redis.call('SET',KEYS[1],ARGV[1]);return 1",1,latest,JSON.stringify(s),s.updated]);
 }
-export async function read(){let data=seed,timer;try{const [raw,events]=await Promise.race([pipeline([['GET',latest],['HVALS','stats:build:deployments']]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),1600);})]);const saved=JSON.parse(raw);if(saved?.updated>=seed.updated)data=saved;const deployments=[...new Map([...(data.deployments||[]),...(events||[]).map(x=>JSON.parse(x))].map(d=>[d.id,d])).values()];return {...data,deployments};}catch{return data;}finally{clearTimeout(timer);}}
+// The existing recap Blob store keeps verified GitHub snapshots available when Redis is offline.
+const blobKey = 'public-build-ledger';
+export async function persistSnapshot(snapshot, {
+  publishRedis = publish, blobEnabled = Boolean(process.env.WEEK_BLOB_READ_WRITE_TOKEN),
+  load = readRecord, save = writeRecord,
+} = {}) {
+  try {
+    await publishRedis(snapshot);
+    return;
+  } catch (error) {
+    if (!blobEnabled || !validSnapshot(snapshot)) throw error;
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, etag } = await load(blobKey);
+    if (data && data.updated >= snapshot.updated) return;
+    if (await save(blobKey, snapshot, etag)) return;
+  }
+  throw Error('Snapshot changed during publish');
+}
+
+async function redisSnapshot() {
+  let timer;
+  try {
+    const [raw, events] = await Promise.race([
+      pipeline([['GET', latest], ['HVALS', 'stats:build:deployments']]),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(Error('timeout')), 1600); }),
+    ]);
+    return { saved: JSON.parse(raw), events: (events || []).map(row => JSON.parse(row)) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+export async function read() {
+  const [redisData, blob] = await Promise.all([
+    redisSnapshot().catch(() => null),
+    process.env.WEEK_BLOB_READ_WRITE_TOKEN ? readRecord(blobKey).catch(() => null) : null,
+  ]);
+  const data = [redisData?.saved, blob?.data].reduce((best, row) => row?.updated > best.updated ? row : best, seed);
+  const deployments = [...new Map([...(data.deployments || []), ...(redisData?.events || [])].map(d => [d.id, d])).values()];
+  return { ...data, deployments };
+}
 export default async function handler(req,res){
  if(req.query.tick==='1'){res.setHeader('Cache-Control','no-store');const cron=process.env.CRON_SECRET;if(!authorized(req)&&(!cron||req.headers.authorization!=='Bearer '+cron))return res.status(401).json({error:'unauthorized'});try{return res.status(200).json(await heartbeat());}catch{return res.status(503).json({error:'snapshot heartbeat unavailable'});}}
- if(req.method==='POST'){res.setHeader('Cache-Control','no-store');if(!authorized(req))return res.status(401).json({error:'unauthorized'});try{const s=typeof req.body==='string'?JSON.parse(req.body):req.body;if(!validSnapshot(s))return res.status(400).json({error:'invalid snapshot'});await publish(s);return res.status(200).json({ok:true});}catch{return res.status(503).json({error:'snapshot not saved; retry'});}}
+ if(req.method==='POST'){res.setHeader('Cache-Control','no-store');if(!authorized(req))return res.status(401).json({error:'unauthorized'});try{const s=typeof req.body==='string'?JSON.parse(req.body):req.body;if(!validSnapshot(s))return res.status(400).json({error:'invalid snapshot'});await persistSnapshot(s);return res.status(200).json({ok:true});}catch{return res.status(503).json({error:'snapshot not saved; retry'});}}
  if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD, POST');return res.status(405).end();}
  const data=await read();res.setHeader('Cache-Control','public, s-maxage=60, stale-while-revalidate=3600');
  if(req.query.shipping==='1'){
