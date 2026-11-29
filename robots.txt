@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /scraper/fiverr-leads
+Disallow: /api/_leads
+Disallow: /project-cto
+Disallow: /api/project-cto
+Disallow: /api/_openrisk
+
+Sitemap: https://corvus.gent/sitemap.xml

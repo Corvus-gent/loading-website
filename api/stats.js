@@ -7,6 +7,18 @@ const FIRST = "2026-11-02";
 const tzDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
 
 async function handler(req, res) {
+  if (req.query.court === "gallery" || req.query.court === "manage") return (await import("./_court/handler.js")).default(req, res);
+  if (req.query.recapChat === "1") return (await import("./_recap-chat.js")).default(req, res);
+  if (req.query.recap) return (await import("./_recap.js")).default(req, res);
+  if (req.query.weekAuth === "1") return (await import("./_week-auth.js")).default(req, res);
+  if (req.query.weekItinerary === "1") return res.status(410).json({error:"Use /api/recap."});
+  if(req.query.leadhunter === "1") return (await import("./_leads/handler.js")).default(req,res);
+  if (req.query.oli) return (await import("./_oli/handler.js")).default(req, res);
+  if(req.query.storageAudit==="1")return (await import('./_storage-audit.js')).default(req,res);
+  if(req.query.cvSocial === "1") return (await import("./_cv-social.js")).default(req,res);
+  if(req.query.creature === "1") return (await import("./_curious-creature.js")).default(req,res);
+  if(req.query.curiosityVision === "1") return (await import("./_curiosity-vision.js")).default(req,res);
+  if(req.query.worldcraft === "1") return (await import("./_worldcraft.js")).default(req,res);
   if(req.query.legion === "1") return (await import("./_legion/handler.js")).default(req,res);
   if(req.query.compoundSummary === "1") return (await import("./_compound-v2/summary.js")).default(req,res);
   if(req.query.og === "1" || req.query.ogPage === "1") return (await import("./_og/handler.js")).default(req,res);
@@ -21,6 +33,7 @@ async function handler(req, res) {
   if(req.query.hack === "1") return (await import("./_hack.js")).default(req,res);
   if(req.query.report==='1')return (await import('./_report.js')).default(req,res);
   if(req.query.notice==='1')return (await import('./_visitor-counts.js')).noticeOK(req,res);
+  if(req.query.healthMetrics==="1")return (await import('./_health-metrics.js')).default(req,res);
   if(req.query.healthHistory==="1")return (await import('./_health-history.js')).default(req,res);
   if(req.query.health==="1")return (await import('./_health.js')).default(req,res);
   if(req.query.snapJob==="1")return (await import('./_stats-snap.js')).job(req,res);
