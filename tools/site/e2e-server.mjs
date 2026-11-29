@@ -49,6 +49,9 @@ const server = http.createServer(async (req, res) => {
   }
   let file;
   try {
+    if (url.pathname === '/crow-code' || url.pathname === '/crow-code/') {
+      url.pathname = '/public/crow-code/index.html';
+    }
     const entered = req.headers.cookie?.split(';').some(value => value.trim() === 'corvus_realm=1');
     const pathname = url.pathname === '/' && !entered ? '/public/realm-entry.html' : url.pathname;
     const asset = /^\/logo\/[^/]+\.svg$/.test(pathname) ? '/public' + pathname
