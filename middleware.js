@@ -1,11 +1,13 @@
 // - stats.corvus.gent serves the stats pages at clean URLs; corvus.gent/stats redirects there
 // - curl / wget / scripts get counted, and curling the homepage gets a little reply
+import { channelInvite } from './the6cube-invites.js';
+import { cubeGate } from './the6cube-gate.js';
 import {tierPath} from './js/site/page-tiers.js';
 import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)"] };
+export const config = { matcher: ["/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -32,9 +34,60 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
+    return Response.redirect('https://corvus.gent/admin/recap', 308);
+  }
+  const invite = channelInvite(url);
+  if (invite) return Response.redirect(invite, 307);
+  if (url.pathname.startsWith('/lend-api/')) {
+    const route = url.pathname.slice('/lend-api'.length);
+    const methods = { '/stats': 'GET', '/lend': 'POST', '/revoke': 'POST' };
+    const headers = { 'cache-control': 'no-store' };
+    if (!Object.hasOwn(methods, route)) return new Response(null, { status: 404, headers });
+    if (request.method !== methods[route]) return new Response(null, { status: 405, headers });
+    const origin = process.env.LEND_URL || '';
+    if (!/^https:\/\/corvus-lend\.[a-z0-9-]+\.workers\.dev\/?$/.test(origin)) {
+      return Response.json({ error: 'key lending is temporarily unavailable' }, { status: 503, headers });
+    }
+    const upstream = new Headers();
+    for (const name of ['content-type', 'origin']) {
+      if (request.headers.has(name)) upstream.set(name, request.headers.get(name));
+    }
+    return rewrite(new URL(route, origin), { headers, request: { headers: upstream } });
+  }
+  if (url.pathname === '/the6cube' || url.pathname.startsWith('/the6cube/')) {
+    return cubeGate(request).then(gated => gated || routeRequest(request, url));
+  }
+  return routeRequest(request, url);
+}
+
+function routeRequest(request, url) {
+  // Filesystem assets can win over rewrites: never serve the seed or templates.
+  if (url.pathname === '/data/warm-contacts.json' || /^\/api\/_leads(?:\/|$)/.test(url.pathname)) {
+    return new Response(null, { status:404, headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'} });
+  }
+  if (/^\/api\/_(?:openrisk|court)(?:\/|$)/.test(url.pathname)) {
+    return new Response(null, { status:404, headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'} });
+  }
+  if (/^\/project-cto(?:\/|$)/.test(url.pathname)) {
+    if (url.hostname === 'stats.corvus.gent' || url.pathname.endsWith('/')) {
+      if (url.hostname === 'stats.corvus.gent') url.hostname = 'corvus.gent';
+      url.pathname = url.pathname.replace(/\/+$/, '');
+      return new Response(null, { status:308, headers:{Location:url.href,'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'} });
+    }
+    return next();
+  }
   const cleanPath=url.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'')||'/';
+  // Uptime has its own canonical URL; keep old bookmarks and language queries.
+  if (['/status', '/status/', '/service', '/service/'].includes(url.pathname) && url.hostname === 'stats.corvus.gent') {
+    url.pathname = '/uptime'; return Response.redirect(url, 308);
+  }
+  if (['/uptime', '/uptime/'].includes(url.pathname)) {
+    if (url.hostname !== 'stats.corvus.gent') { url.hostname = 'stats.corvus.gent'; url.pathname = '/uptime'; return Response.redirect(url, 308); }
+    url.pathname = '/stats/status/index.html'; return rewrite(url);
+  }
   // File-form stats links must reach the same clean routes as directory links.
-  if (url.hostname === 'stats.corvus.gent' && /^\/(?:stats\/)?(?:(?:pidgy|games|map|music|hunt|x|coffee|status|hack|army|private)\/)?index\.html$/.test(url.pathname)) {
+  if (url.hostname === 'stats.corvus.gent' && /^\/(?:stats\/)?(?:(?:pidgy|games|map|music|hunt|x|coffee|linkedin|status|hack|army|private)\/)?index\.html$/.test(url.pathname)) {
     url.pathname = url.pathname.replace(/index\.html$/, '');
     return Response.redirect(url, 308);
   }
@@ -46,7 +99,7 @@ export default function middleware(request) {
     return Response.redirect(url, 308);
   }
   // Stats lives on its own host. Other site pages must not become broken clones there.
-  if(url.hostname==='stats.corvus.gent'&&!/^\/(?:$|(?:pidgy|games|map|music|hunt|x|coffee|status|hack|army)\/?$|(?:private|stats)(?:\/|$)|(?:api|js|css|img|public|vendor)\/)/.test(url.pathname)&&!(/\.[a-z0-9]+$/i.test(url.pathname))){url.hostname='corvus.gent';return Response.redirect(url,301);}
+  if(url.hostname==='stats.corvus.gent'&&!/^\/(?:$|(?:pidgy|games|map|music|hunt|x|coffee|linkedin|status|hack|army)\/?$|(?:private|stats)(?:\/|$)|(?:api|js|css|img|public|vendor)\/)/.test(url.pathname)&&!(/\.[a-z0-9]+$/i.test(url.pathname))){url.hostname='corvus.gent';return Response.redirect(url,301);}
 
   if(/^\/(?:enlist|join-the-army-now)(?:\/.*)?$/.test(url.pathname)){
     if(url.hostname==='stats.corvus.gent')url.hostname='corvus.gent';url.pathname='/legion/';return Response.redirect(url,301);
@@ -112,7 +165,7 @@ export default function middleware(request) {
   const ua = request.headers.get("user-agent") || "";
   const hit = CLI.find(([re]) => re.test(ua));
 
-  if (hit) {
+  if (hit && !/^\/hackersbay(?:\/|$)/.test(cleanPath)) {
     waitUntil(fetch(new URL("/api/hit", url), {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: hit[1] }),
     }).catch(() => {}));
@@ -123,7 +176,7 @@ export default function middleware(request) {
 
   if (url.hostname === "stats.corvus.gent") {
     if (url.pathname === "/") return rewrite(new URL("/stats/", url));
-    if (/^\/(pidgy|games|map|music|hunt|x|coffee|status|hack|army)\/?$/.test(url.pathname)) return rewrite(new URL(`/stats/${url.pathname.split("/")[1]}/`, url));
+    if (/^\/(pidgy|games|map|music|hunt|x|coffee|linkedin|status|hack|army)\/?$/.test(url.pathname)) return rewrite(new URL(`/stats/${url.pathname.split("/")[1]}/`, url));
     if (url.pathname.startsWith("/private")) return rewrite(new URL("/stats/private/", url));
     if (/^\/stats(?:\/|$)/.test(url.pathname)) return Response.redirect(new URL((url.pathname.replace(/^\/stats/, "") || "/") + url.search, url), 308);
     return next();

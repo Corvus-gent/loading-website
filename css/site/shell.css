@@ -24,7 +24,7 @@ body.app-page.site-shell{height:100dvh;min-height:0;display:flex;flex-direction:
 
 .site-next.site-quiet-footer{display:flex;justify-content:center;align-items:center;gap:1.25rem;flex-wrap:wrap}
 .site-quiet-footer a{display:inline-flex;align-items:center}
-body.site-shell:has(.site-grid[aria-label="Five doors"]){padding-top:0}
+body.site-shell:has(.portal-sections){padding-top:0}
 .site-company-crumb{max-width:1120px;margin:.5rem auto;padding:0 1rem;font:12px/1.6 ui-monospace,monospace}.site-company-crumb a,.company-ranking a{color:var(--corvus-gold)}
 .company-ranking li{padding:.7em .2em}.sf-photos figure{margin:0}.sf-photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}.sf-photos figcaption{padding:.65rem 0}.sf-photos time{display:block;font-size:.8rem}
 .layer-clock{position:sticky;bottom:0;width:fit-content;margin:1em auto;padding:.4em .75em;background:#111;color:var(--corvus-gold);border:1px solid var(--corvus-line);font:13px/1.5 ui-monospace,monospace;z-index:5}
@@ -47,3 +47,32 @@ body.site-shell:has(.site-grid[aria-label="Five doors"]){padding-top:0}
   pointer-events:none;
 }
 .site-page:has(> #enlist.legion-join)>.legion-rules{clear:both}
+
+/* Arena redesign: rooms wrapper is invisible on legacy pages; every page gets one back link. */
+.site-nav-rooms{display:contents}.site-back{max-width:1120px;margin:18px auto 0;padding:0 24px;font:13px/1.4 ui-monospace,SFMono-Regular,monospace;color:#999}.site-back a{color:inherit;text-decoration:none;display:inline-block;padding:8px 0}.site-back a:hover,.site-back a:focus-visible{color:var(--corvus-gold);text-decoration:underline;text-underline-offset:4px}
+
+/* Tiny circuses and hidden emojis. */
+.circus-tent{position:absolute;z-index:3;width:var(--size,20px);height:var(--size,20px);transform:rotate(var(--tilt,0deg));opacity:.45;pointer-events:none}
+.circus-tent svg{width:100%;height:100%;display:block}
+.circus-tent.is-secret{--size:22px;pointer-events:auto;padding:0;border:0;background:none;cursor:pointer;opacity:.55;transition:opacity .2s,transform .2s}
+.circus-tent.is-secret:hover,.circus-tent.is-secret:focus-visible{opacity:1;transform:rotate(0) scale(1.25)}
+.circus-tent.found{opacity:.9}
+.hidden-emoji{position:absolute;z-index:3;display:grid;place-items:center;width:48px;height:48px;font-size:16px;opacity:0;transition:opacity .6s;pointer-events:none;user-select:none}
+.hidden-emoji.is-nearby{opacity:.9}
+.circus-pop{position:fixed;z-index:60;font-size:20px;pointer-events:none;animation:pop 1.2s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(25deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.circus-tent.is-secret{transition:none}.circus-pop{display:none}}
+
+.site-nav .site-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 700px) {
+  .site-nav .site-mark { margin-right: 0; padding-inline: 4px; font-size: 11px; }
+  .site-nav .site-mark img { width: 22px; height: 22px; }
+  .arena .site-nav a.site-mark { font-size: 11px; letter-spacing: .04em; }
+}
+
+.site-nav .site-support-button{border:1px solid currentColor;border-radius:6px;padding:4px 8px}

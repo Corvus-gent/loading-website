@@ -3,6 +3,387 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
+    {"source": "/week/", "destination": "/recap/2026/w48", "permanent": true},
+    {"source": "/week/index.html", "destination": "/recap/2026/w48", "permanent": true},
+    {"source": "/week/:date/:hour", "destination": "/recap/:date/:hour", "permanent": true},
+    {"source": "/week/:date(2026-11-[0-9]{2})", "destination": "/recap/:date", "permanent": true},
+    {"source": "/admin/week", "destination": "/admin/recap", "permanent": true},
+    {"source": "/public/week-editor/index.html", "destination": "/admin/recap", "permanent": true},
+    {
+      "source": "/6",
+      "destination": "/the6cube/?key=gabe-maxxing&r=gabe&utm_source=wa",
+      "permanent": false
+    },
+    {
+      "source": "/6s",
+      "destination": "/the6cube/stack/?key=gabe-maxxing&r=gabe&utm_source=link",
+      "permanent": false
+    },
+    {
+      "source": "/6b",
+      "destination": "/the6cube/anatomy/?key=gabe-maxxing&r=gabe&utm_source=link",
+      "permanent": false
+    },
+    {
+      "source": "/cube",
+      "destination": "/the6cube",
+      "permanent": true
+    },
+    {
+      "source": "/cube/:path*",
+      "destination": "/the6cube/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/the-cube/:path*",
+      "destination": "/the6cube/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/the_cube/:path*",
+      "destination": "/the6cube/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/the-cube",
+      "destination": "/the6cube",
+      "permanent": true
+    },
+    {
+      "source": "/the_cube",
+      "destination": "/the6cube",
+      "permanent": true
+    },
+    {
+      "source": "/thecube",
+      "destination": "/the6cube",
+      "permanent": true
+    },
+    {
+      "source": "/thecube/:path*",
+      "destination": "/the6cube/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/shark",
+      "destination": "/salesforce",
+      "permanent": false
+    },
+    {
+      "source": "/shark/",
+      "destination": "/salesforce",
+      "permanent": false
+    },
+    {
+      "source": "/gamedev",
+      "destination": "/game-dev",
+      "permanent": false
+    },
+    {
+      "source": "/gamedev/",
+      "destination": "/game-dev",
+      "permanent": false
+    },
+    {
+      "source": "/gd",
+      "destination": "/game-dev",
+      "permanent": false
+    },
+    {
+      "source": "/gd/",
+      "destination": "/game-dev",
+      "permanent": false
+    },
+    {
+      "source": "/game/",
+      "destination": "/game-dev",
+      "permanent": false
+    },
+    {
+      "source": "/game",
+      "destination": "/game-dev",
+      "permanent": false
+    },
+    {
+      "source": "/cv/bar-bougie/",
+      "destination": "/cv/bar-bougie",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/mistral/",
+      "destination": "/cv/work/mistral",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/amazon/",
+      "destination": "/cv/work/amazon",
+      "permanent": true
+    },
+    {
+      "source": "/cv/research",
+      "destination": "/cv#research",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/standford/",
+      "destination": "/cv/studies/stanford",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/standford",
+      "destination": "/cv/studies/stanford",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/berkley/",
+      "destination": "/cv/studies/berkeley",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/berkley",
+      "destination": "/cv/studies/berkeley",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/kul/",
+      "destination": "/cv/filosofie",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/kul",
+      "destination": "/cv/filosofie",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/",
+      "destination": "/cv#work",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work",
+      "destination": "/cv#work",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/",
+      "destination": "/future-studies",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies",
+      "destination": "/future-studies",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/anthropic/",
+      "destination": "/cv/work/anthropic",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/openai/",
+      "destination": "/cv/work/openai",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/apple/",
+      "destination": "/cv/work/apple",
+      "permanent": true
+    },
+    {
+      "source": "/cv/work/google/",
+      "destination": "/cv/work/google",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/harvard/",
+      "destination": "/cv/studies/harvard",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/berkeley/",
+      "destination": "/cv/studies/berkeley",
+      "permanent": true
+    },
+    {
+      "source": "/cv/studies/stanford/",
+      "destination": "/cv/studies/stanford",
+      "permanent": true
+    },
+    {
+      "source": "/cv/philosophy/zh/",
+      "destination": "/cv/philosophy/zh",
+      "permanent": true
+    },
+    {
+      "source": "/cv/philosophy/de/",
+      "destination": "/cv/philosophy/de",
+      "permanent": true
+    },
+    {
+      "source": "/cv/philosophy/pt/",
+      "destination": "/cv/philosophy/pt",
+      "permanent": true
+    },
+    {
+      "source": "/cv/philosophy/fr/",
+      "destination": "/cv/philosophy/fr",
+      "permanent": true
+    },
+    {
+      "source": "/cv/philosophy/es/",
+      "destination": "/cv/philosophy/es",
+      "permanent": true
+    },
+    {
+      "source": "/filosofie",
+      "destination": "/cv/filosofie",
+      "permanent": true
+    },
+    {
+      "source": "/filosofie/",
+      "destination": "/cv/filosofie",
+      "permanent": true
+    },
+    {
+      "source": "/cv/filosofie/en",
+      "destination": "/cv/philosophy",
+      "permanent": true
+    },
+    {
+      "source": "/cv/filosofie/en/",
+      "destination": "/cv/philosophy",
+      "permanent": true
+    },
+    {
+      "source": "/cv/filosofie/",
+      "destination": "/cv/filosofie",
+      "permanent": true
+    },
+    {
+      "source": "/cv/philosophy/",
+      "destination": "/cv/philosophy",
+      "permanent": true
+    },
+    {
+      "source": "/people",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "(?:gabe|gabriel)"
+        }
+      ],
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/people/",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "(?:gabe|gabriel)"
+        }
+      ],
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/about/gabe",
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/about/gabe/",
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/cv/technical",
+      "destination": "/cv/tech/",
+      "permanent": false
+    },
+    {
+      "source": "/cv/technical/",
+      "destination": "/cv/tech/",
+      "permanent": false
+    },
+    {
+      "source": "/cv/socials",
+      "destination": "/cv/social-media/",
+      "permanent": false
+    },
+    {
+      "source": "/cv/socials/",
+      "destination": "/cv/social-media/",
+      "permanent": false
+    },
+    {
+      "source": "/logo",
+      "destination": "/lab/logo/arcade/",
+      "permanent": false
+    },
+    {
+      "source": "/social",
+      "destination": "/cv/social-media/",
+      "permanent": true
+    },
+    {
+      "source": "/socials",
+      "destination": "/cv/social-media/",
+      "permanent": true
+    },
+    {
+      "source": "/social-media",
+      "destination": "/cv/social-media/",
+      "permanent": true
+    },
+    {
+      "source": "/worldcraft",
+      "destination": "/curiositycraft",
+      "permanent": true
+    },
+    {
+      "source": "/worldcraft/",
+      "destination": "/curiositycraft",
+      "permanent": true
+    },
+    {
+      "source": "/worldcraft/index.html",
+      "destination": "/curiositycraft",
+      "permanent": true
+    },
+    {
+      "source": "/worldcraft/qr",
+      "destination": "/curiositycraft/qr",
+      "permanent": true
+    },
+    {
+      "source": "/worldcraft/qr/",
+      "destination": "/curiositycraft/qr",
+      "permanent": true
+    },
+    {
+      "source": "/worldcraft/qr/index.html",
+      "destination": "/curiositycraft/qr",
+      "permanent": true
+    },
+    {
+      "source": "/curiosity",
+      "destination": "/curiositycraft/play",
+      "permanent": true
+    },
+    {
+      "source": "/curiosity/",
+      "destination": "/curiositycraft/play",
+      "permanent": true
+    },
+    {
+      "source": "/curiosity/index.html",
+      "destination": "/curiositycraft/play",
+      "permanent": true
+    },
     {
       "source": "/genghis-gabe",
       "destination": "/wiki/generals/genghis-gabe/",
@@ -55,16 +436,597 @@
     },
     {
       "source": "/cv/gabriel.pdf",
-      "destination": "/cv",
+      "destination": "/cv/tech/download",
       "permanent": true
     },
     {
       "source": "/self",
       "destination": "/?utm_source=self&utm_medium=share&utm_campaign=home-share",
       "permanent": false
+    },
+    {
+      "source": "/whoami",
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/whoami/",
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/sidequests",
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/sidequests/",
+      "destination": "/gabe/",
+      "permanent": false
+    },
+    {
+      "source": "/donate",
+      "destination": "/support",
+      "statusCode": 301
+    },
+    {
+      "source": "/donate/",
+      "destination": "/support",
+      "statusCode": 301
+    },
+    {
+      "source": "/people",
+      "destination": "/legion/#wall",
+      "permanent": false
+    },
+    {
+      "source": "/people/",
+      "destination": "/legion/#wall",
+      "permanent": false
+    },
+    {
+      "source": "/hackthefeed",
+      "destination": "/quests/#run",
+      "permanent": false
+    },
+    {
+      "source": "/hackthefeed/",
+      "destination": "/quests/#run",
+      "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/court",
+      "destination": "/api/stats?court=gallery"
+    },
+    {
+      "source": "/court/",
+      "destination": "/api/stats?court=gallery"
+    },
+    {
+      "source": "/court/manage",
+      "destination": "/api/stats?court=manage"
+    },
+    {"source": "/crow-code", "destination": "/public/crow-code/index.html"},
+    {"source": "/crow-code/", "destination": "/public/crow-code/index.html"},
+    {"source":"/recap/chat","destination":"/recap/chat.html"},
+    {"source":"/api/recap-chat","destination":"/api/stats?recapChat=1"},
+    {"source": "/recap", "destination": "/api/stats?recap=page"},
+    {"source": "/recap/:year([0-9]{4})/:week(w[0-9]{2})", "destination": "/api/stats?recap=page&period=:year/:week"},
+    {"source": "/recap/:day([0-9]{4}-[0-9]{2}-[0-9]{2})/:hour([0-9]{2}(?:-2)?)", "destination": "/api/stats?recap=page&period=:day/:hour"},
+    {"source": "/recap/:day([0-9]{4}-[0-9]{2}-[0-9]{2})", "destination": "/api/stats?recap=page&period=:day"},
+    {"source": "/admin/recap", "destination": "/public/recap-admin/index.html"},
+    {"source": "/api/recap", "destination": "/api/stats?recap=json"},
+    {"source": "/api/recap-auth", "destination": "/api/stats?recap=auth"},
+    {"source": "/api/recap-edit", "destination": "/api/stats?recap=edit"},
+    {"source": "/api/recap-placeholders", "destination": "/api/stats?recap=placeholders"},
+    {"source": "/api/recap-og", "destination": "/api/stats?recap=image"},
+    {
+      "source": "/api/week-auth",
+      "destination": "/api/stats?weekAuth=1"
+    },
+    {
+      "source": "/api/week",
+      "destination": "/api/stats?weekItinerary=1"
+    },
+    {
+      "source": "/admin/week",
+      "destination": "/public/week-editor/index.html"
+    },
+    {
+      "source": "/the6cube",
+      "destination": "/the6cube/index.html"
+    },
+    {
+      "source": "/the6cube/",
+      "destination": "/the6cube/index.html"
+    },
+    {
+      "source": "/cube",
+      "destination": "/cube/index.html"
+    },
+    {
+      "source": "/cube/",
+      "destination": "/cube/index.html"
+    },
+    {
+      "source": "/api/_leads/:path*",
+      "destination": "/api/stats?leadhunter=1&leadsAction=page"
+    },
+    {
+      "source": "/data/warm-contacts.json",
+      "destination": "/api/stats?leadhunter=1&leadsAction=data.json"
+    },
+    {
+      "source": "/scraper/fiverr-leads",
+      "destination": "/api/stats?leadhunter=1&leadsAction=page"
+    },
+    {
+      "source": "/scraper/fiverr-leads/",
+      "destination": "/api/stats?leadhunter=1&leadsAction=page"
+    },
+    {
+      "source": "/scraper/fiverr-leads/:leadsAction",
+      "destination": "/api/stats?leadhunter=1&leadsAction=:leadsAction"
+    },
+    {
+      "source": "/raygifts/share.png",
+      "destination": "/api/raygifts?handle=share.png"
+    },
+    {
+      "source": "/raygifts",
+      "destination": "/api/raygifts"
+    },
+    {
+      "source": "/raygifts/:handle",
+      "destination": "/api/raygifts?handle=:handle"
+    },
+    {
+      "source": "/yogipower",
+      "destination": "/clients/yogipower/index.html"
+    },
+    {
+      "source": "/yogipower/",
+      "destination": "/clients/yogipower/index.html"
+    },
+    {
+      "source": "/bjj/oli",
+      "destination": "/bjj/oli/index.html"
+    },
+    {
+      "source": "/api/oli/:action(access|chat|state|upload|media)",
+      "destination": "/api/stats?oli=:action"
+    },
+    {
+      "source": "/api/oli/agent/:action(next|result|seed)",
+      "destination": "/api/stats?oli=:action"
+    },
+    {
+      "source": "/logo/:asset.svg",
+      "destination": "/public/logo/:asset.svg"
+    },
+    {
+      "source": "/api/metrics",
+      "destination": "/api/stats?healthMetrics=1"
+    },
+    {
+      "source": "/og-realm.png",
+      "destination": "/public/og-realm.png"
+    },
+    {
+      "source": "/future-studies",
+      "destination": "/future-studies/index.html"
+    },
+    {
+      "source": "/cv/horeca",
+      "destination": "/cv/horeca/index.html"
+    },
+    {
+      "source": "/cv/bar-bassie/download",
+      "destination": "/cv/bar-bassie/cv.pdf"
+    },
+    {
+      "source": "/cv/bar-bassie",
+      "destination": "/cv/bar-bassie/index.html"
+    },
+    {
+      "source": "/cv/tribune/download",
+      "destination": "/cv/tribune/cv.pdf"
+    },
+    {
+      "source": "/cv/tribune",
+      "destination": "/cv/tribune/index.html"
+    },
+    {
+      "source": "/cv/sakas/download",
+      "destination": "/cv/sakas/cv.pdf"
+    },
+    {
+      "source": "/cv/sakas",
+      "destination": "/cv/sakas/index.html"
+    },
+    {
+      "source": "/cv/bakker-klaas/download",
+      "destination": "/cv/bakker-klaas/cv.pdf"
+    },
+    {
+      "source": "/cv/bakker-klaas",
+      "destination": "/cv/bakker-klaas/index.html"
+    },
+    {
+      "source": "/cv/studio-mario/download",
+      "destination": "/cv/studio-mario/cv.pdf"
+    },
+    {
+      "source": "/cv/studio-mario",
+      "destination": "/cv/studio-mario/index.html"
+    },
+    {
+      "source": "/cv/club-wintercircus/download",
+      "destination": "/cv/club-wintercircus/cv.pdf"
+    },
+    {
+      "source": "/cv/club-wintercircus",
+      "destination": "/cv/club-wintercircus/index.html"
+    },
+    {
+      "source": "/cv/bar-bougie/download",
+      "destination": "/cv/bar-bougie/cv.pdf"
+    },
+    {
+      "source": "/cv/bar-bougie",
+      "destination": "/cv/bar-bougie/index.html"
+    },
+    {
+      "source": "/science-press",
+      "destination": "/science-press/index.html"
+    },
+    {
+      "source": "/science-press/",
+      "destination": "/science-press/index.html"
+    },
+    {
+      "source": "/hackersbay/api/pirate",
+      "destination": "/api/hackersbay?action=terminal-pirate"
+    },
+    {
+      "source": "/hackersbay/api/crew",
+      "destination": "/api/hackersbay?action=terminal-crew"
+    },
+    {
+      "source": "/hackersbay/api/event/boat-hackathon",
+      "destination": "/api/hackersbay?action=terminal-event"
+    },
+    {
+      "source": "/hackersbay/api/match",
+      "destination": "/api/hackersbay?action=terminal-match"
+    },
+    {
+      "source": "/hackersbay/squawk",
+      "destination": "/api/hackersbay?action=terminal-squawk"
+    },
+    {
+      "source": "/hackersbay/sink/luma",
+      "destination": "/api/hackersbay?action=terminal-sink"
+    },
+    {
+      "source": "/hackersbay/ayay",
+      "destination": "/api/hackersbay?action=terminal-ayay"
+    },
+    {
+      "source": "/hackersbay",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?:[Cc][Uu][Rr][Ll]|[Ww][Gg][Ee][Tt]|[Hh][Tt][Tt][Pp][Ii][Ee])(?:/.*)?"
+        }
+      ],
+      "destination": "/api/hackersbay?action=terminal-home"
+    },
+    {
+      "source": "/hackersbay/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?:[Cc][Uu][Rr][Ll]|[Ww][Gg][Ee][Tt]|[Hh][Tt][Tt][Pp][Ii][Ee])(?:/.*)?"
+        }
+      ],
+      "destination": "/api/hackersbay?action=terminal-home"
+    },
+    {
+      "source": "/hackersbay/race",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?:[Cc][Uu][Rr][Ll]|[Ww][Gg][Ee][Tt]|[Hh][Tt][Tt][Pp][Ii][Ee])(?:/.*)?"
+        }
+      ],
+      "destination": "/api/hackersbay?action=terminal-race"
+    },
+    {
+      "source": "/hackersbay/race/leaderboard",
+      "destination": "/public/hackersbay/race-leaderboard.html"
+    },
+    {
+      "source": "/hackersbay/race",
+      "destination": "/public/hackersbay/race.html"
+    },
+    {
+      "source": "/hackersbay/klamath",
+      "destination": "/public/hackersbay/klamath.html"
+    },
+    {
+      "source": "/hackersbay/cuts",
+      "destination": "/public/hackersbay/cuts.html"
+    },
+    {
+      "source": "/hackersbay/judges",
+      "destination": "/public/hackersbay/judges.html"
+    },
+    {
+      "source": "/hackersbay/demo",
+      "destination": "/public/hackersbay/demo.html"
+    },
+    {
+      "source": "/hackersbay/log",
+      "destination": "/api/hackersbay?action=log"
+    },
+    {
+      "source": "/hackersbay/preview",
+      "destination": "/public/hackersbay/preview.html"
+    },
+    {
+      "source": "/hackersbay/crew",
+      "destination": "/public/hackersbay/crew.html"
+    },
+    {
+      "source": "/hackersbay/create",
+      "destination": "/public/hackersbay/create.html"
+    },
+    {
+      "source": "/hackersbay/invite",
+      "destination": "/public/hackersbay/invite.html"
+    },
+    {
+      "source": "/hackersbay/host",
+      "destination": "/public/hackersbay/host.html"
+    },
+    {
+      "source": "/hackersbay/sponsor",
+      "destination": "/public/hackersbay/sponsor.html"
+    },
+    {
+      "source": "/hackersbay/intro",
+      "destination": "/public/hackersbay/intro.html"
+    },
+    {
+      "source": "/hackersbay/e/boat-hackathon-demo-day",
+      "destination": "/public/hackersbay/event.html"
+    },
+    {
+      "source": "/hackersbay/board",
+      "destination": "/public/hackersbay/board.html"
+    },
+    {
+      "source": "/hackersbay",
+      "destination": "/public/hackersbay/landing.generated.html"
+    },
+    {
+      "source": "/hackersbay/",
+      "destination": "/public/hackersbay/landing.generated.html"
+    },
+    {
+      "source": "/hackersbay/:path*",
+      "destination": "/api/hackersbay?action=not-found"
+    },
+    {
+      "source": "/cv/work/mistral",
+      "destination": "/cv/work/mistral/index.html"
+    },
+    {
+      "source": "/cv/work/mistral/download",
+      "destination": "/cv/work/mistral/cv.pdf"
+    },
+    {
+      "source": "/cv/work/amazon",
+      "destination": "/cv/work/amazon/index.html"
+    },
+    {
+      "source": "/cv/work/amazon/download",
+      "destination": "/cv/work/amazon/cv.pdf"
+    },
+    {
+      "source": "/cv/work/anthropic/download",
+      "destination": "/cv/work/anthropic/cv.pdf"
+    },
+    {
+      "source": "/cv/work/anthropic",
+      "destination": "/cv/work/anthropic/index.html"
+    },
+    {
+      "source": "/cv/work/openai/download",
+      "destination": "/cv/work/openai/cv.pdf"
+    },
+    {
+      "source": "/cv/work/openai",
+      "destination": "/cv/work/openai/index.html"
+    },
+    {
+      "source": "/cv/work/apple/download",
+      "destination": "/cv/work/apple/cv.pdf"
+    },
+    {
+      "source": "/cv/work/apple",
+      "destination": "/cv/work/apple/index.html"
+    },
+    {
+      "source": "/cv/work/google/download",
+      "destination": "/cv/work/google/cv.pdf"
+    },
+    {
+      "source": "/cv/work/google",
+      "destination": "/cv/work/google/index.html"
+    },
+    {
+      "source": "/cv/studies/harvard/download",
+      "destination": "/cv/studies/harvard/cv.pdf"
+    },
+    {
+      "source": "/cv/studies/harvard",
+      "destination": "/cv/studies/harvard/index.html"
+    },
+    {
+      "source": "/cv/studies/berkeley/download",
+      "destination": "/cv/studies/berkeley/cv.pdf"
+    },
+    {
+      "source": "/cv/studies/berkeley",
+      "destination": "/cv/studies/berkeley/index.html"
+    },
+    {
+      "source": "/cv/studies/stanford/download",
+      "destination": "/cv/studies/stanford/cv.pdf"
+    },
+    {
+      "source": "/cv/studies/stanford",
+      "destination": "/cv/studies/stanford/index.html"
+    },
+    {
+      "source": "/cv/philosophy/zh",
+      "destination": "/cv/philosophy/zh/index.html"
+    },
+    {
+      "source": "/cv/philosophy/de",
+      "destination": "/cv/philosophy/de/index.html"
+    },
+    {
+      "source": "/cv/philosophy/pt",
+      "destination": "/cv/philosophy/pt/index.html"
+    },
+    {
+      "source": "/cv/philosophy/fr",
+      "destination": "/cv/philosophy/fr/index.html"
+    },
+    {
+      "source": "/cv/philosophy/es",
+      "destination": "/cv/philosophy/es/index.html"
+    },
+    {
+      "source": "/built",
+      "destination": "/build/index.html"
+    },
+    {
+      "source": "/built/",
+      "destination": "/build/index.html"
+    },
+    {
+      "source": "/api/build/shipping.png",
+      "destination": "/api/stats?build=1&shipping=1"
+    },
+    {
+      "source": "/api/forms/:action",
+      "destination": "/api/forms?action=:action"
+    },
+    {
+      "source": "/forms/:slug([a-z0-9-]+)",
+      "destination": "/forms/index.html"
+    },
+    {
+      "source": "/forms/:slug([a-z0-9-]+)/",
+      "destination": "/forms/index.html"
+    },
+    {
+      "source": "/cv",
+      "destination": "/cv/index.html"
+    },
+    {
+      "source": "/cv/",
+      "destination": "/cv/index.html"
+    },
+    {
+      "source": "/cv/filosofie",
+      "destination": "/cv/filosofie/index.html"
+    },
+    {
+      "source": "/cv/philosophy",
+      "destination": "/cv/philosophy/index.html"
+    },
+    {
+      "source": "/cv/tech/download",
+      "destination": "/api/cv?dl=1"
+    },
+    {
+      "source": "/cv/socials/download",
+      "destination": "/cv/social-media.pdf"
+    },
+    {
+      "source": "/project-cto",
+      "destination": "/api/project-cto"
+    },
+    {
+      "source": "/project-cto/:route*",
+      "destination": "/api/project-cto?route=:route*"
+    },
+    {
+      "source": "/curiositycraft",
+      "destination": "/curiositycraft/index.html"
+    },
+    {
+      "source": "/curiositycraft/play",
+      "destination": "/curiositycraft/play/index.html"
+    },
+    {
+      "source": "/curiositycraft/qr",
+      "destination": "/curiositycraft/qr/index.html"
+    },
+    {
+      "source": "/api/worldcraft/creature",
+      "destination": "/api/stats?creature=1"
+    },
+    {
+      "source": "/api/worldcraft/curiosity-vision",
+      "destination": "/api/stats?curiosityVision=1"
+    },
+    {
+      "source": "/worldcraft/curiosity",
+      "destination": "/public/worldcraft/curiosity.html"
+    },
+    {
+      "source": "/worldcraft/curiosity.html",
+      "destination": "/public/worldcraft/curiosity.html"
+    },
+    {
+      "source": "/worldcraft/curiosity.js",
+      "destination": "/public/worldcraft/curiosity.js"
+    },
+    {
+      "source": "/api/worldcraft",
+      "destination": "/api/stats?worldcraft=1"
+    },
+    {
+      "source": "/worldcraft/custom",
+      "destination": "/public/worldcraft/custom.html"
+    },
+    {
+      "source": "/worldcraft/engine.js",
+      "destination": "/public/worldcraft/engine.js"
+    },
+    {
+      "source": "/worldcraft/engine.css",
+      "destination": "/public/worldcraft/engine.css"
+    },
+    {
+      "source": "/worldcraft/:demo(teach-the-village|bloom-quest|leaf-commander|storyrealm|fraction-kingdom|space-station|reef-rescue|boss-battle|teach-the-robot|memory-palace)",
+      "destination": "/public/worldcraft/:demo.html"
+    },
+    {
+      "source": "/worldcraft/:demo(teach-the-village|bloom-quest|leaf-commander|storyrealm|fraction-kingdom|space-station|reef-rescue|boss-battle|teach-the-robot|memory-palace).html",
+      "destination": "/public/worldcraft/:demo.html"
+    },
     {
       "source": "/legion/edit/:token",
       "destination": "/legion/edit/index.html"
@@ -261,14 +1223,6 @@
       "destination": "/api/stats?game=1"
     },
     {
-      "source": "/cv/",
-      "destination": "/api/cv"
-    },
-    {
-      "source": "/cv",
-      "destination": "/api/cv"
-    },
-    {
       "source": "/cv/download",
       "destination": "/api/cv?dl=1"
     },
@@ -290,6 +1244,14 @@
     }
   ],
   "functions": {
+    "api/hackersbay.js": {
+      "includeFiles": "{HACKERSBAY_LOG.md,public/hackersbay/404.html}",
+      "maxDuration": 30
+    },
+    "api/project-cto.js": {
+      "includeFiles": "{node_modules/pdfjs-dist/legacy/build/pdf.min.mjs,node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs,node_modules/read-excel-file/bundle/read-excel-file.min.js}",
+      "maxDuration": 20
+    },
     "api/cv.js": {
       "includeFiles": "cv/**"
     },
@@ -300,7 +1262,7 @@
       "includeFiles": "music.json"
     },
     "api/stats.js": {
-      "includeFiles": "{**/index.html,music.json,battle/config.json,battle/media.json,hack/3/interviews.json,public/gabe.jpg,img/army/fonts/DejaVuSansMono.ttf,api/_og/fonts/**}",
+      "includeFiles": "{**/index.html,music.json,battle/*.json,hack/3/interviews.json,public/gabe.jpg,img/army/fonts/*.ttf,api/{_og/fonts/**,_leads/*,_court/art/*.png},node_modules/{harfbuzzjs,satori}/*.wasm,config/offers.json,data/warm-contacts.json}",
       "maxDuration": 60
     },
     "api/x-stats.js": {
@@ -312,9 +1274,173 @@
     },
     "api/discord.js": {
       "includeFiles": "js/i18n/army.*.json"
+    },
+    "api/forms.js": {
+      "maxDuration": 60
+    },
+    "api/raygifts.js": {
+      "includeFiles": "app/raygifts/{share.png,ray.css}"
     }
   },
   "headers": [
+    {"source":"/admin/recap","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
+    {"source":"/public/recap-admin/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
+    {
+      "source": "/scraper/fiverr-leads/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/bjj/oli/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/cv/bar-bougie/download",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-Bar-Bougie.pdf\""
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        }
+      ]
+    },
+    {
+      "source": "/cv/work/mistral/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-mistral-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/work/amazon/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-amazon-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/work/anthropic/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-anthropic-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/work/openai/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-openai-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/work/apple/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-apple-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/work/google/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-google-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/studies/harvard/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-harvard-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/studies/berkeley/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-berkeley-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/studies/stanford/download",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/pdf"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabriel-Van-Langenhove-stanford-CV.pdf\""
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
@@ -460,6 +1586,111 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/curiosity",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self \"https://curiositycraft.fly.dev\"), camera=(self \"https://curiositycraft.fly.dev\"), gamepad=(self \"https://curiositycraft.fly.dev\"), fullscreen=(self \"https://curiositycraft.fly.dev\"), autoplay=(self \"https://curiositycraft.fly.dev\"), clipboard-write=(self \"https://curiositycraft.fly.dev\")"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/curiosity/",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self \"https://curiositycraft.fly.dev\"), camera=(self \"https://curiositycraft.fly.dev\"), gamepad=(self \"https://curiositycraft.fly.dev\"), fullscreen=(self \"https://curiositycraft.fly.dev\"), autoplay=(self \"https://curiositycraft.fly.dev\"), clipboard-write=(self \"https://curiositycraft.fly.dev\")"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/curiosity/index.html",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self \"https://curiositycraft.fly.dev\"), camera=(self \"https://curiositycraft.fly.dev\"), gamepad=(self \"https://curiositycraft.fly.dev\"), fullscreen=(self \"https://curiositycraft.fly.dev\"), autoplay=(self \"https://curiositycraft.fly.dev\"), clipboard-write=(self \"https://curiositycraft.fly.dev\")"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/curiositycraft/play",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self \"https://curiositycraft.fly.dev\"), camera=(self \"https://curiositycraft.fly.dev\"), gamepad=(self \"https://curiositycraft.fly.dev\"), fullscreen=(self \"https://curiositycraft.fly.dev\"), autoplay=(self \"https://curiositycraft.fly.dev\"), clipboard-write=(self \"https://curiositycraft.fly.dev\")"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/curiositycraft/play/",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self \"https://curiositycraft.fly.dev\"), camera=(self \"https://curiositycraft.fly.dev\"), gamepad=(self \"https://curiositycraft.fly.dev\"), fullscreen=(self \"https://curiositycraft.fly.dev\"), autoplay=(self \"https://curiositycraft.fly.dev\"), clipboard-write=(self \"https://curiositycraft.fly.dev\")"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/curiositycraft/play/index.html",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self \"https://curiositycraft.fly.dev\"), camera=(self \"https://curiositycraft.fly.dev\"), gamepad=(self \"https://curiositycraft.fly.dev\"), fullscreen=(self \"https://curiositycraft.fly.dev\"), autoplay=(self \"https://curiositycraft.fly.dev\"), clipboard-write=(self \"https://curiositycraft.fly.dev\")"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/cv/social-media.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"gabe - social media.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/cv/socials/download",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Gabe-Social-Media-CV.pdf\""
+        }
+      ]
+    },
+    {
+      "source": "/forms/:path*",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
     }
   ],
   "crons": [
@@ -490,6 +1721,14 @@
     {
       "path": "/api/compound-v2?impact=1&job=1",
       "schedule": "12 * * * *"
+    },
+    {
+      "path": "/api/stats?health=1&monitor=1",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/forms?action=digest",
+      "schedule": "0 18,19 * * *"
     }
   ],
   "buildCommand": "node tools/site/build-all.mjs"
