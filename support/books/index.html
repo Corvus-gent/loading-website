@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>Books | corvus.gent</title>
-  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" href="/logo/day-1.svg" data-weekly-favicon><script type="module" src="/js/site/logo-week.js"></script>
   <link rel="stylesheet" href="/styles.css?v=c5cabf3f1a64" />
   <link rel="stylesheet" href="/people/styles.css?v=1b7535a5d1d1" />
   <meta name="description" content="People, companies and ideas I'd vouch for." />
@@ -19,8 +19,8 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://corvus.gent/og.png" />
 <link rel="stylesheet" href="/privacy/privacy.css?v=158032e36fdb"><meta name="referrer" content="no-referrer">
-</head>
-<body class="people-page">
+<!-- SITE_HEAD --><script type="module" src="/js/live-banner.js?v=20261108live1"></script><link rel="stylesheet" href="/plethora/promo.css?v=20261108live1"><link rel="stylesheet" href="/css/site/shell.css?v=20261122less1"><script type="module" src="/js/site/shell.js?v=20261122less1"></script><script type="module" src="/js/site/circus.js?v=20261122uptime1"></script><script type="module" src="/js/site/magic.js?v=20261122uptime1"></script><!-- /SITE_HEAD --></head>
+<body class="people-page site-shell"><!-- SITE_NAV --><nav class="site-nav" aria-label="Corvus rooms" data-site-shell><a class="site-mark" href="/" aria-label="Corvus home"><img data-weekly-logo src="/logo/day-1.svg" width="24" height="24" alt="">corvus</a><span class="site-nav-rooms"><a href="/gabe/">Gabe</a><a href="/legion/">Legion</a><a href="/quests/">(Side) Quests</a><a href="/daily/">Daily</a><a href="/stats/map/">Stats</a></span><button class="site-search-button" data-site-search aria-label="Find a page">/ search</button></nav><p class="site-back" data-site-shell><a href="/gabe/">← gabe</a></p><!-- /SITE_NAV -->
   <main>
     <div class="wrap">
       <div class="lang-switcher" id="lang-switcher"></div>
@@ -38,7 +38,8 @@
             <input type="email" name="email" required placeholder="you@email.com" aria-label="email">
             <button type="submit" data-i18n="books.request">request access</button>
           </form>
-          <p class="sub" id="access-done" style="display:none" data-i18n="books.sent">Request received. Don&#x27;t call us, we&#x27;ll call you.</p>
+          <p id="access-error" role="alert" hidden>The request did not reach the crow. Please try again.</p>
+          <p role="status" tabindex="-1" class="sub" id="access-done" style="display:none" data-i18n="books.sent">Request received. Don&#x27;t call us, we&#x27;ll call you.</p>
         </div>
       </section>
       <script>
@@ -49,30 +50,45 @@
         });
         document.getElementById("access-form").addEventListener("submit", async e => {
           e.preventDefault();
-          const email = e.target.email.value;
+          const form = e.target, button = form.querySelector('button');
+          if (button.disabled) return;
+          const error = document.getElementById("access-error");
+          error.hidden = true;
+          button.disabled = true;
+          form.setAttribute("aria-busy", "true");
           try {
-            await fetch("/api/access", {
+            const response = await fetch("/api/access", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email }),
+              body: JSON.stringify({ email: form.email.value }),
+              signal: AbortSignal.timeout(10000),
             });
-          } catch {}
-          e.target.style.display = "none";
-          document.getElementById("access-done").style.display = "block";
-          if (window.posthog?.capture) window.posthog.capture("goodreads_access_request");
+            const data = await response.json();
+            if (!response.ok || data.ok !== true) throw new Error("request failed");
+            form.style.display = "none";
+            const done = document.getElementById("access-done");
+            done.style.display = "block";
+            done.focus();
+            if (window.posthog?.capture) window.posthog.capture("goodreads_access_request");
+          } catch {
+            error.hidden = false;
+          } finally {
+            button.disabled = false;
+            form.removeAttribute("aria-busy");
+          }
         });
       </script>
       <p><a href="/support/" data-i18n="support.back">← support</a></p>
-      <footer>© <span id="y"></span> corvus <a href="/privacy/" data-privacy-link>privacy</a></footer>
+
     </div>
   </main>
   <script type="module">
-    import { initI18n } from "/js/i18n.js?v=20261106-ranks1";
+    import { initI18n } from "/js/i18n.js?v=20261108live1";
     import { setFooterYear } from "/js/utils.js";
     setFooterYear();
     initI18n();
   </script>
-  <script src="/js/analytics.js?v=f2643794512b"></script>
+  <script src="/js/analytics.js?v=20261109ia1"></script>
 <script type="module" src="/js/privacy.js?v=d02abbbb55c5"></script>
-<script type="module" src="/js/eggs.js?v=20261106-ranks1"></script></body>
+<script type="module" src="/js/eggs.js?v=20261108live1"></script><!-- SITE_NEXT --><footer class="site-next site-quiet-footer" data-site-shell><a href="/" aria-label="Corvus home"><img src="/public/wing/wing-still.png" width="32" height="32" alt="Corvus" style="image-rendering:pixelated"></a><a href="/map/">map</a><a href="/feedback/">feedback</a><a href="#lang-switcher">language</a><a href="/privacy/">privacy</a></footer><!-- /SITE_NEXT --></body>
 </html>

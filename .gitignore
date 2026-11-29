@@ -29,3 +29,17 @@ tests/results/
 
 # Local Vercel link
 .vercel/
+
+# Owner-only generated report mirrored locally; served behind owner auth.
+/report.md
+/report.md.tmp
+
+# Optional WebGPU browser bundle built by build-all.
+/public/site/hall-shader.js
+
+/app/raygifts/client.js
+
+# Private leadhunter runtime snapshots and API Anything state
+.runtime/
+output/
+/engine/target/

@@ -51,11 +51,12 @@ export function points(s) {
 }
 export function rank(s) {
   if (s.verifiedAt && s.general === true) return 'imperator';
+  if(s.legion&&['tiro','miles','centurio','legatus','praetor','senator','consul','imperator'].includes(s.legion.rank))return s.legion.rank;
   const value = points(s); return [...RANKS].reverse().find(([, minimum]) => value >= minimum)[0];
 }
 export function publicSoldier(s, {link = true} = {}) {
-  const named = !!s.verifiedAt && !!s.username;
-  return {username: named ? s.username : null, serial: s.serial || null, rank: rank(s), points: points(s),
+  const named = !!(s.verifiedAt || s.legion) && !!s.username;
+  return {username: named ? s.username : null, serial: s.serial || null, rank: rank(s), points: points(s), rankGranted:!!s.legion,
     created: s.created.slice(0, 10), streak: s.streak || 0, best: s.best || 0, feathers: (s.feathers || []).length,
     recruits: s.recruits || 0, approved: s.status === 'approved', tier:activeTier(s),country:s.country||null,hidden:!!s.hidden,
     ...(link && named ? {link: s.link || ''} : {})};
@@ -66,7 +67,7 @@ export const CONSUL_SEATS=2;
 export function activeTier(s,now=Date.now()){
   if(s.general&&s.verifiedAt)return 'imperator';
   const p=s.membership;
-  return p&&TIERS.includes(p.tier)&&p.tier!=='imperator'&&p.state!=='refunded'&&(LIFETIME.includes(p.tier)||Date.parse(p.until)>now)?p.tier:null;
+  return p&&TIERS.includes(p.tier)&&p.tier!=='imperator'&&p.state!=='refunded'&&(LIFETIME.includes(p.tier)||(p.tier==='tiro'&&p.interval==='once')||Date.parse(p.until)>now)?p.tier:null;
 }
 export function dailyMission(day, type) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !['babel','borders','wordle','flags','combo','bangle','pingle','lantern'].includes(type)) throw Error('mission');

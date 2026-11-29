@@ -3,16 +3,27 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@lore-hex/trusted-router": "0.10.1",
     "@vercel/blob": "^2.8.2",
     "@vercel/functions": "^2.0.0",
+    "nodemailer": "^10.6.0",
     "qrcode-generator": "2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "redis": "^4.7.0",
+    "satori": "0.33.5",
     "sharp": "^0.35.5",
-    "stripe": "^23.1.0"
+    "stripe": "^23.1.0",
+    "api-anything": "0.5.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
-    "lighthouse": "^12.8.2"
+    "@vgpu/wgsl": "0.6.0",
+    "esbuild": "0.27.4",
+    "tau-prolog": "0.3.4",
+    "lighthouse": "^12.8.2",
+    "vgpu": "0.6.0",
+    "typescript": "~5.9.3"
   },
   "scripts": {
     "test:games": "REDIS_URL=redis://127.0.0.1:16380/15 SESSION_SECRET=local-test-only node tests/games.mjs",
@@ -33,11 +44,36 @@
     "build:persona-pages": "node tools/build-persona-pages.mjs",
     "ship-video": "node tools/ship-video.mjs",
     "feedback-digest": "node tools/feedback-digest.mjs",
-    "test:compound": "REDIS_URL=redis://127.0.0.1:16380/11 SESSION_SECRET=compound-local-test node tests/compound.mjs"
+    "test:compound": "REDIS_URL=redis://127.0.0.1:16380/11 SESSION_SECRET=compound-local-test node tests/compound.mjs",
+    "build": "node tools/site/build-all.mjs",
+    "lint": "node tools/lint.mjs",
+    "test:philosophy": "node --experimental-vm-modules tests/philosophy-cv.mjs",
+    "build:cv": "node tools/cv/build.mjs",
+    "test:cv": "node tests/cv-profiles.mjs && node tests/cv-download.mjs && node tests/cv-page.mjs",
+    "check:cv-pdfs": "node tools/cv/check-pdfs.mjs",
+    "test:diogenes": "node tests/diogenes.mjs",
+    "test:feedback": "node tests/feedback.mjs",
+    "oli-agent": "node tools/oli-agent.mjs",
+    "test:oli": "REDIS_URL=redis://127.0.0.1:16380/10 node tests/oli.mjs",
+    "test:oli:browser": "node tests/oli-browser.mjs",
+    "test:e2e": "playwright test -c playwright.e2e.config.mjs",
+    "test:entrances": "node tests/entry-calendar.mjs",
+    "test:yogipower": "node tests/yogipower-i18n.mjs",
+    "build:leads": "tsc -p lib/leads/tsconfig.json",
+    "test:leads": "npm run build:leads && node --test tests/leads/*.test.mjs",
+    "e2e:leads": "playwright test -c playwright.leads.config.mjs",
+    "live:leads": "playwright test -c playwright.leads-prod.config.mjs"
   },
   "overrides": {
     "@vercel/cli-config": {
       "zod": "^4.6.7"
+    },
+    "sharp": "$sharp",
+    "satori": {
+      "fflate": "^0.8.2"
     }
+  },
+  "bin": {
+    "leadhunter": "tools/leadhunter/bin/leadhunter.mjs"
   }
 }

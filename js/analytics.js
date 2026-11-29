@@ -4,7 +4,7 @@
   const {inferredSource}=await import('/js/social-attribution.js?v=20261107social1');
   const inferred=inferredSource({search:arrivalSearch,userAgent:navigator.userAgent,referrer:document.referrer});
   const {setXCampaigns,xContext} = await import('./x-attribution.js');
-  const {privacyEvent, sourceCategory, pathCategory, safeURL} = await import('/js/analytics-policy.js?v=20261107social1');
+  const {privacyEvent, sourceCategory, pathCategory, safeURL} = await import('/js/analytics-policy.js?v=20261109ia1');
   import('/js/performance.js').catch(()=>{});
   import('/js/outbound.js').catch(()=>{});
   if (/^\/links(?:\/|$)/.test(location.pathname)) {
@@ -23,6 +23,17 @@
     if (detail.leavingForHome && deferHomeClick()) return;
     if (questClient) questClient.capture(detail.event,detail.props);
     else if (pendingActions.length<12) pendingActions.push(detail);
+  });
+  const worldcraftAction=({detail})=>{
+    if(!analyticsAllowed()||!['visit','play','vote','comment','like','share','reward_revealed'].includes(detail?.event))return;
+    if(questClient)questClient.capture(detail.event,detail.props);else if(pendingActions.length<64)pendingActions.push(detail);
+  };
+  window.addEventListener('worldcraft-action',worldcraftAction);window.__worldcraftAnalyticsReady=true;
+  for(const detail of window.__worldcraftAnalyticsQueue||[])worldcraftAction({detail});window.__worldcraftAnalyticsQueue=[];
+  window.addEventListener('hack-action',({detail})=>{
+    if(!analyticsAllowed()||!['hack_live_click','hack_robots_click','hack_compound_click'].includes(detail?.event))return;
+    if(questClient)questClient.capture(detail.event,detail.props);
+    else if(pendingActions.length<12)pendingActions.push(detail);
   });
   function bareHit(){
     if(bareSent||pageviewSent)return;
@@ -89,6 +100,8 @@
         if(x?.content)props.utm_content=x.content;
         if(query.has('utm_medium')) props.utm_medium=query.get('utm_medium');
         if(/^[A-Z]{2}$/.test(geo?.countryCode||'')) props.corvus_country_code=geo.countryCode;
+        if(geo?.region)props.corvus_region=geo.region;
+        if(geo?.city){props.corvus_city=geo.city;props.corvus_region=geo.region;props.corvus_latitude=geo.lat;props.corvus_longitude=geo.lng;}
         if (/^\/(hack|compound)(?:\/|$)/.test(location.pathname)) {
           const arrival=new URLSearchParams(arrivalSearch),id=/^\/hack\/([1-9]\d*)(?:\/|$)/.exec(location.pathname)?.[1];
           props.utm_campaign=arrival.get('utm_campaign')|| (location.pathname.startsWith('/hack')?'hack':'compound-1000');

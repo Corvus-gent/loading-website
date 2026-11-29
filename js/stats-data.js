@@ -2,7 +2,7 @@
 (() => {
   const page = document.currentScript.dataset.page;
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Brussels' }).format(new Date());
-  const input = page === 'overview' && new URLSearchParams(location.search).get('day');
+  const input = ['overview','map'].includes(page) && new URLSearchParams(location.search).get('day');
   const valid =
     typeof input === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(input) &&
@@ -20,7 +20,7 @@
     pending = new Map(),
     listeners = new Map();
   const limit = (name) => ({ coffee: 1800, x: 900 })[name] || 60;
-  const storageKey = (name, day) => 'stats:snap:v1:' + name + ':' + day;
+  const storageKey = (name, day) => 'stats:snap:' + (name === 'map' ? 'v6:' : 'v1:') + name + ':' + day;
   function saved(name, day) {
     const key = storageKey(name, day);
     if (name === 'private') return null;
@@ -50,7 +50,7 @@
       return Promise.resolve(old);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
-    const promise = fetch('/api/stats?' + new URLSearchParams({ page: name, day }), {
+    const promise = fetch('/api/stats?' + new URLSearchParams({ page: name, day, ...(name === 'map' ? {geo:'6'} : {}) }), {
       credentials: name === 'private' ? 'same-origin' : 'omit',
       ...(name === 'private' ? { cache: 'no-store' } : {}),
       signal: controller.signal
@@ -94,6 +94,12 @@
     return promise;
   }
   let shown, viewDay;
+  let translatePageText = text => text;
+  let formatPageText = (text, values) => text.replace(/\{(\w+)\}/g, (key, name) => values[name] ?? key);
+  function refreshLanguage() {
+    age();
+    if (feedback?.message) feedback.text.textContent = feedback.message();
+  }
   function age() {
     const label = document.querySelector('[data-snapshot-age]');
     if (!label || !shown) return;
@@ -103,11 +109,16 @@
       return;
     }
     const mins = Math.max(0, Math.floor((Date.now() - Date.parse(s.updated)) / 60000));
-    label.textContent =
-      (s.day && s.day !== viewDay ? s.day + ' · ' : '') +
-      (s.state === 'partial' ? 'partial snapshot · ' : s.stale ? 'last saved snapshot · ' : '') +
-      'updated ' +
-      (mins ? mins + ' min ago' : 'just now');
+    const relative = new Intl.RelativeTimeFormat(document.documentElement.lang || 'en', {
+      numeric: 'auto', style: 'short'
+    });
+    const time = mins ? relative.format(-mins, 'minute') : translatePageText('just now');
+    const state = s.state === 'partial' ? 'partial snapshot' : s.stale ? 'last saved snapshot' : '';
+    label.textContent = [
+      s.day && s.day !== viewDay ? s.day : '',
+      state && translatePageText(state),
+      formatPageText('updated {time}', { time })
+    ].filter(Boolean).join(' · ');
   }
   let feedback;
   function panel() {
@@ -116,36 +127,34 @@
     root.className = 'stats-feedback';
     root.hidden = true;
     root.innerHTML =
-      '<p role="status" aria-live="polite"></p><div class="stats-track" role="progressbar" aria-label="loading statistics"><i></i></div><div class="stats-actions"><button type="button">try again</button><a>service status →</a></div>';
+      '<p role="status" aria-live="polite"></p><div class="stats-track" role="progressbar" aria-label="loading statistics"><i></i></div><div class="stats-actions"><a href="https://stats.corvus.gent/map">visitor map →</a><a href="https://stats.corvus.gent/">all stats →</a><a href="https://stats.corvus.gent/uptime">uptime →</a></div>';
     const anchor = document.querySelector('#visitors, #private-pending, [data-snapshot-age]');
     anchor.before(root);
-    const link = root.querySelector('a');
-    link.href = page === 'status' ? '/api/health' : 'https://stats.corvus.gent/status';
     feedback = {
       root,
       text: root.querySelector('p'),
       bar: root.querySelector('[role=progressbar]'),
-      actions: root.querySelector('.stats-actions'),
-      button: root.querySelector('button')
+      actions: root.querySelector('.stats-actions')
     };
     return feedback;
   }
+  function notice(message, suffix) {
+    return [message, suffix].filter(Boolean).map(translatePageText).join(' ');
+  }
   function describe(s, busy) {
-    if (s.reason === 'storage-and-source') return 'stats storage and a data source are unavailable.';
+    if (s.reason === 'storage-and-source') return translatePageText('stats storage and a data source are unavailable.');
     if (s.reason === 'storage') {
-      if (busy) return 'stats storage (redis) is unavailable. checking other sources…';
-      return 'stats storage (redis) is unavailable.' + (s.data ? ' showing the available figures.' : '');
+      if (busy) return translatePageText('stats storage (redis) is unavailable. checking other sources…');
+      return notice('stats storage (redis) is unavailable.', s.data && 'showing the available figures.');
     }
     if (s.reason === 'source')
-      return (
-        'a stats data source failed to respond.' + (s.data ? ' showing the available figures.' : '')
-      );
-    if (s.reason === 'timeout') return 'the stats request took too long.';
-    if (s.reason === 'offline') return 'you appear to be offline.';
-    if (s.reason === 'history') return 'there is no saved report for this day.';
-    if (!busy && !s.reason && s.stale) return 'showing the last saved figures.';
-    if (busy) return s.state === 'warming' ? 'preparing the figures…' : 'loading stats…';
-    return 'the stats API is unavailable.' + (s.data ? ' showing the last saved figures.' : '');
+      return notice('a stats data source failed to respond.', s.data && 'showing the available figures.');
+    if (s.reason === 'timeout') return translatePageText('the stats request took too long.');
+    if (s.reason === 'offline') return translatePageText('you appear to be offline.');
+    if (s.reason === 'history') return translatePageText('there is no saved report for this day.');
+    if (!busy && !s.reason && s.stale) return translatePageText('showing the last saved figures.');
+    if (busy) return translatePageText(s.state === 'warming' ? 'preparing the figures…' : 'loading stats…');
+    return notice('the stats API is unavailable.', s.data && 'showing the last saved figures.');
   }
   function watch(name, day, render) {
     const k = storageKey(name, day),
@@ -160,8 +169,9 @@
     function paint(s, busy) {
       ui.root.hidden =
         !busy && !s.reason && s.state !== 'unavailable' && s.state !== 'partial' && !s.stale;
-      if (ui.root.hidden) return;
-      ui.text.textContent = describe(s, busy);
+      ui.message = ui.root.hidden ? null : () => describe(s, busy);
+      if (!ui.message) return;
+      ui.text.textContent = ui.message();
       ui.bar.hidden = !busy;
       ui.actions.hidden = busy;
     }
@@ -205,12 +215,6 @@
         if (active) paint({ state: 'loading' }, true);
       }, 350);
     }
-    ui.button.onclick = () => {
-      tries = 0;
-      clearTimeout(timer);
-      paint({ state: 'loading' }, true);
-      load(name, day, true);
-    };
     const first = name === page && day === selected && initial ? initial : load(name, day);
     if (first === initial) initial = null;
     if (!old) start();
@@ -224,10 +228,16 @@
       callbacks.delete(accept);
       if (!callbacks.size) listeners.delete(k);
       ui.root.hidden = true;
+      ui.message = null;
     };
   }
   let initial = selected <= today ? load(page, selected) : null;
   window.statsPage = { page, today, selected, watch, load };
+  window.addEventListener('corvus-page-copy-ready', refreshLanguage);
+  import('./i18n/page-copy.js').then(copy => {
+    ({ translatePageText, formatPageText } = copy);
+    refreshLanguage();
+  });
   const prefetch = (e) => {
     if (navigator.connection?.saveData) return;
     const a = e.target.closest?.('[data-stat],#prev');
