@@ -33,8 +33,10 @@ test('crow benchmark shows measured lanes, token boundaries and the seat map',as
   await expect(page.locator('#brain-map .seat-edge')).toHaveCount(10);
   await expect(page.locator('#brain-map')).toContainText('Ollama');
   await page.locator('#brain-map').scrollIntoViewIfNeeded();
-  await expect(page.locator('#brain-map')).toHaveClass(/running/);
-  await page.getByRole('button',{name:'Pause pulses'}).click();
+  if (await page.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    await expect(page.locator('#brain-map')).toHaveClass(/running/);
+    await page.getByRole('button',{name:'Pause pulses'}).click();
+  }
   await expect(page.locator('#brain-map')).not.toHaveClass(/running/);
   await expect(page.locator('.planned-tiles small')).toHaveText(Array(4).fill('Coming soon'));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
