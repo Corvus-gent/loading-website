@@ -67,3 +67,26 @@ for (const form of document.querySelectorAll('[data-newsletter]')) {
 if (!document.getElementById('lang-switcher')) {
  document.querySelector('.site-quiet-footer a[href$="#lang-switcher"]')?.remove();
 }
+
+// The vision lives at /nevermore. Two ways in, no links:
+// type "nevermore" anywhere (outside a text field), or hold the footer raven for 1.6s.
+{
+ let typed = '';
+ const fly = via => { try { window.posthog?.capture('vision_found', {via}); } catch {} location.href = '/nevermore'; };
+ addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  if (t?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t?.tagName || '')) return;
+  typed = (typed + e.key.toLowerCase()).slice(-9);
+  if (typed === 'nevermore') fly('keys');
+ });
+ const raven = document.querySelector('.site-quiet-footer img[alt="Corvus"]')?.closest('a');
+ if (raven) {
+  let hold, fired = false;
+  const stop = () => clearTimeout(hold);
+  raven.addEventListener('pointerdown', () => { fired = false; hold = setTimeout(() => { fired = true; fly('raven'); }, 1600); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => raven.addEventListener(ev, stop));
+  raven.addEventListener('click', e => { if (fired) e.preventDefault(); });
+  raven.addEventListener('contextmenu', e => { if (fired) e.preventDefault(); });
+ }
+}

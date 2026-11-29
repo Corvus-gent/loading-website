@@ -508,6 +508,8 @@
       "source": "/court/manage",
       "destination": "/api/stats?court=manage"
     },
+    {"source": "/nevermore", "destination": "/public/nevermore/index.html"},
+    {"source": "/nevermore/", "destination": "/public/nevermore/index.html"},
     {"source": "/crow-code", "destination": "/public/crow-code/index.html"},
     {"source": "/crow-code/", "destination": "/public/crow-code/index.html"},
     {"source":"/recap/chat","destination":"/recap/chat.html"},
@@ -1283,6 +1285,9 @@
     }
   },
   "headers": [
+    {"source":"/nevermore","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
+    {"source":"/nevermore/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
+    {"source":"/public/nevermore/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/admin/recap","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
     {"source":"/public/recap-admin/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"Cache-Control","value":"no-store"}]},
     {
