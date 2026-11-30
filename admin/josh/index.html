@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>admin · who opened /corgi/josh</title>
+<link rel="stylesheet" href="/js/vendor/leaflet/leaflet.css">
+<style>
+body{margin:0;background:#fff8f0;color:#2b1a0f;font:15px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}.fine{color:#7a6252;font-size:13px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.b{border:2px solid #2b1a0f;border-radius:12px;padding:10px 14px;background:#fff;min-width:150px}
+.b strong{display:block;font-size:20px}.yes{background:#e6f6e6}.no{background:#fff}
+#map{height:420px;border:2px solid #2b1a0f;border-radius:14px}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px;background:#fff}
+th,td{padding:6px 8px;border-bottom:1px solid #eadbcf;text-align:left;white-space:nowrap}
+.vpn{color:#b3261e;font-weight:600}.wrap{overflow-x:auto}
+button{font:inherit;border:2px solid #2b1a0f;border-radius:10px;background:#ff7a1a;color:#fff;padding:6px 12px;cursor:pointer}
+</style></head><body><main>
+<h1>🐾 who opened /corgi/josh</h1>
+<p class="fine">Aggregated per city from PostHog. No IPs, no MAC addresses, no person profiles. <b>VPN?</b> is only a hint: the IP's timezone differs from the device's timezone.</p>
+<p id="st" class="fine">loading…</p>
+<div class="badges" id="badges"></div>
+<div id="map"></div>
+<p><button id="r">refresh</button></p>
+<div class="wrap"><table><thead><tr><th>last seen</th><th>city</th><th>views</th><th>device</th><th>IP tz → device tz</th><th>VPN?</th><th>path</th><th>first seen</th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<script src="/js/vendor/leaflet/leaflet.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const map=L.map('map',{worldCopyJump:true}).setView([35,-20],2);
+L.tileLayer('/api/geo?tiles=1&z={z}&x={x}&y={y}',{maxZoom:12}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+const WATCH=[['London','GB'],['San Francisco','US'],['Ghent','BE'],['New York','US']];
+const fmt=t=>t?new Date(t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'';
+// Same-offset zones are not suspicious (e.g. Europe/Brussels vs Europe/Paris).
+const off=tz=>{try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName');return p&&p.value}catch{return null}};
+const vpn=(a,b)=>a&&b&&a!==b&&off(a)!==off(b);
+async function load(){
+  $('st').textContent='loading…';
+  const r=await fetch('/api/private-stats?josh=1',{credentials:'include'});
+  if(r.status===401){$('st').innerHTML='Log in first at <a href="/admin/">/admin</a> with your @corvus.gent account, then come back.';return;}
+  if(!r.ok){$('st').textContent='error '+r.status+' (PostHog/Redis env?)';return;}
+  const {rows,updated}=await r.json();
+  const data=rows.map(([city,cc,lat,lng,iptz,devtz,path,device,views,first,last])=>({city,cc,lat,lng,iptz,devtz,path,device,views,first,last,vpn:vpn(iptz,devtz)}));
+  const total=data.reduce((n,d)=>n+d.views,0);
+  $('st').textContent=`${total} views · ${new Set(data.map(d=>d.city+d.cc)).size} places · updated ${fmt(updated)}`;
+  $('badges').innerHTML=WATCH.map(([c,cc])=>{const h=data.filter(d=>d.cc===cc&&(d.city||'').includes(c));const v=h.reduce((n,d)=>n+d.views,0);return `<div class="b ${v?'yes':'no'}">${esc(c)}<strong>${v?'✅ opened ×'+v:'— not yet'}</strong>${v?'<span class="fine">last '+fmt(h.map(d=>d.last).sort().pop())+'</span>':''}</div>`}).join('')
+   +`<div class="b">VPN hints<strong>${data.filter(d=>d.vpn).reduce((n,d)=>n+d.views,0)}</strong></div>`;
+  layer.clearLayers();
+  for(const d of data){if(!Number.isFinite(d.lat)||!Number.isFinite(d.lng))continue;
+    L.circleMarker([d.lat,d.lng],{radius:6+Math.min(14,Math.sqrt(d.views)*3),color:d.vpn?'#b3261e':'#2b1a0f',weight:2,fillColor:'#ff7a1a',fillOpacity:.75})
+     .bindPopup(`<b>${esc(d.city||'?')}, ${esc(d.cc||'')}</b><br>${d.views} views · ${esc(d.device||'')}<br>last ${fmt(d.last)}${d.vpn?'<br><span class="vpn">VPN? '+esc(d.iptz)+' vs '+esc(d.devtz)+'</span>':''}`).addTo(layer);}
+  $('rows').innerHTML=data.map(d=>`<tr><td>${fmt(d.last)}</td><td>${esc(d.city||'?')}, ${esc(d.cc||'')}</td><td>${d.views}</td><td>${esc(d.device||'')}</td><td>${esc(d.iptz||'?')} → ${esc(d.devtz||'?')}</td><td>${d.vpn?'<span class="vpn">maybe</span>':''}</td><td>${esc(d.path)}</td><td>${fmt(d.first)}</td></tr>`).join('')||'<tr><td colspan="8">no views yet</td></tr>';
+}
+$('r').onclick=load;load();
+</script></body></html>
