@@ -2,67 +2,67 @@
   "version": 1,
   "profiles": {
     "tech": {
-      "inputHash": "d2fd89dfd97a107eae419dd22f90ab2a2f63c904eb49667db14be58172487857",
+      "inputHash": "60d915825f09aed7d326b3840606bdf19b7c8d9ed7f43dbd2c796820cf115006",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
-      "fileHash": "04c1a9e3cf8b49801f69408e25952b997b6c4231f33c8b34830059d2652fad03",
+      "fileHash": "9001f61482d0f7bd21a8b14d7f225abb9e3318305e834c5061f5fcaf661da82c",
       "pages": 1
     },
     "social-media": {
-      "inputHash": "5e09159d8ad10e8ae9b3a77ede595d1b0932ce33c648dbe4a1461829d393dcc0",
+      "inputHash": "508f726b52d5dc9d1bfaa11c26cfb4343d943ac0dcf6fb280c1748a978173539",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "8971db7255beeb105d3cfed0aa3e128955c61026201104ab44a5a8b635933727",
       "pages": 1
     },
     "stanford": {
-      "inputHash": "2279db59d7a0589386469391f542079c12b4b7e341ab1e23b9ce6706444e7761",
+      "inputHash": "89b2b4b379fc2a8313ce33eea41dcf628a00a09f735e8436ad575927cec9ac10",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "c20c51841577c6e08006379c633907b501d1c05e204f891bf9c4780e9154a35a",
       "pages": 1
     },
     "berkeley": {
-      "inputHash": "66f5a7a318f0c5122e3df49efd3f2b2745195bcf01c75672e41143340d297d55",
+      "inputHash": "3a0d3e57125a72b1b19575600c4e95ef2ee17a76952d9957b526390d7671e57b",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "6f51a85c574296ab8c85c05d7a47adbc7d3ae67ef143a24bf8fc5ae04fb0c58c",
       "pages": 1
     },
     "harvard": {
-      "inputHash": "e2e5dbbe3b67e7478ee4b6d74bd1307412952f1527604d50f5bb67f01da0f129",
+      "inputHash": "2bfb0c4cffe61bf6c3d7106c8bafbd4353853f619fe20d3fc8df36cbcb843497",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "b77149a21aff6c045f2a890f5cb966a8735a26a0fb87db04d8952a1f026ca6eb",
       "pages": 1
     },
     "apple": {
-      "inputHash": "f6567ff761925983ba825d895e615bfdc2948db856daa79b867e8f905c2d1c55",
+      "inputHash": "3c172620643fe53cb8b3660f7877c5ab346151e4adb0da762ded46dfcef52561",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "6eae8768f6545310762d83620cc688e40543c3e8a7ec97297130eb675e09c01f",
       "pages": 1
     },
     "anthropic": {
-      "inputHash": "c81d25cc32c7930b113dc23105dfc61daeded664add9ced25ba53dd03fd05ea1",
+      "inputHash": "6d591fbbd3172330ccf3524eabb9ebd67de124f0c05e1516fe5bf20be84d6340",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "c8b2edb200a27fde4aae42c223f57dd47b824ba0619bdb8a74cd0f80b5852cf0",
       "pages": 1
     },
     "openai": {
-      "inputHash": "5000dee04f2c3bd903fb06b4a5443892f694803ea107e3f57f18544bce02cb2f",
+      "inputHash": "04c41c1e1cee743778d5a964c826138191f66f6b257b6cd63dcf0c8fc3ddde10",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "f92420575c409c28ec784d9d065a215f2807055edd99e71bd153b386e4ca7615",
       "pages": 1
     },
     "amazon": {
-      "inputHash": "c5875146d246f4ef8ed6534732d097108c13336904705aa5cdea4040350c2527",
+      "inputHash": "9f279e9b147eb2e463ec084a36924ff5b67ae9f24e5221bdbed7206371612955",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "9e37a6334b7ba6496b7385697588b9746b54c9bb819409da17f42a2a49a8af82",
       "pages": 1
     },
     "google": {
-      "inputHash": "e1a9893d90f171051fbac1ba8b1f29ebf759c3b1b63de4630e4abd2f5612879c",
+      "inputHash": "24be43428483c1c971864af702924e1adb5a6d2830cb5d69da50a4117dcaeed9",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "c65ed7740277fea9e837b60b0a49deb361ebb468d405671e871098cf09fbd07c",
       "pages": 1
     },
     "mistral": {
-      "inputHash": "b7796c82d7a7cb437d333c8f18b2cd76b6cf134034ec099703ac2ce05a419312",
+      "inputHash": "78178ea0ebb4fcb5f774688e2b721122bde3d9bbcab9914795de6fee269b69d1",
       "generatorHash": "a36ce6c5f4e15ea72bd0e68817b4f7c922d75919035465981a626c62f03f5977",
       "fileHash": "19140d09398bec9cb3cce32c9c001fc1afa949ccaea7fd82dec0dd885271a031",
       "pages": 1
