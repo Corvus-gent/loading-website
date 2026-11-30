@@ -37,6 +37,11 @@ export default async function handler(req, res) {
   if (!s) return res.status(401).json({ error: "login required" });
   if(req.query?.records==='1')return res.status(200).json(await personalRecords());
   if (!posthogReady()) return res.status(503).json({ error: "posthog not connected yet" });
+  if(req.query?.josh==='1'){
+    // Aggregate per city for the Josh page. No IPs, no person profiles; VPN is only a hint (IP timezone ≠ device timezone).
+    const rows=await hogql(`SELECT properties.$geoip_city_name city, properties.$geoip_country_code cc, round(avg(toFloat(properties.$geoip_latitude)),1) lat, round(avg(toFloat(properties.$geoip_longitude)),1) lng, properties.$geoip_time_zone iptz, properties.$timezone devtz, properties.$pathname path, properties.$device_type device, count() views, min(timestamp) first, max(timestamp) last FROM events WHERE event='$pageview' AND properties.$pathname LIKE '%/corgi/josh%' AND ${REAL} GROUP BY city, cc, iptz, devtz, path, device ORDER BY last DESC LIMIT 200`);
+    return res.status(200).json({updated:new Date().toISOString(),rows});
+  }
   try {
     const cached = await redis(["GET", "stats:private:v2"]);
     const aggregate = cached ? JSON.parse(cached) : await compute();
