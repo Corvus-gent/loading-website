@@ -28,104 +28,26 @@
       <h1 data-i18n="lang.title">polyglot stats</h1>
       <p class="sub" data-i18n="lang.sub">Seven and counting. Honest scores.</p>
       <section class="langs">
-        <div class="lrow"><span class="lname">English</span><span class="lbar"><span style="--w:97%"></span></span><span class="lval">97%</span></div>
-        <div class="lrow"><span class="lname">Nederlands</span><span class="lbar"><span style="--w:99%"></span></span><span class="lval">99%</span></div>
-        <div class="lrow"><span class="lname">Español</span><span class="lbar"><span style="--w:88%"></span></span><span class="lval">88%</span></div>
-        <div class="lrow"><span class="lname">Français</span><span class="lbar"><span style="--w:72%"></span></span><span class="lval">72%</span></div>
-        <div class="lrow"><span class="lname">Português</span><span class="lbar"><span style="--w:44%"></span></span><span class="lval">44%</span></div>
-        <div class="lrow"><span class="lname">Deutsch</span><span class="lbar"><span style="--w:33%"></span></span><span class="lval">33%</span></div>
-        <div class="lrow"><span class="lname">中文</span><span class="lbar"><span style="--w:1%"></span></span><span class="lval">1%</span></div>
+        <div class="lrow"><span class="lname">English</span><span class="lbar"><span style="width:97%"></span></span><span class="lval">97%</span></div>
+        <div class="lrow"><span class="lname">Nederlands</span><span class="lbar"><span style="width:99%"></span></span><span class="lval">99%</span></div>
+        <div class="lrow"><span class="lname">Español</span><span class="lbar"><span style="width:88%"></span></span><span class="lval">88%</span></div>
+        <div class="lrow"><span class="lname">Français</span><span class="lbar"><span style="width:72%"></span></span><span class="lval">72%</span></div>
+        <div class="lrow"><span class="lname">Português</span><span class="lbar"><span style="width:44%"></span></span><span class="lval">44%</span></div>
+        <div class="lrow"><span class="lname">Deutsch</span><span class="lbar"><span style="width:33%"></span></span><span class="lval">33%</span></div>
+        <div class="lrow"><span class="lname">中文</span><span class="lbar"><span style="width:1%"></span></span><span class="lval">1%</span></div>
         <p class="sub lnote" data-i18n="lang.zh.note">nǐ hǎo &amp; xièxie. fluent in 6 months. stay tuned.</p>
       </section>
 
       <section class="suggest">
         <p data-i18n="sug.q">Which language should I learn next?</p>
         <select id="sug-lang" aria-label="language"><option value="" data-i18n="sug.pick">pick one</option></select>
-        <p class="sub" id="sug-status"></p>
+        <p class="sub" id="sug-status" role="status"></p>
         <div id="sug-results"></div>
       </section>
 
     </div>
   </main>
-  <script type="module">
-    import { readPreference, savePreference } from "/js/storage.js";
-    import { initI18n } from "/js/i18n.js?v=20261108live1";
-    import { setFooterYear } from "/js/utils.js";
-    setFooterYear();
-    initI18n();
-    requestAnimationFrame(() => document.querySelector(".langs").classList.add("go"));
-    const MINE = ["en", "nl", "es", "fr", "pt", "de", "zh"];
-    const CODES = "af am ar as az be bg bn bo br bs ca cs cy da dz el eo et eu fa fi fil fo ga gd gl gu ha he hi hr ht hu hy id ig is it ja jv ka kk km kn ko ku ky la lb lo lt lv mg mi mk ml mn mr ms mt my ne no or pa pl ps qu ro ru rw sa sd si sk sl sm so sq sr su sv sw ta te tg th ti tk tl tr tt ug uk ur uz vi wo xh yi yo zu".split(" ").filter(c => !MINE.includes(c));
-    const names = new Intl.DisplayNames(["en"], { type: "language" });
-    const label = c => { try { const own = new Intl.DisplayNames([c], { type: "language" }).of(c); const en = names.of(c); return own && own !== en ? `${en} (${own})` : en; } catch { return c; } };
-    const sel = document.getElementById("sug-lang");
-    CODES.map(c => [c, label(c)]).sort((a, b) => a[1].localeCompare(b[1])).forEach(([c, l]) => {
-      const o = document.createElement("option"); o.value = c; o.textContent = l; sel.appendChild(o);
-    });
-
-    function render(votes) {
-      const box = document.getElementById("sug-results");
-      const rows = Object.entries(votes || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      const max = Math.max(1, ...rows.map(r => r[1]));
-      box.innerHTML = "";
-      rows.forEach(([c, n]) => {
-        const row = document.createElement("div");
-        row.className = "lrow";
-        row.innerHTML = `<span class="lname"></span><span class="lbar"><span style="width:${(n / max) * 100}%"></span></span><span class="lval">${n}</span>`;
-        row.querySelector(".lname").textContent = names.of(c);
-        box.appendChild(row);
-      });
-    }
-    let challenge = null;
-    const status = t => { document.getElementById("sug-status").textContent = t; };
-    async function load() {
-      try {
-        const r = await fetch("/api/vote", { cache: "no-store", credentials: "same-origin" });
-        if (!r.ok) throw 0;
-        const d = await r.json();
-        challenge = d.challenge;
-        render(d.votes);
-      } catch { status("voting opens soon."); }
-    }
-    async function solve({ salt, bits }) {
-      const enc = new TextEncoder();
-      for (let n = 0; ; n++) {
-        const h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(`${salt}:${n}`)));
-        let z = 0;
-        for (const byte of h) { if (byte === 0) { z += 8; continue; } z += Math.clz32(byte) - 24; break; }
-        if (z >= bits) return n;
-      }
-    }
-    async function vote(lang) {
-      if (!challenge) await load();
-      status("verifying you're human…");
-      const nonce = await solve(challenge);
-      const r = await fetch("/api/vote", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, challenge: challenge.id, nonce }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (d.challenge) challenge = d.challenge;
-      if (d.votes) render(d.votes);
-      status(r.ok ? "vote counted." : (d.error || "try again later."));
-      return r.ok;
-    }
-    const voted = readPreference("voted_lang");
-    if (voted) { sel.value = voted; sel.disabled = true; }
-    sel.addEventListener("change", async () => {
-      if (!sel.value) return;
-      sel.disabled = true;
-      try {
-        if (await vote(sel.value)) {
-          savePreference("voted_lang", sel.value);
-          window.posthog?.capture("language_vote", { language: sel.value });
-        } else sel.disabled = false;
-      } catch { sel.disabled = false; status("try again later."); }
-    });
-    load();
-    setInterval(load, 10000);
-  </script>
+  <script type="module" src="/js/language-vote.js"></script>
   <script src="/js/analytics.js?v=20261109ia1"></script>
 <script type="module" src="/js/privacy.js?v=d02abbbb55c5"></script>
 <script type="module" src="/js/eggs.js?v=20261108live1"></script><!-- SITE_NEXT --><footer class="site-next site-quiet-footer" data-site-shell><a href="/" aria-label="Corvus home"><img src="/public/wing/wing-still.png" width="32" height="32" alt="Corvus" style="image-rendering:pixelated"></a><a href="/map/">map</a><a href="/feedback/">feedback</a><a href="#lang-switcher">language</a><a href="/privacy/">privacy</a></footer><!-- /SITE_NEXT --></body>
