@@ -1,0 +1,32 @@
+name: Josh page user flows
+on:
+  pull_request:
+    paths: ['corgi/josh/**', 'research/corgi/josh/**', 'tests/josh.spec.mjs', 'playwright.josh.config.mjs']
+  push:
+    branches: [main]
+    paths: ['corgi/josh/**', 'research/corgi/josh/**', 'tests/josh.spec.mjs', 'playwright.josh.config.mjs']
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Test a deployed URL instead of a local server (e.g. https://corvus.gent)'
+        required: false
+jobs:
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run user flows on 7 browser/device profiles
+        env:
+          JOSH_CODE: ${{ secrets.JOSH_CODE }}
+          TEST_BASE_URL: ${{ github.event.inputs.base_url || (github.event_name == 'schedule' && 'https://corvus.gent') || '' }}
+        run: npx playwright test -c playwright.josh.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: josh-flow-report, path: playwright-report-josh, retention-days: 14}

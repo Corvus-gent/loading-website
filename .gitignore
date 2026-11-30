@@ -43,3 +43,5 @@ tests/results/
 .runtime/
 output/
 /engine/target/
+playwright-report-josh/
+test-results-josh/
