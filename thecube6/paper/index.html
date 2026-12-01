@@ -327,7 +327,7 @@ const tabs=$("tabs");for(const c of COINS){const b=document.createElement("butto
 document.addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON")return;if(e.key===" "){e.preventDefault();$("play").click()}});
 
 $("px").textContent="loading market…";
-fetch("replay.json").then(r=>r.json()).then(d=>{D=d;setup();renderBest()}).catch(()=>{$("px").textContent="Could not load market data. Refresh."});
+fetch("/thecube6/paper/replay.json").then(r=>r.json()).then(d=>{D=d;setup();renderBest()}).catch(()=>{$("px").textContent="Could not load market data. Refresh."});
 }
 </script>
 </body>
