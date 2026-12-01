@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process';
+execFileSync('node', ['tools/site/build-support.mjs'], {stdio:'inherit'});
 // Resolve drop-in artwork at build time so missing logos never cause browser requests.
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 

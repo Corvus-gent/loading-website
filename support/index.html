@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
+  <link rel="stylesheet" href="/support/gifts.css">
+  <script type="module" src="/support/gifts.mjs"></script>
   <title>Support | corvus.gent</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" href="/logo/day-1.svg" data-weekly-favicon><script type="module" src="/js/site/logo-week.js"></script>
   <link rel="stylesheet" href="/styles.css?v=c5cabf3f1a64" />
@@ -33,19 +35,54 @@
         <noscript><p>Revolut’s web checkout needs JavaScript. Scan the QR with your phone to use the Revolut app, or open Gabe’s Buy Me a Coffee page below.</p></noscript>
         <p><a href="https://buymeacoffee.com/gabe.maxxing">☕ Buy me a coffee</a></p>
         <a class="donate-button" href="https://revolut.me/gabe6maxxing">Donate a custom amount in Revolut</a>
+        <h2>Pick a gift</h2>
+        <p>Choose a euro amount. For an open Revolut link, enter the amount in EUR.</p>
+        <ul class="gift-tiers">
+<!-- DONATION_TIERS -->
+<li><span class="tier-icon" aria-hidden="true">✨</span><div><strong>A shiny thing</strong> <small>Revolut only — card fees would eat it.</small></div>
+    <div class="tier-price">€0.06<span data-estimate="0.06" data-revolut></span></div>
+    <div class="tier-links"><a href="https://revolut.me/gabe6maxxing" data-copy-eur="0.06">Revolut</a></div><p class="gift-referral">No Revolut? Sending 6 cents is free between Revolut users. <a href="https://revolut.com/referral/?referral-code=francisgabriel!NOV2-26-AR-H1&amp;geo-redirect" rel="sponsored noopener">Get Revolut → <span class="referral-label">(referral link)</span></a><small>The crow's cheapest trick: 6 cents, zero fees.</small></p></li>
+<li><span class="tier-icon" aria-hidden="true">🪶</span><div><strong>Caw.</strong> </div>
+    <div class="tier-price">€1<span data-estimate="1" data-revolut></span></div>
+    <div class="tier-links"><a href="https://revolut.me/gabe6maxxing" data-copy-eur="1">Revolut</a></div><p class="gift-referral">No Revolut? Sending 6 cents is free between Revolut users. <a href="https://revolut.com/referral/?referral-code=francisgabriel!NOV2-26-AR-H1&amp;geo-redirect" rel="sponsored noopener">Get Revolut → <span class="referral-label">(referral link)</span></a></p></li>
+<li><span class="tier-icon" aria-hidden="true">☕</span><div><strong>Buy the crow a coffee</strong> </div>
+    <div class="tier-price">€3<span data-estimate="3" data-revolut></span></div>
+    <div class="tier-links"><a href="https://revolut.me/gabe6maxxing" data-copy-eur="3">Revolut</a><a href="https://buymeacoffee.com/gabe.maxxing">Pay by card</a></div></li>
+<li><span class="tier-icon" aria-hidden="true">🪺</span><div><strong>Feed the nest</strong> </div>
+    <div class="tier-price">€10<span data-estimate="10" data-revolut></span></div>
+    <div class="tier-links"><a href="https://revolut.me/gabe6maxxing" data-copy-eur="10">Revolut</a><a href="https://buymeacoffee.com/gabe.maxxing">Pay by card</a></div></li>
+<li><span class="tier-icon" aria-hidden="true">🔦</span><div><strong>Diogenes’ lantern oil</strong> </div>
+    <div class="tier-price">€25<span data-estimate="25" data-revolut></span></div>
+    <div class="tier-links"><a href="https://revolut.me/gabe6maxxing" data-copy-eur="25">Revolut</a><a href="https://buymeacoffee.com/gabe.maxxing">Pay by card</a></div></li>
+<li><span class="tier-icon" aria-hidden="true">🦅</span><div><strong>Patron of the murder</strong> </div>
+    <div class="tier-price">€100<span data-estimate="100" data-revolut></span></div>
+    <div class="tier-links"><a href="https://revolut.me/gabe6maxxing" data-copy-eur="100">Revolut</a><a href="https://buymeacoffee.com/gabe.maxxing">Pay by card</a></div></li>
+<!-- /DONATION_TIERS -->
+        </ul>
+        <div class="custom-gift"><h3>🎲 Custom amount</h3>
+          <form id="custom-gift" hidden><label for="gift-eur">Amount in EUR</label>
+            <input id="gift-eur" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required value="3.00">
+            <span data-estimate="3.00" data-revolut id="custom-estimate"></span>
+            <div class="tier-links"><button type="submit">Send via Revolut</button>
+            <a href="https://buymeacoffee.com/gabe.maxxing" id="custom-card">Pay by card</a></div>
+            <p class="gift-referral" id="custom-referral" hidden><!-- CUSTOM_REFERRAL -->No Revolut? Sending 6 cents is free between Revolut users. <a href="https://revolut.com/referral/?referral-code=francisgabriel!NOV2-26-AR-H1&amp;geo-redirect" rel="sponsored noopener">Get Revolut → <span class="referral-label">(referral link)</span></a><!-- /CUSTOM_REFERRAL --></p>
+          </form>
+          <a id="custom-fallback" href="https://revolut.me/gabe6maxxing">Choose an amount in Revolut</a>
+          <p class="gift-status" role="status" aria-live="polite" id="gift-status"></p>
+        </div>
         <h2>Donate toward a tool</h2>
         <p>Open Revolut and enter the suggested amount.</p>
         <ul class="donate-tools">
-          <li><a href="https://revolut.me/gabe6maxxing">Codex · €200</a></li>
-          <li><a href="https://revolut.me/gabe6maxxing">Codex · €500</a></li>
-          <li><a href="https://revolut.me/gabe6maxxing">Claude · €20</a></li>
-          <li><a href="https://revolut.me/gabe6maxxing">Claude · €200</a></li>
+          <li><a href="https://revolut.me/gabe6maxxing">Codex · €200</a><span data-estimate="200" data-revolut></span></li>
+          <li><a href="https://revolut.me/gabe6maxxing">Codex · €500</a><span data-estimate="500" data-revolut></span></li>
+          <li><a href="https://revolut.me/gabe6maxxing">Claude · €20</a><span data-estimate="20" data-revolut></span></li>
+          <li><a href="https://revolut.me/gabe6maxxing">Claude · €200</a><span data-estimate="200" data-revolut></span></li>
         </ul>
         <h2>Donate by card</h2>
         <div class="donate-tools" aria-label="Card donation amounts">
-          <a href="https://buymeacoffee.com/gabe.maxxing" aria-label="€5 suggestion, open Buy Me a Coffee">€5</a>
-          <a href="https://buymeacoffee.com/gabe.maxxing" aria-label="€20 suggestion, open Buy Me a Coffee">€20</a>
-          <a href="https://buymeacoffee.com/gabe.maxxing" aria-label="€50 suggestion, open Buy Me a Coffee">€50</a>
+          <a href="https://buymeacoffee.com/gabe.maxxing" aria-label="€5 suggestion, open Buy Me a Coffee">€5<span data-estimate="5"></span></a>
+          <a href="https://buymeacoffee.com/gabe.maxxing" aria-label="€20 suggestion, open Buy Me a Coffee">€20<span data-estimate="20"></span></a>
+          <a href="https://buymeacoffee.com/gabe.maxxing" aria-label="€50 suggestion, open Buy Me a Coffee">€50<span data-estimate="50"></span></a>
         </div>
         <p>Suggested gifts. Choose your amount and check the currency on Buy Me a Coffee.</p>
       </section>
@@ -87,15 +124,13 @@
         <li><a href="/support/philosophists/"><span class="n">05</span><span class="t">philosophists</span><span class="ar">→</span><span class="d">old minds, still loud</span></a></li>
         <li><a href="/support/wishlist/"><span class="n">06</span><span class="t">wishlist</span><span class="ar">→</span><span class="d">hardware I need for the lab</span></a></li>
       </ul>
-      
-
+      <footer class="support-referral"><!-- BUSINESS_REFERRAL -->Run a business? <a href="https://business.revolut.com/signup?promo=C2B-NOV2-26-AR&amp;ext=francisgabriel&amp;context=C2B_REFERRAL" rel="sponsored noopener">Open Revolut Business → <span class="referral-label">(referral link)</span></a><!-- /BUSINESS_REFERRAL --></footer>
     </div>
   </main>
   <script type="module">
     import { setFooterYear } from "/js/utils.js";
     setFooterYear();
   </script>
-  <script src="/js/analytics.js?v=20261109ia1"></script>
 <script type="module" src="/js/privacy.js?v=d02abbbb55c5"></script>
 <script type="module" src="/js/eggs.js?v=20261108live1"></script><!-- SITE_NEXT --><footer class="site-next site-quiet-footer" data-site-shell><a href="/" aria-label="Corvus home"><img src="/public/wing/wing-still.png" width="32" height="32" alt="Corvus" style="image-rendering:pixelated"></a><a href="/map/">map</a><a href="/feedback/">feedback</a><a href="#lang-switcher">language</a><a href="/privacy/">privacy</a></footer><!-- /SITE_NEXT --></body>
 </html>
