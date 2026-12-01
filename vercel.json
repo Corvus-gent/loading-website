@@ -58,16 +58,6 @@
       "permanent": true
     },
     {
-      "source": "/thecube",
-      "destination": "/the6cube",
-      "permanent": true
-    },
-    {
-      "source": "/thecube/:path*",
-      "destination": "/the6cube/:path*",
-      "permanent": true
-    },
-    {
       "source": "/shark",
       "destination": "/salesforce",
       "permanent": false
@@ -498,6 +488,18 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/thecube",
+      "destination": "https://thecut-corvus11.vercel.app/"
+    },
+    {
+      "source": "/thecube/",
+      "destination": "https://thecut-corvus11.vercel.app/"
+    },
+    {
+      "source": "/thecube/:path*",
+      "destination": "https://thecut-corvus11.vercel.app/:path*"
+    },
     {
       "source": "/court",
       "destination": "/api/stats?court=gallery"
