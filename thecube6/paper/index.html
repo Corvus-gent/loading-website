@@ -62,6 +62,7 @@ select{font:600 15px Inter,sans-serif;color:var(--ink);background:#1d1d29;border
 .mcout{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px;margin-top:8px}.mcout b{font-family:"Space Grotesk";font-size:18px;display:block}
 .hist{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:8px}.hist i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px}.hist i.l{background:var(--dn)}
 .box{max-height:92vh;overflow:auto}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.money button.on{background:var(--acc);border-color:var(--acc)}#realBtn{opacity:.55}
 .amts button.on{background:var(--dn);border-color:var(--dn)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -128,6 +129,11 @@ select{font:600 15px Inter,sans-serif;color:var(--ink);background:#1d1d29;border
       <h2 id="dgT" style="margin:0">Degen zone</h2>
       <select id="game" aria-label="Game type"></select>
     </div>
+    <div class="money" role="radiogroup" aria-label="Money type">
+      <button class="on" role="radio" aria-checked="true">Fake money</button>
+      <button role="radio" aria-checked="false" id="realBtn">Real money 🔒</button>
+    </div>
+    <p class="mute" id="realMsg" style="font-size:13px;margin:6px 0 0" hidden>Real money is off and stays off: real-money gambling in Belgium needs a licence from the Gaming Commission, which we don't have. Everything here is fake money, no prizes, no payouts.</p>
     <p class="mute" id="gDesc" style="margin:8px 0"></p>
     <div class="amts" id="amts"></div>
     <div id="gCtl" class="row"></div>
@@ -318,6 +324,7 @@ function degenBet(side){if(done){$("dgMsg").textContent="Round is over: press Pl
   if(!timer&&i===0){$("play").click()}
   const st=Math.min(amt,me.cash);if(openLev(cur,i,side,st)){$("dgMsg").textContent=(side>0?"Long ":"Short ")+cur+" 50x with "+fmt(st)+". Close the pop-up to watch it.";render();draw()}else $("dgMsg").textContent="Not enough fake cash."}
 $("dgBack").onclick=()=>closeDegen(true);
+$("realBtn").onclick=()=>{$("realMsg").hidden=false};
 $("degen").onclick=e=>{if(e.target.id==="degen")closeDegen(false)};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("degen").classList.contains("on"))closeDegen(false)});
 setRisk(0);
