@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KUZUSHI · Paper Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, sparring-partner; IDEA a tatami scoreboard: you vs the bots on real replayed markets;
+   PICTURE the live price chart; COLOUR Corvus night + purple accent; TYPE Space Grotesk + Inter; LAYOUT chart left, rivals right */
+:root{--bg:#0b0b10;--panel:#14141c;--line:#262633;--ink:#ececf3;--mute:#9a9ab0;--acc:#7c5cff;--up:#3ddc97;--dn:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 10px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.sub{color:var(--mute);margin:0;max-width:62ch}
+.belt{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:#1d1d29;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.buy{background:#123527;border-color:#1f6b4a}.sell{background:#3a1717;border-color:#7a2b2b}
+.fig{position:relative;height:320px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.price{font-size:clamp(26px,3.4vw,38px);font-weight:700}
+.chg{font-size:15px;margin-left:8px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--mute)}
+.eq{font-size:clamp(30px,4vw,46px);font-weight:700;line-height:1}
+.rival{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.rival .bar{grid-column:1/-1;height:6px;background:#22222e;border-radius:4px;overflow:hidden}
+.rival .bar i{display:block;height:100%;background:var(--acc)}
+.votes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.vote{font-size:13px;padding:4px 8px;border-radius:8px;background:#1d1d29;border:1px solid var(--line)}
+.prog{height:4px;background:#22222e;border-radius:4px;margin:10px 0}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.hold{font-size:14px;color:var(--mute)}
+#end{display:none;margin-top:16px;border-color:var(--acc)}
+#end ol{padding-left:20px;margin:8px 0}
+.fine{font-size:13px;color:var(--mute);margin-top:22px;max-width:80ch}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:4px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
+
+.risk{margin-top:18px}
+.risk input{width:100%;accent-color:var(--acc);height:28px}
+.ticks{display:grid;grid-template-columns:repeat(5,1fr);font-size:13px;color:var(--mute)}
+.ticks span:nth-child(2),.ticks span:nth-child(3),.ticks span:nth-child(4){text-align:center}.ticks span:last-child{text-align:right;color:var(--dn)}
+.riskline{font-size:14px;color:var(--mute);margin:6px 0 0}
+.short{background:#2c1838;border-color:#6b2b7a}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.box{background:#170f1f;border:2px solid var(--dn);border-radius:16px;padding:20px;max-width:440px;width:100%}
+.box h2{font-size:24px;color:var(--dn)}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+select{font:600 15px Inter,sans-serif;color:var(--ink);background:#1d1d29;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.gres{font-size:44px;font-weight:700;text-align:center;margin:12px 0 0;min-height:56px}
+.mcout{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px;margin-top:8px}.mcout b{font-family:"Space Grotesk";font-size:18px;display:block}
+.hist{display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:8px}.hist i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:1px}.hist i.l{background:var(--dn)}
+.box{max-height:92vh;overflow:auto}
+.amts button.on{background:var(--dn);border-color:var(--dn)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+  <span class="belt">⬜ white belt · sneak peek for friends · fake money</span>
+  <h1>Can you beat the council?</h1>
+  <p class="sub">You get €1,000 of fake money and 6 hours of a <b>real</b> crypto market, replayed fast. The date stays hidden until the end. Three rivals trade the same hours: our council bot, a coin-flip bot and someone who just holds.</p>
+
+  <div class="risk card">
+    <label for="risk"><b>Your risk:</b> <span id="riskName">Calm · 1x</span></label>
+    <input type="range" id="risk" min="0" max="4" step="1" value="0">
+    <div class="ticks"><span>Calm · index-like</span><span>Steady 2x</span><span>Active 5x</span><span>Aggressive 10x</span><span>Degen 50x</span></div>
+    <p class="riskline" id="riskLine"></p>
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-label="Market">
+      <div class="tabs" id="tabs"></div>
+      <div class="row" style="justify-content:space-between">
+        <div><span class="price num" id="px">–</span><span class="chg" id="chg"></span></div>
+        <div class="row">
+          <button id="play">▶ Start</button>
+          <button id="speed" title="Replay speed">4×</button>
+        </div>
+      </div>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="fig"><canvas id="cv"></canvas></div>
+      <div class="votes" id="votes" aria-label="Council votes"></div>
+      <div class="row">
+        <button class="buy" data-buy="0.25">Buy 25%</button>
+        <button class="buy" data-buy="1">Buy max</button>
+        <button class="sell" data-sell="0.5">Sell 50%</button>
+        <button class="sell" data-sell="1">Sell all</button>
+        <button class="short" id="shortBtn" hidden>Short 25%</button>
+      </div>
+      <p class="hold" id="pos">No position. Fee 0.1% per trade, spot only (no leverage).</p>
+    </section>
+
+    <aside class="card" aria-label="Scoreboard">
+      <h2>You</h2>
+      <div class="eq num" id="eq">€1,000.00</div>
+      <div class="mute" id="eqchg">±0.00%</div>
+      <div id="rivals" style="margin-top:12px"></div>
+      <div class="card" id="end">
+        <h2 id="endTitle">Result</h2>
+        <p class="mute" id="endWhen"></p>
+        <ol id="rank"></ol>
+        <div class="row"><button id="again">Play again</button><button id="copy">Copy result</button></div>
+        <p class="mute" id="copied" aria-live="polite"></p>
+      </div>
+      <h2 style="margin-top:18px">Your best rounds</h2>
+      <table id="best"><tr><td class="mute">No rounds yet.</td><td></td></tr></table>
+    </aside>
+  </div>
+
+  <p class="fine">KUZUSHI by The Cube6 · Paper trading with fictitious money, on replayed historical Binance prices (BTC, ETH, SOL, DOGE vs USDT, shown as €). Research and fun only: not investment advice, not a licensed service, nobody's money is managed. Our council bot has <b>not</b> proven an edge over random trading yet (0/36 tests). We say that out loud: we don't outrun them, we out-wait them.</p>
+</main>
+
+<div class="modal" id="degen" role="dialog" aria-modal="true" aria-labelledby="dgT">
+  <div class="box">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 id="dgT" style="margin:0">Degen zone</h2>
+      <select id="game" aria-label="Game type"></select>
+    </div>
+    <p class="mute" id="gDesc" style="margin:8px 0"></p>
+    <div class="amts" id="amts"></div>
+    <div id="gCtl" class="row"></div>
+    <div class="gres num" id="gRes">–</div>
+    <p class="mute" id="dgMsg" aria-live="polite" style="margin:4px 0"></p>
+    <details id="mc" open><summary><b>Monte Carlo</b>: what happens if you keep playing</summary>
+      <div id="mcOut" class="mcout"></div><div class="hist" id="mcHist"></div><p class="mute" id="mcNote" style="font-size:13px;margin:4px 0 0"></p>
+    </details>
+    <div class="row" style="margin-top:10px"><button id="dgBack">Back to calm</button></div>
+  </div>
+</div>
+<script>
+{
+const COINS=["BTC","ETH","SOL","DOGE"],LEN=360,WARM=60,FEE=0.001,START=1000;
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>"€"+v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pdec={BTC:1,ETH:2,SOL:3,DOGE:5};
+let D=null,s0=0,i=0,timer=null,speeds=[1,4,12],sp=1,cur="BTC",done=false;
+let me,bots,marks;
+const LEVS=[1,2,5,10,50],RNAME=["Calm · 1x","Steady · 2x","Active · 5x","Aggressive · 10x","Degen · 50x"];
+const RLINE=["Spot only, like buying and holding an index fund: slow, fees are your main enemy. Our test: about −0.2% per hour on average.",
+ "2x: gains and losses doubled. A 50% move against you wipes the position.",
+ "5x: a 20% move against you liquidates. Fees count 5×.",
+ "10x: a 10% move liquidates. In our tests every 10x strategy lost money on average (−3% to −14% per hour).",
+ "50x: a 2% move liquidates. This is gambling, even with fake money."];
+let lev=1,amt=50;
+
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function px(c,k){return D.coins[c][s0+k]}
+function newBook(){return{cash:START,qty:{BTC:0,ETH:0,SOL:0,DOGE:0},trades:0,pos:[],liq:0}}
+function posVal(o,k){return Math.max(0,o.m+o.m*o.L*o.side*(px(o.c,k)/o.e-1))}
+function value(b,k){let v=b.cash;for(const c of COINS)v+=b.qty[c]*px(c,k);for(const o of b.pos)v+=posVal(o,k);return v}
+function openLev(c,k,side,margin){
+  if(margin>me.cash+1e-9||margin<=0)return false;
+  me.cash-=margin;const m=margin-margin*lev*FEE;me.pos.push({c,side,m,L:lev,e:px(c,k)});me.trades++;marks.push({c,k,s:side});return true}
+function closeLev(c,k){let any=false;me.pos=me.pos.filter(o=>{if(o.c!==c)return true;me.cash+=Math.max(0,posVal(o,k)-o.m*o.L*FEE);me.trades++;any=true;return false});if(any)marks.push({c,k,s:-1});return any}
+function checkLiq(k){me.pos=me.pos.filter(o=>{if(posVal(o,k)<=o.m*o.L*0.005){me.liq++;marks.push({c:o.c,k,s:-1});flash("Liquidated: "+(o.side>0?"long":"short")+" "+o.c+" "+o.L+"x, "+fmt(o.m)+" gone.");return false}return true})}
+function flash(t){$("pos").textContent=t;$("pos").className="hold dn"}
+
+// council: same 3 agents as the lab (momentum, mean-reversion, breakout), majority vote
+function votes(c,k){
+  const a=D.coins[c],t=s0+k,cl=a[t];
+  const m=cl/a[t-15]-1,v1=m>0.001?1:m<-0.001?-1:0;
+  let mu=0;for(let j=t-29;j<=t;j++)mu+=a[j];mu/=30;
+  let sd=0;for(let j=t-29;j<=t;j++)sd+=(a[j]-mu)**2;sd=Math.sqrt(sd/30)||1e-12;
+  const z=(cl-mu)/sd,v2=z>1.5?-1:z<-1.5?1:0;
+  let hi=-1e18,lo=1e18;for(let j=t-20;j<t;j++){hi=Math.max(hi,a[j]);lo=Math.min(lo,a[j])}
+  const v3=cl>hi?1:cl<lo?-1:0;return[v1,v2,v3]}
+
+function trade(b,c,k,side,frac){
+  const p=px(c,k);
+  if(side>0&&b.cash>0.01){const spend=b.cash*frac;b.qty[c]+=spend*(1-FEE)/p;b.cash-=spend;b.trades++;return true}
+  if(side<0&&b.qty[c]>0){const q=b.qty[c]*frac;b.cash+=q*p*(1-FEE);b.qty[c]-=q;b.trades++;return true}
+  return false}
+
+function setup(){
+  const n=D.coins.BTC.length;s0=WARM+Math.floor(Math.random()*(n-LEN-WARM-1));i=0;done=false;
+  me=newBook();marks=[];
+  bots={council:{name:"Council bot (our 3 agents)",b:newBook(),slot:{}},
+        flip:{name:"Coin-flip bot",b:newBook(),slot:{}},
+        hold:{name:"Just hold (25% each)",b:newBook()}};
+  for(const c of COINS){trade(bots.hold.b,c,0,1,1/(COINS.length-COINS.indexOf(c)))}
+  for(const k of ["council","flip"])for(const c of COINS)bots[k].slot[c]={cash:START/4,q:0};
+  $("end").style.display="none";$("play").textContent="▶ Start";$("play").disabled=false;draw();render()}
+
+function stepBots(k){
+  for(const c of COINS){
+    const p=px(c,k);
+    const sc=bots.council.slot[c],[a,b2,d]=votes(c,k),want=(a+b2+d)>0;
+    if(want&&sc.q===0){sc.q=sc.cash*(1-FEE)/p;sc.cash=0;bots.council.b.trades++}
+    else if(!want&&sc.q>0){sc.cash=sc.q*p*(1-FEE);sc.q=0;bots.council.b.trades++}
+    const sf=bots.flip.slot[c];
+    if(Math.random()<0.03){if(sf.q===0){sf.q=sf.cash*(1-FEE)/p;sf.cash=0}else{sf.cash=sf.q*p*(1-FEE);sf.q=0}bots.flip.b.trades++}
+  }}
+function slotVal(bot,k){let v=0;for(const c of COINS){const s=bot.slot[c];v+=s.cash+s.q*px(c,k)}return v}
+
+function tick(){
+  if(i>=LEN-1){finish();return}
+  i++;stepBots(i);checkLiq(i);render();draw()}
+
+function finish(){
+  clearInterval(timer);timer=null;done=true;$("play").textContent="Round over";$("play").disabled=true;
+  const mine=value(me,i);
+  const res=[{n:"You",v:mine},{n:bots.council.name,v:slotVal(bots.council,i)},{n:bots.flip.name,v:slotVal(bots.flip,i)},{n:bots.hold.name,v:value(bots.hold.b,i)}].sort((x,y)=>y.v-x.v);
+  const pos=res.findIndex(r=>r.n==="You")+1;
+  $("endTitle").textContent=pos===1?"You beat the council. Kuzushi.":"Place "+pos+" of 4. Tap, reset, roll again.";
+  const a=new Date(D.t0+s0*D.step),b=new Date(D.t0+(s0+LEN)*D.step);
+  $("endWhen").textContent="Market: "+a.toUTCString().slice(5,22)+" → "+b.toUTCString().slice(17,22)+" UTC";
+  const ol=$("rank");ol.textContent="";
+  for(const r of res){const li=document.createElement("li");li.textContent=r.n+": "+fmt(r.v)+" ("+((r.v/START-1)*100).toFixed(2)+"%)";ol.append(li)}
+  $("end").style.display="block";
+  const best=store("kz_best")||[];best.push({pct:(mine/START-1)*100,pos,trades:me.trades,at:Date.now()});
+  best.sort((x,y)=>y.pct-x.pct);store("kz_best",best.slice(0,5));renderBest();
+  if(me.liq)$("endWhen").textContent+=" · liquidated "+me.liq+"×";
+  $("copy").dataset.txt="KUZUSHI paper lab ("+RNAME[LEVS.indexOf(lev)]+"): I finished "+pos+"/4 with "+((mine/START-1)*100).toFixed(2)+"% in 6 replayed market hours (fake money). Council bot: "+((slotVal(bots.council,i)/START-1)*100).toFixed(2)+"%. corvus.gent/thecube6/paper"}
+
+function renderBest(){
+  const best=store("kz_best")||[],t=$("best");t.textContent="";
+  if(!best.length){t.innerHTML='<tr><td class="mute">No rounds yet.</td><td></td></tr>';return}
+  for(const r of best){const tr=document.createElement("tr");const a=document.createElement("td"),b=document.createElement("td");
+    a.textContent="Place "+r.pos+"/4 · "+r.trades+" trades";b.textContent=(r.pct>=0?"+":"")+r.pct.toFixed(2)+"%";b.className=r.pct>=0?"up":"dn";tr.append(a,b);t.append(tr)}}
+
+function render(){
+  const p=px(cur,i),p0=px(cur,0),ch=(p/p0-1)*100;
+  $("px").textContent="$"+p.toLocaleString("en-US",{minimumFractionDigits:pdec[cur],maximumFractionDigits:pdec[cur]});
+  $("chg").textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$("chg").className="chg "+(ch>=0?"up":"dn");
+  $("prog").style.width=(i/(LEN-1)*100)+"%";
+  const v=value(me,i),pc=(v/START-1)*100;$("eq").textContent=fmt(v);
+  $("eqchg").textContent=(pc>=0?"+":"")+pc.toFixed(2)+"% · "+me.trades+" trades";$("eqchg").className=pc>=0?"up":pc<0?"dn":"mute";
+  const lp=me.pos.filter(o=>o.c===cur);
+  const q=me.qty[cur];$("pos").className="hold";if(lp.length){$("pos").textContent=lp.map(o=>(o.side>0?"Long ":"Short ")+cur+" "+o.L+"x · margin "+fmt(o.m)+" → "+fmt(posVal(o,i))).join(" | ")+" · cash "+fmt(me.cash)}else $("pos").textContent=q>0?"You hold "+q.toPrecision(5)+" "+cur+" (worth "+fmt(q*p)+") · cash "+fmt(me.cash):"No "+cur+" position · cash "+fmt(me.cash)+" · fee 0.1%, spot only";
+  const [a,b,c]=votes(cur,i),lab=x=>x>0?"buy":x<0?"sell":"wait",vs=$("votes");vs.textContent="";
+  [["Momentum",a],["Mean-reversion",b],["Breakout",c]].forEach(([n,x])=>{const s=document.createElement("span");s.className="vote "+(x>0?"up":x<0?"dn":"mute");s.textContent=n+": "+lab(x);vs.append(s)});
+  const rv=[["You",v],[bots.council.name,slotVal(bots.council,i)],[bots.flip.name,slotVal(bots.flip,i)],[bots.hold.name,value(bots.hold.b,i)]];
+  const mx=Math.max(...rv.map(r=>Math.abs(r[1]/START-1)),0.002);const R=$("rivals");R.textContent="";
+  for(const [n,val] of rv.slice(1)){const d=document.createElement("div");d.className="rival";
+    const a1=document.createElement("span");a1.textContent=n;const a2=document.createElement("span");a2.className="num "+(val>=START?"up":"dn");a2.textContent=((val/START-1)*100).toFixed(2)+"%";
+    const bar=document.createElement("div");bar.className="bar";const ii=document.createElement("i");ii.style.width=Math.min(100,Math.abs(val/START-1)/mx*100)+"%";ii.style.background=val>=START?"var(--up)":"var(--dn)";bar.append(ii);
+    d.append(a1,a2,bar);R.append(d)}
+  for(const bt of document.querySelectorAll("[data-buy],[data-sell]"))bt.disabled=done||!timer&&i===0}
+
+const cv=$("cv");
+function draw(){
+  if(!D)return;const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;
+  const g=cv.getContext("2d");g.scale(r,r);g.clearRect(0,0,W,H);
+  const a=D.coins[cur],from=s0-WARM,to=s0+i,n=WARM+LEN;
+  let lo=1e18,hi=-1e18;for(let j=from;j<=to;j++){lo=Math.min(lo,a[j]);hi=Math.max(hi,a[j])}const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  const X=j=>(j-from)/(n-1)*(W-8)+4,Y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
+  g.fillStyle="#1a1a24";g.fillRect(X(s0),0,1,H);
+  g.fillStyle="#9a9ab0";g.font="12px Inter";if(W>520)g.fillText("warm-up",6,16);
+  g.lineWidth=2;g.strokeStyle="#7c5cff";g.beginPath();for(let j=from;j<=to;j++){j===from?g.moveTo(X(j),Y(a[j])):g.lineTo(X(j),Y(a[j]))}g.stroke();
+  for(const m of marks)if(m.c===cur){g.fillStyle=m.s>0?"#3ddc97":"#ff6b6b";g.beginPath();g.arc(X(s0+m.k),Y(a[s0+m.k]),5,0,7);g.fill()}}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+$("play").onclick=()=>{if(done)return;if(timer){clearInterval(timer);timer=null;$("play").textContent="▶ Resume"}else{timer=setInterval(tick,1000/speeds[sp]);$("play").textContent="❚❚ Pause"}render()};
+$("speed").onclick=()=>{sp=(sp+1)%speeds.length;$("speed").textContent=speeds[sp]+"×";if(timer){clearInterval(timer);timer=setInterval(tick,1000/speeds[sp])}};
+for(const bt of document.querySelectorAll("[data-buy]"))bt.onclick=()=>{const f=+bt.dataset.buy;if(lev>1?openLev(cur,i,1,me.cash*f):trade(me,cur,i,1,f)&&marks.push({c:cur,k:i,s:1})){render();draw()}};
+for(const bt of document.querySelectorAll("[data-sell]"))bt.onclick=()=>{const a=closeLev(cur,i),b=trade(me,cur,i,-1,+bt.dataset.sell);if(b)marks.push({c:cur,k:i,s:-1});if(a||b){render();draw()}};
+$("shortBtn").onclick=()=>{if(openLev(cur,i,-1,me.cash*0.25)){render();draw()}};
+function setRisk(r){lev=LEVS[r];$("risk").value=r;$("riskName").textContent=RNAME[r];$("riskLine").textContent=RLINE[r];$("riskName").className=r>=3?"dn":"";$("shortBtn").hidden=lev===1;
+  for(const bt of document.querySelectorAll("[data-buy]"))bt.textContent=(lev>1?"Long ":"Buy ")+(bt.dataset.buy==="1"?"max":"25%");
+  if(r===4)openDegen()}
+$("risk").oninput=e=>setRisk(+e.target.value);
+const AM=[10,50,100,250],am=$("amts");for(const v of AM){const b=document.createElement("button");b.textContent="€"+v;b.onclick=()=>{amt=v;for(const x of am.children)x.classList.toggle("on",x===b);monte()};if(v===amt)b.classList.add("on");am.append(b)}
+// games: draw(opt) -> multiplier paid on the stake (0 = lost). Odds = common casino odds, so the house edge is real.
+const ROW8=[5.6,2.1,1.1,1,0.5,1,1.1,2.1,5.6];
+const GAMES={
+ market:{n:"Market 50x (real replay)",d:"Long or short the coin on the chart at 50x. A 2% move against you wipes it. Our backtest: +50% hit 6.8%, liquidated 5.6%, avg −10%.",opts:[["Long ↑",1],["Short ↓",-1]]},
+ coin:{n:"Coin flip",d:"Heads or tails, pays 1.98×. Looks 50/50, but the 2% cut is the house edge.",opts:[["Heads",0],["Tails",1]],draw:o=>Math.random()<0.5===(o===0)?1.98:0,show:(o,m)=>m?(o===0?"Heads":"Tails")+" ✓":(o===0?"Tails":"Heads")},
+ dice:{n:"Dice (roll under)",d:"Roll 0–100. Win if under your target. Payout = 99 ÷ target.",opts:[["Under 10",10],["Under 50",50],["Under 90",90]],draw:o=>{const r=Math.random()*100;GAMES.dice.r=r;return r<o?99/o:0},show:(o,m)=>"🎲 "+GAMES.dice.r.toFixed(2)},
+ crash:{n:"Crash",d:"A multiplier climbs, then crashes at a random point. Cash out at your target before it crashes.",opts:[["1.5×",1.5],["2×",2],["10×",10]],draw:o=>{const c=Math.max(1,0.99/(1-Math.random()));GAMES.crash.c=c;return c>=o?o:0},show:(o,m)=>"crashed at "+GAMES.crash.c.toFixed(2)+"×"},
+ roulette:{n:"Roulette (European)",d:"37 pockets. Red or black pays 2× (18/37), green zero pays 36× (1/37).",opts:[["Red",0],["Black",1],["Green 0",2]],draw:o=>{const r=Math.floor(Math.random()*37);GAMES.roulette.r=r;const red=r>0&&[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(r);return o===2?(r===0?36:0):r===0?0:(o===0)===red?2:0},show:(o,m)=>"🎡 "+GAMES.roulette.r},
+ plinko:{n:"Plinko (8 rows)",d:"Ball bounces down 8 pins. Edges pay 5.6×, the middle pays 0.5×. Most balls land in the middle.",opts:[["Drop ball",0]],draw:o=>{let k=0;for(let j=0;j<8;j++)k+=Math.random()<0.5;GAMES.plinko.k=k;return ROW8[k]},show:(o,m)=>"slot "+(GAMES.plinko.k+1)+" of 9"}};
+let game="market",opt=0,busy=false;
+const sel=$("game");for(const [k,g] of Object.entries(GAMES)){const o=document.createElement("option");o.value=k;o.textContent=g.n;sel.append(o)}
+sel.onchange=()=>{game=sel.value;buildGame()};
+function buildGame(){const g=GAMES[game];$("gDesc").textContent=g.d;const c=$("gCtl");c.textContent="";$("gRes").textContent="–";
+  g.opts.forEach(([lab,v],ix)=>{const b=document.createElement("button");b.textContent=lab;b.className=ix===0?"buy":"short";b.onclick=()=>play(v);c.append(b)});opt=g.opts[0][1];monte()}
+function play(v){
+  if(busy)return;const g=GAMES[game];
+  if(game==="market"){degenBet(v);return}
+  const stake=Math.min(amt,me.cash);if(stake<=0){$("dgMsg").textContent="Out of fake cash. Press Play again for a new €1,000.";return}
+  busy=true;me.cash-=stake;opt=v;const m=g.draw(v);const t0=performance.now(),dur=game==="crash"?Math.min(4500,800+Math.log(Math.max(1.01,game==="crash"?Math.min(GAMES.crash.c,v):1))*1800):2200;
+  const anim=setInterval(()=>{const f=(performance.now()-t0)/dur;
+    if(game==="crash"){const x=Math.exp(f*Math.log(Math.max(1.01,Math.min(GAMES.crash.c,v))));$("gRes").textContent=x.toFixed(2)+"×"}
+    else $("gRes").textContent=["🎲","🎡","🪙","⚪"][Math.floor(Math.random()*4)]+" "+(Math.random()*100).toFixed(0);
+    if(f>=1){clearInterval(anim);busy=false;const win=stake*m;me.cash+=win;me.trades++;
+      $("gRes").textContent=g.show(v,m);$("gRes").className="gres num "+(m>1?"up":m===1?"":"dn");
+      $("dgMsg").textContent=(m>0?"Paid "+m.toFixed(2)+"× → "+fmt(win):"Lost "+fmt(stake))+" · cash now "+fmt(me.cash);
+      stats[game]=(stats[game]||{n:0,net:0});stats[game].n++;stats[game].net+=win-stake;monte();render()}},60)}
+const stats={};
+// Monte Carlo: 2,000 sessions of 100 bets at your stake, from €1,000
+function monte(){
+  const g=GAMES[game],o=$("mcOut"),h=$("mcHist");o.textContent="";h.textContent="";
+  if(game==="market"){o.innerHTML="<div><b>6.8%</b>hit +50% in 1h</div><div><b>5.6%</b>liquidated</div><div><b>−10.2%</b>avg per hour</div><div><b>0/36</b>strategies beat random</div>";$("mcNote").textContent="From our Rust engine: 103,428 real 1-hour windows (BTC, ETH, SOL, DOGE), fees included.";return}
+  const N=20000;let tot=0,wins=0;for(let j=0;j<N;j++){const m=g.draw(opt);tot+=m;if(m>1)wins++}
+  const EXACT={coin:0.99,dice:0.99,crash:0.99,roulette:36/37,plinko:253.4/256},ev=EXACT[game]-1,S=2000,B=100,ends=[];let ruin=0,prof=0;
+  for(let s2=0;s2<S;s2++){let c=1000;for(let b=0;b<B;b++){if(c<amt){ruin++;break}c+=amt*(g.draw(opt)-1)}ends.push(c);if(c>1000)prof++}
+  ends.sort((a,b)=>a-b);const med=ends[S>>1];
+  const cells=[[(ev*100).toFixed(2)+"%","expected per bet (exact house edge)"],[(wins/N*100).toFixed(1)+"%","chance to win a bet"],[(prof/S*100).toFixed(1)+"%","sessions of 100 bets that end in profit"],[fmt(med,0),"median after 100 bets of "+fmt(amt,0)]];
+  for(const [a,b] of cells){const d=document.createElement("div"),bb=document.createElement("b");bb.textContent=a;d.append(bb,document.createTextNode(b));o.append(d)}
+  const lo=ends[0],hi=ends[S-1],K=24,bins=new Array(K).fill(0);for(const e of ends)bins[Math.min(K-1,Math.floor((e-lo)/((hi-lo)||1)*K))]++;const mx=Math.max(...bins);
+  bins.forEach((v,ix)=>{const i2=document.createElement("i");i2.style.height=(v/mx*100)+"%";if(lo+(ix+0.5)*(hi-lo)/K<1000)i2.className="l";h.append(i2)});
+  const st=stats[game];$("mcNote").textContent="Simulated "+N.toLocaleString()+" bets (sim avg "+((tot/N-1)*100).toFixed(2)+"%) + "+S.toLocaleString()+" sessions in your browser. Red = ended below €1,000."+(ruin?" Went broke before bet 100: "+(ruin/S*100).toFixed(1)+"%.":"")+(st?" You so far: "+st.n+" plays, "+(st.net>=0?"+":"")+fmt(st.net)+".":"")}
+function openDegen(){$("degen").classList.add("on");$("dgMsg").textContent="";buildGame();sel.focus()}
+function closeDegen(back){$("degen").classList.remove("on");if(back)setRisk(0)}
+function degenBet(side){if(done){$("dgMsg").textContent="Round is over: press Play again first.";return}
+  if(!timer&&i===0){$("play").click()}
+  const st=Math.min(amt,me.cash);if(openLev(cur,i,side,st)){$("dgMsg").textContent=(side>0?"Long ":"Short ")+cur+" 50x with "+fmt(st)+". Close the pop-up to watch it.";render();draw()}else $("dgMsg").textContent="Not enough fake cash."}
+$("dgBack").onclick=()=>closeDegen(true);
+$("degen").onclick=e=>{if(e.target.id==="degen")closeDegen(false)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("degen").classList.contains("on"))closeDegen(false)});
+setRisk(0);
+$("again").onclick=setup;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("copy").dataset.txt||"");$("copied").textContent="Copied. Send it to the group chat."}catch(e){$("copied").textContent=$("copy").dataset.txt}};
+const tabs=$("tabs");for(const c of COINS){const b=document.createElement("button");b.textContent=c;b.onclick=()=>{cur=c;for(const x of tabs.children)x.classList.toggle("on",x===b);render();draw()};if(c===cur)b.classList.add("on");tabs.append(b)}
+document.addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON")return;if(e.key===" "){e.preventDefault();$("play").click()}});
+
+$("px").textContent="loading market…";
+fetch("replay.json").then(r=>r.json()).then(d=>{D=d;setup();renderBest()}).catch(()=>{$("px").textContent="Could not load market data. Refresh."});
+}
+</script>
+</body>
+</html>
