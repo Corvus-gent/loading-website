@@ -26,6 +26,13 @@ article p{color:var(--mute);margin:0 0 14px;font-size:14px}
 .tag.lock{color:var(--violet);border-color:rgba(169,139,255,.35)}
 .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 14px;font:13px ui-monospace,monospace}
 a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+details.folder{border:1px solid var(--line);border-radius:14px;background:#09060f;padding:4px 14px 14px}
+details.folder summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 2px;font:15px ui-monospace,monospace;color:var(--ink)}
+details.folder summary::-webkit-details-marker{display:none}
+details.folder summary::after{content:"▸";margin-left:auto;color:var(--mute);transition:transform .15s}details.folder[open] summary::after{transform:rotate(90deg)}
+details.folder .n{color:var(--mute);font-size:12px}
+.fi{width:20px;height:15px;background:var(--gold);border-radius:2px 3px 3px 3px;position:relative;opacity:.85}.fi::before{content:"";position:absolute;left:0;top:-4px;width:9px;height:5px;background:var(--gold);border-radius:2px 2px 0 0}
+details.folder .grid{margin-top:6px}
 footer{margin-top:56px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
 </style>
 </head>
@@ -76,20 +83,23 @@ footer{margin-top:56px;color:var(--mute);font-size:13px;border-top:1px solid var
 </div>
 
 <h2>/ course research</h2>
-<div class="grid">
-  <article>
-    <span><span class="tag">2025 · with A. Buzogany</span></span>
-    <h3>Mutual Manipulation Between LLMs and Humans</h3>
-    <p>Influence, agency and human–AI interaction.</p>
-    <div class="links"><a href="/papers/llm-human-manipulation.pdf">pdf ↓</a></div>
-  </article>
-  <article>
-    <span><span class="tag">2025 · team of five</span></span>
-    <h3>Model-Based &amp; Physics-Informed Deep Learning in Medical Imaging</h3>
-    <p>Connecting computational models with domain constraints.</p>
-    <div class="links"><a href="/papers/model-based-dl-medical-imaging.pdf">pdf ↓</a></div>
-  </article>
-</div>
+<details class="folder" open>
+  <summary><span class="fi" aria-hidden="true"></span>ugent<span class="n">2 papers</span></summary>
+  <div class="grid">
+    <article>
+      <span><span class="tag">2025 · with A. Buzogany</span></span>
+      <h3>Mutual Manipulation Between LLMs and Humans</h3>
+      <p>Influence, agency and human–AI interaction.</p>
+      <div class="links"><a href="/papers/llm-human-manipulation.pdf">pdf ↓</a></div>
+    </article>
+    <article>
+      <span><span class="tag">2025 · team of five</span></span>
+      <h3>Model-Based &amp; Physics-Informed Deep Learning in Medical Imaging</h3>
+      <p>Connecting computational models with domain constraints.</p>
+      <div class="links"><a href="/papers/model-based-dl-medical-imaging.pdf">pdf ↓</a></div>
+    </article>
+  </div>
+</details>
 
 <footer>Lab 6 is the research arm of <a href="/">Corvus</a>. Questions or collaboration: <a href="mailto:hello@corvus.gent">hello@corvus.gent</a></footer>
 </main>
