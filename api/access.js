@@ -4,6 +4,7 @@ import { connected } from "./_redis.js";
 import { ORIGINS, dailyIPHash, rateLimit, appendPrivateLog } from "./_privacy.js";
 
 export default async function handler(req, res) {
+  if (req.query?.grant === "research") return (await import("./_research-access.js")).default(req, res);
   if (req.query?.grant === "corgi") return (await import("./_corgi-invite.js")).default(req, res);
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).end();
