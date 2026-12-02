@@ -123,7 +123,7 @@ function dash(snap) {
     if (!r.ok) throw Error();
     const records = await r.json();
     root.replaceChildren(
-      table('goodreads requests', ['email', 'at'], records.access_requests || []),
+      table('access requests', ['email', 'topic', 'at'], (records.access_requests || []).map(r => ({...r, topic: r.topic || 'goodreads'}))),
       table('visitor guesses (exact = gift)', ['day', 'email', 'guess'], records.guesses || []),
       table('logins', ['email', 'at'], records.logins || [])
     );

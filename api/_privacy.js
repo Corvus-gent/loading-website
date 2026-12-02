@@ -24,7 +24,7 @@ export async function rateLimit(key, max, seconds) {
 
 // A list-wide sliding TTL would retain old emails indefinitely on a busy site.
 // Each record therefore has its own absolute maximum age; the index has no email.
-export async function appendPrivateLog(kind, email, at = new Date().toISOString(), recordId) {
+export async function appendPrivateLog(kind, email, at = new Date().toISOString(), recordId, topic) {
   if (!['logins', 'access'].includes(kind)) throw new Error('invalid log kind');
   const time = Date.parse(at), remaining = Math.floor((time + LOG_RETENTION * 1000 - Date.now()) / 1000);
   if (!Number.isFinite(time) || remaining <= 0 || time > Date.now() + 1000) return;
@@ -34,7 +34,7 @@ export async function appendPrivateLog(kind, email, at = new Date().toISOString(
 redis.call('ZREMRANGEBYSCORE',KEYS[2],'-inf',ARGV[5])
 redis.call('ZADD',KEYS[2],ARGV[3],ARGV[4]); redis.call('EXPIRE',KEYS[2],ARGV[6]); return 1`;
   await redis(['EVAL', script, '2', `privacy:log:${kind}:${id}`, `privacy:log-index:${kind}`,
-    JSON.stringify({ email: email.trim().toLowerCase(), at }), String(Math.min(remaining, LOG_RETENTION)), String(time), id,
+    JSON.stringify(topic ? { email: email.trim().toLowerCase(), at, topic } : { email: email.trim().toLowerCase(), at }), String(Math.min(remaining, LOG_RETENTION)), String(time), id,
     String(Date.now() - LOG_RETENTION * 1000), String(LOG_RETENTION)]);
 }
 

@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /scraper/fiverr-leads
+Disallow: /6/research
 Disallow: /api/_leads
 Disallow: /project-cto
 Disallow: /api/project-cto

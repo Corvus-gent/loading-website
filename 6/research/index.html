@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#060509">
+<title>Lab 6 · Research · Corvus</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<!-- Everything stays inline: files with an extension under /6/research skip the password gate. -->
+<style>
+:root{--bg:#060509;--card:#0d0916;--line:#1f1631;--ink:#efe7d2;--mute:rgba(239,231,210,.58);--gold:#ffd76a;--violet:#a98bff}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+body{margin:0;padding:56px 20px 80px}
+main{max-width:860px;margin:0 auto}
+.d{font:12px Georgia,serif;letter-spacing:.6em;color:rgba(255,215,106,.6);margin:0 0 18px}
+h1{font:italic 400 clamp(32px,5vw,52px)/1.1 Georgia,serif;margin:0 0 14px}
+.lead{color:var(--mute);max-width:620px;margin:0 0 40px}
+h2{font:12px ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);margin:44px 0 14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column}
+article h3{font:400 20px/1.25 Georgia,serif;margin:0 0 8px}
+article p{color:var(--mute);margin:0 0 14px;font-size:14px}
+.tag{display:inline-block;font:11px ui-monospace,monospace;color:var(--gold);border:1px solid rgba(255,215,106,.3);border-radius:999px;padding:2px 9px;margin:0 6px 10px 0}
+.tag.lock{color:var(--violet);border-color:rgba(169,139,255,.35)}
+.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 14px;font:13px ui-monospace,monospace}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+footer{margin-top:56px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+<main>
+<p class="d">LAB · 6</p>
+<h1>The research room.</h1>
+<p class="lead">Everything Lab 6 is working on: papers, experiments and the parts that stay private for now. Code is public where it can be; the secret sauce lives here.</p>
+
+<h2>/ papers &amp; experiments</h2>
+<div class="grid">
+  <article>
+    <span><span class="tag">paper · in progress</span></span>
+    <h3>I tried to Ctrl-F the Bible without holding the index in RAM</h3>
+    <p>Retrieval quality, latency and cost under 4 GB and 1 GB memory caps: lexical search vs low-bit vectors vs symbolic–neural hybrids. Next: the same test on today's popular models.</p>
+    <div class="links"><a href="https://github.com/gabe-maxxing/ctrl-f-bible" target="_blank" rel="noopener">repo ↗</a></div>
+  </article>
+  <article>
+    <span><span class="tag">algorithm · in progress</span><span class="tag lock">sauce private</span></span>
+    <h3>crowzip · the .crow format</h3>
+    <p>Adaptive compression that decompresses differently per personality and prompt boost. Its own file format, CLI, MCP for AI tools and a right-click button.</p>
+    <div class="links"><a href="https://github.com/gabe-maxxing/crowzip" target="_blank" rel="noopener">repo ↗</a></div>
+  </article>
+  <article>
+    <span><span class="tag">paper · draft</span></span>
+    <h3>The 6 Cube: exact neighbourhoods and an honest Monte Carlo</h3>
+    <p>The Rubik's cube as a group: an exact breadth-first count of the ball around solved, and a Monte Carlo that says what it can and cannot claim.</p>
+    <div class="links"><a href="/the6cube/">the cube →</a><a href="https://github.com/Corvus-gent/loading-website/blob/main/paper/the6cube.typ" target="_blank" rel="noopener">source ↗</a></div>
+  </article>
+  <article>
+    <span><span class="tag">system · live</span><span class="tag lock">council private</span></span>
+    <h3>Corvus Brain · Council of the East</h3>
+    <p>A shared brain of free AI models, combined like boosting in ML into one strong "free expensive tier". Lent API keys instead of money.</p>
+    <div class="links"><a href="https://github.com/gabe-maxxing/corvus-brain" target="_blank" rel="noopener">brain ↗</a><a href="https://github.com/gabe-maxxing/corvus-brain-mcp" target="_blank" rel="noopener">mcp ↗</a><a href="https://github.com/gabe-maxxing/council" target="_blank" rel="noopener">council ↗</a><a href="https://github.com/gabe-maxxing/gabe-maxxing/issues/1" target="_blank" rel="noopener">brain dump ↗</a></div>
+  </article>
+  <article>
+    <span><span class="tag lock">private</span></span>
+    <h3>Corvus Quant</h3>
+    <p>A home-built quant bot. Statistical signals first, small stakes, honest backtests.</p>
+    <div class="links"><a href="https://github.com/gabe-maxxing/corvus-quant" target="_blank" rel="noopener">repo ↗</a></div>
+  </article>
+  <article>
+    <span><span class="tag">systems · in progress</span></span>
+    <h3>Corvus OS · corvus-noctis</h3>
+    <p>A TempleOS-inspired bare-metal ARM64 operating system in Rust, running in QEMU, built with AI agents.</p>
+    <div class="links"><a href="https://github.com/gabe-maxxing/corvus-noctis" target="_blank" rel="noopener">repo ↗</a></div>
+  </article>
+</div>
+
+<h2>/ course research</h2>
+<div class="grid">
+  <article>
+    <span><span class="tag">2025 · with A. Buzogany</span></span>
+    <h3>Mutual Manipulation Between LLMs and Humans</h3>
+    <p>Influence, agency and human–AI interaction.</p>
+    <div class="links"><a href="/papers/llm-human-manipulation.pdf">pdf ↓</a></div>
+  </article>
+  <article>
+    <span><span class="tag">2025 · team of five</span></span>
+    <h3>Model-Based &amp; Physics-Informed Deep Learning in Medical Imaging</h3>
+    <p>Connecting computational models with domain constraints.</p>
+    <div class="links"><a href="/papers/model-based-dl-medical-imaging.pdf">pdf ↓</a></div>
+  </article>
+</div>
+
+<footer>Lab 6 is the research arm of <a href="/">Corvus</a>. Questions or collaboration: <a href="mailto:hello@corvus.gent">hello@corvus.gent</a></footer>
+</main>
+</body>
+</html>
