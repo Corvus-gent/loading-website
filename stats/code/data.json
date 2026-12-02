@@ -1,0 +1,421 @@
+{
+ "summary": {
+  "grand": 669865,
+  "code": 153672,
+  "open": 48836,
+  "merged": 621029,
+  "allc": {
+   "code": 153672,
+   "docs": 19674,
+   "data": 193960,
+   "lock": 22343,
+   "copy": 280216
+  },
+  "tot": {
+   "merged": {
+    "code": 133712,
+    "docs": 16266,
+    "data": 172592,
+    "lock": 18556,
+    "copy": 279903
+   },
+   "open": {
+    "code": 19960,
+    "docs": 3408,
+    "data": 21368,
+    "lock": 3787,
+    "copy": 313
+   }
+  },
+  "commits": {
+   "merged": 1008,
+   "open": 173
+  },
+  "weeks": [
+   [
+    "2026-08-24",
+    0,
+    0
+   ],
+   [
+    "2026-08-31",
+    0,
+    0
+   ],
+   [
+    "2026-09-07",
+    0,
+    0
+   ],
+   [
+    "2026-09-14",
+    0,
+    0
+   ],
+   [
+    "2026-09-21",
+    0,
+    0
+   ],
+   [
+    "2026-09-28",
+    0,
+    0
+   ],
+   [
+    "2026-10-05",
+    0,
+    0
+   ],
+   [
+    "2026-10-12",
+    0,
+    0
+   ],
+   [
+    "2026-10-19",
+    0,
+    0
+   ],
+   [
+    "2026-10-26",
+    11640,
+    0
+   ],
+   [
+    "2026-11-02",
+    36722,
+    0
+   ],
+   [
+    "2026-11-09",
+    7644,
+    0
+   ],
+   [
+    "2026-11-16",
+    33961,
+    414
+   ],
+   [
+    "2026-11-23",
+    33424,
+    13262
+   ],
+   [
+    "2026-11-30",
+    10321,
+    6284
+   ]
+  ]
+ },
+ "repos": {
+  "gabe-maxxing/corgi-os": {
+   "merged": 632,
+   "open": 0,
+   "code": 311
+  },
+  "gabe-maxxing/corvus-quant": {
+   "merged": 1347,
+   "open": 5776,
+   "code": 2847
+  },
+  "gabe-maxxing/council": {
+   "merged": 0,
+   "open": 6430,
+   "code": 1285
+  },
+  "gabe-maxxing/dotfiles": {
+   "merged": 0,
+   "open": 268,
+   "code": 153
+  },
+  "gabe-maxxing/leadhunter": {
+   "merged": 2,
+   "open": 0,
+   "code": 0
+  },
+  "gabe-maxxing/night-funding-review": {
+   "merged": 2585,
+   "open": 2,
+   "code": 2
+  },
+  "gabe-maxxing/night-profile-review": {
+   "merged": 2585,
+   "open": 10,
+   "code": 0
+  },
+  "gabe-maxxing/night-website-review": {
+   "merged": 270455,
+   "open": 4309,
+   "code": 1380
+  },
+  "Corvus-gent/aurus-website": {
+   "merged": 5351,
+   "open": 0,
+   "code": 3503
+  },
+  "Corvus-gent/hackthefeed": {
+   "merged": 82,
+   "open": 0,
+   "code": 78
+  },
+  "Corvus-gent/loading-website": {
+   "merged": 290171,
+   "open": 0,
+   "code": 103364
+  },
+  "Corvus-gent/oxyvitale-402": {
+   "merged": 155,
+   "open": 0,
+   "code": 150
+  },
+  "Corvus-gent/the-hackers-bay": {
+   "merged": 2,
+   "open": 0,
+   "code": 0
+  },
+  "gabe-maxxing/FlowSOM": {
+   "merged": 82,
+   "open": 12,
+   "code": 75
+  },
+  "gabe-maxxing/corvus-agents": {
+   "merged": 73,
+   "open": 0,
+   "code": 58
+  },
+  "gabe-maxxing/corvus-brain": {
+   "merged": 2543,
+   "open": 394,
+   "code": 2400
+  },
+  "gabe-maxxing/corvus-brain-mcp": {
+   "merged": 2,
+   "open": 4885,
+   "code": 903
+  },
+  "gabe-maxxing/corvus-hub": {
+   "merged": 8033,
+   "open": 3275,
+   "code": 10405
+  },
+  "gabe-maxxing/corvus-noctis": {
+   "merged": 7143,
+   "open": 3319,
+   "code": 9193
+  },
+  "gabe-maxxing/corvus-stats": {
+   "merged": 0,
+   "open": 601,
+   "code": 240
+  },
+  "gabe-maxxing/crowzip": {
+   "merged": 4376,
+   "open": 8142,
+   "code": 783
+  },
+  "gabe-maxxing/gabe-maxxing": {
+   "merged": 16459,
+   "open": 7501,
+   "code": 8861
+  },
+  "gabe-maxxing/hay-solver": {
+   "merged": 368,
+   "open": 0,
+   "code": 305
+  },
+  "gabe-maxxing/homebrew-corvus": {
+   "merged": 44,
+   "open": 0,
+   "code": 35
+  },
+  "gabe-maxxing/homebrew-tap": {
+   "merged": 33,
+   "open": 9,
+   "code": 23
+  },
+  "gabe-maxxing/macports-ports": {
+   "merged": 0,
+   "open": 58,
+   "code": 26
+  },
+  "gabe-maxxing/nightjar-mcp": {
+   "merged": 237,
+   "open": 9,
+   "code": 164
+  },
+  "gabe-maxxing/planets": {
+   "merged": 0,
+   "open": 1060,
+   "code": 938
+  },
+  "gabe-maxxing/stayawake": {
+   "merged": 789,
+   "open": 2510,
+   "code": 2695
+  },
+  "gabe-maxxing/the-hackers-bay": {
+   "merged": 0,
+   "open": 39,
+   "code": 38
+  },
+  "gabe-maxxing/skillz-compound-x-corvus": {
+   "merged": 7480,
+   "open": 227,
+   "code": 3457
+  }
+ },
+ "branches": [
+  [
+   "gabe-maxxing/crowzip",
+   "origin/h1-sprint",
+   7377
+  ],
+  [
+   "gabe-maxxing/council",
+   "origin/night/baseline-english-v1",
+   5860
+  ],
+  [
+   "gabe-maxxing/corvus-quant",
+   "origin/forge/0003-mm",
+   5063
+  ],
+  [
+   "gabe-maxxing/corvus-brain-mcp",
+   "origin/feat/one-way-intake",
+   4885
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/night/t14-crowzip",
+   4334
+  ],
+  [
+   "gabe-maxxing/night-website-review",
+   "origin/night/english",
+   3496
+  ],
+  [
+   "gabe-maxxing/corvus-noctis",
+   "origin/nest",
+   2979
+  ],
+  [
+   "gabe-maxxing/corvus-hub",
+   "origin/corvus-hub-ux-tests",
+   2126
+  ],
+  [
+   "gabe-maxxing/stayawake",
+   "origin/night/v2-whitney-walks",
+   1079
+  ],
+  [
+   "gabe-maxxing/planets",
+   "origin/pluto-not-a-planet-still-cool",
+   1060
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/night/t07-ubuntu",
+   831
+  ],
+  [
+   "gabe-maxxing/corvus-quant",
+   "origin/forge/0004-ocaml",
+   713
+  ],
+  [
+   "gabe-maxxing/corvus-stats",
+   "origin/corvus/issue-1-ec9d53",
+   601
+  ],
+  [
+   "gabe-maxxing/corvus-hub",
+   "origin/corvus-agents-integration",
+   577
+  ],
+  [
+   "gabe-maxxing/council",
+   "origin/night/council-runner",
+   570
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/night/t01-shared-brain",
+   564
+  ],
+  [
+   "gabe-maxxing/stayawake",
+   "origin/night/v2-apt",
+   555
+  ],
+  [
+   "gabe-maxxing/corvus-hub",
+   "origin/release-macos",
+   525
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/night/t03-handoff",
+   450
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/claude/profile",
+   414
+  ],
+  [
+   "gabe-maxxing/corvus-brain",
+   "origin/feat/public-intake-triage",
+   394
+  ],
+  [
+   "gabe-maxxing/crowzip",
+   "origin/seat/claude/relay-bench",
+   382
+  ],
+  [
+   "gabe-maxxing/night-website-review",
+   "origin/night/aurus-field-labels",
+   372
+  ],
+  [
+   "gabe-maxxing/night-website-review",
+   "origin/night/ad3-base",
+   313
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/night/t04-observability",
+   287
+  ],
+  [
+   "gabe-maxxing/crowzip",
+   "origin/launch/crow-code",
+   285
+  ],
+  [
+   "gabe-maxxing/stayawake",
+   "origin/feature/cane-corso-terminal-buddy",
+   270
+  ],
+  [
+   "gabe-maxxing/dotfiles",
+   "origin/night/wm",
+   268
+  ],
+  [
+   "gabe-maxxing/gabe-maxxing",
+   "origin/codex/brain-v1",
+   247
+  ],
+  [
+   "gabe-maxxing/corvus-noctis",
+   "origin/supporters",
+   210
+  ]
+ ]
+}

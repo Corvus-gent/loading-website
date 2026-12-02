@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>code shipped | corvus stats</title>
+    <meta name="description" content="Every line Gabe pushed to GitHub since August 2026, split into real code, docs, data, lockfiles and copies." />
+    <meta property="og:title" content="153,672 lines of real code | corvus" />
+    <meta property="og:description" content="9 weeks of zero, then 669,865 lines pushed. Honest breakdown." />
+    <meta property="og:url" content="https://stats.corvus.gent/code" />
+    <meta property="og:image" content="https://corvus.gent/og.png" />
+    <link rel="canonical" href="https://stats.corvus.gent/code"><meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" href="/logo/day-1.svg" data-weekly-favicon><script type="module" src="/js/site/logo-week.js"></script>
+    <link rel="stylesheet" href="/styles.css?v=c5cabf3f1a64" />
+    <link rel="stylesheet" href="/stats/status/status.css?v=20261122uptime1" />
+    <style>
+      .code-page .hero { font-size: clamp(28px, 6vw, 52px); line-height: 1.05; margin: 28px 0 6px; color: #33ff66; }
+      .code-page .sub { color: var(--muted); margin: 0 0 28px; max-width: 62ch; }
+      .code-page figure { margin: 0 0 32px; }
+      .code-page figure svg { width: 100%; height: auto; display: block; }
+      .code-page h2 { font-size: 15px; margin: 36px 0 10px; color: #e8e5dc; }
+      .code-page table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      .code-page td, .code-page th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+      .code-page td:first-child, .code-page th:first-child, .code-page td:nth-child(2):has(code) { text-align: left; }
+      .code-page th { color: var(--muted); font-weight: normal; }
+      .code-page tr.sum td { border-top: 1px solid #33ff66; }
+      .code-page p.note { color: var(--muted); max-width: 70ch; }
+      .code-page a { color: inherit; }
+      .code-page details summary { cursor: pointer; color: var(--muted); margin: 8px 0; }
+    </style>
+  <!-- SITE_HEAD --><script type="module" src="/js/live-banner.js?v=20261108live1"></script><link rel="stylesheet" href="/plethora/promo.css?v=20261108live1"><link rel="stylesheet" href="/css/site/shell.css?v=20261122less1"><script type="module" src="/js/site/shell.js?v=20261122less1"></script><script type="module" src="/js/site/circus.js?v=20261122uptime1"></script><script type="module" src="/js/site/magic.js?v=20261122uptime1"></script><!-- /SITE_HEAD --></head>
+  <body class="status-page code-page site-shell" data-stat-page="code"><!-- SITE_NAV --><nav class="site-nav" aria-label="Corvus rooms" data-site-shell><a class="site-mark" href="/" aria-label="Corvus home"><img data-weekly-logo src="/logo/day-1.svg" width="24" height="24" alt="">corvus</a><span class="site-nav-rooms"><a href="/gabe/">Gabe</a><a href="/legion/">Legion</a><a href="/quests/">(Side) Quests</a><a href="/daily/">Daily</a><a href="/stats/map/">Stats</a></span><button class="site-search-button" data-site-search aria-label="Find a page">/ search</button></nav><p class="site-back" data-site-shell><a href="/daily/">← daily</a></p><!-- /SITE_NAV -->
+    <main>
+      <header class="mast">
+        <a class="brand" href="https://corvus.gent/realm/"
+          ><img width="32" height="24" src="/img/link-crow.svg" alt="" />corvus.gent</a
+        ><span>/</span><a href="/">stats</a><span>/</span><strong>code</strong>
+      </header>
+      <nav class="stats-tabs" aria-label="statistics">
+        <a href="/" data-stat="overview" data-i18n="stats.overview">overview</a
+        ><a href="/pidgy" data-stat="pidgy" data-i18n="stats.pidgy">pidgy</a
+        ><a href="/games" data-stat="games" data-i18n="nav.games">games</a
+        ><a href="/map" data-stat="map" data-i18n="stats.map">map</a
+        ><a href="/music" data-stat="music" data-i18n="nav.music">music</a
+        ><a href="/hunt" data-stat="hunt" data-i18n="stats.hunt">hunt</a><a href="/x" data-stat="x">x</a
+        ><a href="/coffee" data-stat="coffee" data-i18n="coffee.nav">coffee</a
+        ><a href="/army" data-stat="army">army</a><a href="/status" data-stat="status">status</a>
+      <a href="https://stats.corvus.gent/hack" data-stat="hack">hackthefeed</a><a href="/code" data-stat="code">code</a></nav>
+      <p class="hero">153,672 lines of real code.</p>
+      <p class="sub">Since 25 August I pushed 669,865 lines to GitHub. Most of that is not code I wrote. Nine weeks of zero, then everything at once. Here is the honest split.</p>
+      <figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 308" role="img" aria-labelledby="t d">
+<title id="t">lines shipped — gabe-maxxing + Corvus-gent</title><desc id="d">Lines of real code per week, 24 Aug to 30 Nov 2026. 24 Aug: 0 merged, 0 unmerged, 31 Aug: 0 merged, 0 unmerged, 07 Sep: 0 merged, 0 unmerged, 14 Sep: 0 merged, 0 unmerged, 21 Sep: 0 merged, 0 unmerged, 28 Sep: 0 merged, 0 unmerged, 05 Oct: 0 merged, 0 unmerged, 12 Oct: 0 merged, 0 unmerged, 19 Oct: 0 merged, 0 unmerged, 26 Oct: 11640 merged, 0 unmerged, 02 Nov: 36722 merged, 0 unmerged, 09 Nov: 7644 merged, 0 unmerged, 16 Nov: 33961 merged, 414 unmerged, 23 Nov: 33424 merged, 13262 unmerged, 30 Nov: 10321 merged, 6284 unmerged</desc>
+<defs><pattern id="hdark" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#000000"/><rect width="2.5" height="5" fill="#ffc266"/></pattern></defs>
+<rect width="568" height="308" fill="#000000"/><rect x=".5" y=".5" width="567" height="307" fill="none" stroke="#21422c"/>
+<g font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">
+<text x="24" y="29" font-size="16" font-weight="bold" fill="#33ff66">real code / week</text>
+<text x="544" y="29" text-anchor="end" font-size="13" fill="#8eb499">AUG–NOV 2026</text>
+<rect x="24" y="40" width="10" height="10" rx="2" fill="#33ff66"/><text x="39" y="49" font-size="12" fill="#8eb499">merged</text>
+<rect x="96" y="40" width="10" height="10" rx="2" fill="url(#hdark)" stroke="#ffc266"/><text x="111" y="49" font-size="12" fill="#8eb499">pushed, not merged</text>
+<path d="M22 170.5h524" stroke="#21422c"/>
+<g><title>week of 24 Aug: 0 merged · 0 not merged</title><text x="41.3" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text><text x="28.0" y="186" font-size="11" fill="#8eb499">AUG</text></g>
+<g><title>week of 31 Aug: 0 merged · 0 not merged</title><text x="76.0" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text></g>
+<g><title>week of 07 Sep: 0 merged · 0 not merged</title><text x="110.7" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text><text x="97.3" y="186" font-size="11" fill="#8eb499">SEP</text></g>
+<g><title>week of 14 Sep: 0 merged · 0 not merged</title><text x="145.3" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text></g>
+<g><title>week of 21 Sep: 0 merged · 0 not merged</title><text x="180.0" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text></g>
+<g><title>week of 28 Sep: 0 merged · 0 not merged</title><text x="214.7" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text></g>
+<g><title>week of 05 Oct: 0 merged · 0 not merged</title><text x="249.3" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text><text x="236.0" y="186" font-size="11" fill="#8eb499">OCT</text></g>
+<g><title>week of 12 Oct: 0 merged · 0 not merged</title><text x="284.0" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text></g>
+<g><title>week of 19 Oct: 0 merged · 0 not merged</title><text x="318.7" y="164.0" text-anchor="middle" font-size="10" fill="#8eb499">0</text></g>
+<g><title>week of 26 Oct: 11,640 merged · 0 not merged</title><rect x="340.0" y="143.1" width="26.7" height="26.9" rx="2" fill="#33ff66"/><text x="353.3" y="137.1" text-anchor="middle" font-size="10" fill="#33ff66">12k</text></g>
+<g><title>week of 02 Nov: 36,722 merged · 0 not merged</title><rect x="374.7" y="85.0" width="26.7" height="85.0" rx="2" fill="#33ff66"/><text x="388.0" y="79.0" text-anchor="middle" font-size="10" fill="#33ff66">37k</text><text x="374.7" y="186" font-size="11" fill="#8eb499">NOV</text></g>
+<g><title>week of 09 Nov: 7,644 merged · 0 not merged</title><rect x="409.3" y="152.3" width="26.7" height="17.7" rx="2" fill="#33ff66"/><text x="422.7" y="146.3" text-anchor="middle" font-size="10" fill="#33ff66">7.6k</text></g>
+<g><title>week of 16 Nov: 33,961 merged · 414 not merged</title><rect x="444.0" y="91.4" width="26.7" height="78.6" rx="2" fill="#33ff66"/><rect x="444.0" y="88.5" width="26.7" height="1.0" rx="2" fill="url(#hdark)" stroke="#ffc266" stroke-width="1"/><text x="457.3" y="82.5" text-anchor="middle" font-size="10" fill="#33ff66">34k</text></g>
+<g><title>week of 23 Nov: 33,424 merged · 13,262 not merged</title><rect x="478.7" y="92.7" width="26.7" height="77.3" rx="2" fill="#33ff66"/><rect x="478.7" y="60.0" width="26.7" height="30.7" rx="2" fill="url(#hdark)" stroke="#ffc266" stroke-width="1"/><text x="492.0" y="54.0" text-anchor="middle" font-size="10" fill="#33ff66">47k</text></g>
+<g><title>week of 30 Nov: 10,321 merged · 6,284 not merged</title><rect x="513.3" y="146.1" width="26.7" height="23.9" rx="2" fill="#33ff66"/><rect x="513.3" y="129.6" width="26.7" height="14.5" rx="2" fill="url(#hdark)" stroke="#ffc266" stroke-width="1"/><text x="526.7" y="123.6" text-anchor="middle" font-size="10" fill="#33ff66">17k</text></g>
+<text x="28" y="130" font-size="12" fill="#8eb499">9 weeks of 0</text>
+<path d="M28 136h304" stroke="#8eb499" stroke-dasharray="2 3"/>
+<text x="24" y="212" font-size="13" fill="#33ff66"><tspan font-weight="bold">669,865</tspan> lines pushed · only <tspan font-weight="bold">153,672</tspan> are real code</text>
+<rect x="24.0" y="222" width="117.3" height="14" rx="2" fill="#33ff66"><title>real code: 153,672</title></rect>
+<rect x="143.3" y="222" width="13.3" height="14" rx="2" fill="#2a9e4d"><title>docs / text: 19,674</title></rect>
+<rect x="158.6" y="222" width="148.6" height="14" rx="2" fill="#1f6b38"><title>data &amp; generated: 193,960</title></rect>
+<rect x="309.1" y="222" width="15.3" height="14" rx="2" fill="#174a29"><title>lockfiles: 22,343</title></rect>
+<rect x="326.5" y="222" width="215.5" height="14" rx="2" fill="#3a3a3a"><title>copied in (snapshots): 280,216</title></rect>
+<rect x="24" y="247" width="10" height="10" rx="2" fill="#33ff66"/>
+<text x="39" y="256" font-size="11" fill="#8eb499">real code 154k</text>
+<rect x="148.8" y="247" width="10" height="10" rx="2" fill="#2a9e4d"/>
+<text x="163.8" y="256" font-size="11" fill="#8eb499">docs / text 20k</text>
+<rect x="280.3" y="247" width="10" height="10" rx="2" fill="#1f6b38"/>
+<text x="295.3" y="256" font-size="11" fill="#8eb499">data &amp; generated 194k</text>
+<rect x="24" y="265" width="10" height="10" rx="2" fill="#174a29"/>
+<text x="39" y="274" font-size="11" fill="#8eb499">lockfiles 22k</text>
+<rect x="142.10000000000002" y="265" width="10" height="10" rx="2" fill="#3a3a3a"/>
+<text x="157.10000000000002" y="274" font-size="11" fill="#8eb499">copied in (snapshots) 280k</text>
+<text x="544" y="296" text-anchor="end" font-size="10" fill="#8eb499">updated 2026-12-02 · Paris time</text>
+</g></svg></figure>
+
+      <h2>where the 669,865 lines come from</h2>
+      <table>
+        <thead><tr><th>kind</th><th>merged</th><th>pushed, not merged</th><th>total</th></tr></thead>
+        <tbody><tr><td>real code</td><td>133,712</td><td>19,960</td><td><b>153,672</b></td></tr><tr><td>docs / text</td><td>16,266</td><td>3,408</td><td><b>19,674</b></td></tr><tr><td>data &amp; generated (json, svg, csv)</td><td>172,592</td><td>21,368</td><td><b>193,960</b></td></tr><tr><td>lockfiles (written by npm)</td><td>18,556</td><td>3,787</td><td><b>22,343</b></td></tr><tr><td>copied in (review snapshots)</td><td>279,903</td><td>313</td><td><b>280,216</b></td></tr><tr class="sum"><td>total</td><td>621,029</td><td>48,836</td><td><b>669,865</b></td></tr></tbody>
+      </table>
+
+      <h2>top repos by real code</h2>
+      <table>
+        <thead><tr><th>repo</th><th>real code</th><th>all lines</th></tr></thead>
+        <tbody><tr><td><a href="https://github.com/Corvus-gent/loading-website">loading-website</a></td><td>103,364</td><td>290,171</td></tr><tr><td><a href="https://github.com/gabe-maxxing/corvus-hub">corvus-hub</a></td><td>10,405</td><td>11,308</td></tr><tr><td><a href="https://github.com/gabe-maxxing/corvus-noctis">corvus-noctis</a></td><td>9,193</td><td>10,462</td></tr><tr><td><a href="https://github.com/gabe-maxxing/gabe-maxxing">gabe-maxxing</a></td><td>8,861</td><td>23,960</td></tr><tr><td><a href="https://github.com/Corvus-gent/aurus-website">aurus-website</a></td><td>3,503</td><td>5,351</td></tr><tr><td><a href="https://github.com/gabe-maxxing/skillz-compound-x-corvus">skillz-compound-x-corvus</a></td><td>3,457</td><td>7,707</td></tr><tr><td><a href="https://github.com/gabe-maxxing/corvus-quant">corvus-quant</a></td><td>2,847</td><td>7,123</td></tr><tr><td><a href="https://github.com/gabe-maxxing/stayawake">stayawake</a></td><td>2,695</td><td>3,299</td></tr><tr><td><a href="https://github.com/gabe-maxxing/corvus-brain">corvus-brain</a></td><td>2,400</td><td>2,937</td></tr><tr><td><a href="https://github.com/gabe-maxxing/night-website-review">night-website-review</a></td><td>1,380</td><td>274,764</td></tr></tbody>
+      </table>
+
+      <h2>still waiting on a merge</h2>
+      <p class="note">48,836 lines sit on 74 branches that never reached main. Most are my night agents (<code>night/…</code>, <code>forge/…</code>): they push, nobody merges. Biggest ones:</p>
+      <table>
+        <thead><tr><th>repo</th><th>branch</th><th>lines</th></tr></thead>
+        <tbody><tr><td>crowzip</td><td><code>h1-sprint</code></td><td>7,377</td></tr><tr><td>council</td><td><code>night/baseline-english-v1</code></td><td>5,860</td></tr><tr><td>corvus-quant</td><td><code>forge/0003-mm</code></td><td>5,063</td></tr><tr><td>corvus-brain-mcp</td><td><code>feat/one-way-intake</code></td><td>4,885</td></tr><tr><td>gabe-maxxing</td><td><code>night/t14-crowzip</code></td><td>4,334</td></tr><tr><td>night-website-review</td><td><code>night/english</code></td><td>3,496</td></tr><tr><td>corvus-noctis</td><td><code>nest</code></td><td>2,979</td></tr><tr><td>corvus-hub</td><td><code>corvus-hub-ux-tests</code></td><td>2,126</td></tr></tbody>
+      </table>
+
+      <details><summary>week by week (real code)</summary>
+      <table>
+        <thead><tr><th>week of</th><th>merged</th><th>not merged</th></tr></thead>
+        <tbody><tr><td>24 Aug</td><td>0</td><td>0</td></tr><tr><td>31 Aug</td><td>0</td><td>0</td></tr><tr><td>07 Sep</td><td>0</td><td>0</td></tr><tr><td>14 Sep</td><td>0</td><td>0</td></tr><tr><td>21 Sep</td><td>0</td><td>0</td></tr><tr><td>28 Sep</td><td>0</td><td>0</td></tr><tr><td>05 Oct</td><td>0</td><td>0</td></tr><tr><td>12 Oct</td><td>0</td><td>0</td></tr><tr><td>19 Oct</td><td>0</td><td>0</td></tr><tr><td>26 Oct</td><td>11,640</td><td>0</td></tr><tr><td>02 Nov</td><td>36,722</td><td>0</td></tr><tr><td>09 Nov</td><td>7,644</td><td>0</td></tr><tr><td>16 Nov</td><td>33,961</td><td>414</td></tr><tr><td>23 Nov</td><td>33,424</td><td>13,262</td></tr><tr><td>30 Nov</td><td>10,321</td><td>6,284</td></tr></tbody>
+      </table></details>
+
+      <h2>how this is counted</h2>
+      <p class="note">All repos under gabe-maxxing and Corvus-gent, 25 Aug to 02 Dec 2026, Paris time. Added lines, merge commits skipped, each commit counted once. Commits by me and by my agents (Claude, Codex) count; in forks only my own commits count. "Merged" means on the default branch, including direct pushes. Raw data: <a href="/stats/code/data.json">data.json</a>.</p>
+      <footer>
+        <button class="stat-copy" type="button">copy link ↗</button>
+        <div id="lang-switcher" class="lang-switcher"></div>
+      </footer>
+    </main>
+    <script defer src="/js/analytics.js?v=20261109ia1"></script>
+    <script type="module" src="/js/stats-nav.js?v=20261122uptime1"></script>
+  <!-- SITE_NEXT --><footer class="site-next site-quiet-footer" data-site-shell><a href="/" aria-label="Corvus home"><img src="/public/wing/wing-still.png" width="32" height="32" alt="Corvus" style="image-rendering:pixelated"></a><a href="/map/">map</a><a href="/feedback/">feedback</a><a href="#lang-switcher">language</a><a href="/privacy/">privacy</a></footer><!-- /SITE_NEXT -->
+</body>
+</html>
