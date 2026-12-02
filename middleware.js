@@ -2,6 +2,7 @@
 // - curl / wget / scripts get counted, and curling the homepage gets a little reply
 import { channelInvite } from './the6cube-invites.js';
 import { cubeGate } from './the6cube-gate.js';
+import { researchGate } from './research-gate.js';
 import {tierPath} from './js/site/page-tiers.js';
 import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
@@ -54,6 +55,9 @@ export default function middleware(request) {
       if (request.headers.has(name)) upstream.set(name, request.headers.get(name));
     }
     return rewrite(new URL(route, origin), { headers, request: { headers: upstream } });
+  }
+  if (/^\/6\/research(?:\/|$)/.test(url.pathname)) {
+    return researchGate(request).then(gated => gated || routeRequest(request, url));
   }
   if (url.pathname === '/the6cube' || url.pathname.startsWith('/the6cube/')) {
     return cubeGate(request).then(gated => gated || routeRequest(request, url));
