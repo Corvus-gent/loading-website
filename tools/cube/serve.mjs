@@ -7,7 +7,7 @@ import {cubeGate} from '../../the6cube-gate.js';
 import {channelInvite} from '../../the6cube-invites.js';
 const origin = 'http://127.0.0.1:4176';
 const root = new URL('../../', import.meta.url);
-const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm','.pl':'text/plain','.pdf':'application/pdf'};
+const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm','.pl':'text/plain','.pdf':'application/pdf','.woff2':'font/woff2'};
 const invite = config.redirects.find(rule => rule.source === '/6').destination;
 const paperRoutes = new Map(config.rewrites.filter(rule => ['/crow-code','/crow-code/'].includes(rule.source)).map(rule => [rule.source,rule.destination]));
 http.createServer(async (req, res) => {
