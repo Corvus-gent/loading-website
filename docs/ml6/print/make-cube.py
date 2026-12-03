@@ -8,7 +8,7 @@ URL="https://corvus.gent/6/ml"
 BG=HexColor("#060509"); GOLD=HexColor("#ffd76a"); INK=HexColor("#efe7d2"); DIM=HexColor("#8a8170")
 q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H,border=2); q.add_data(URL); q.make()
 qimg=ImageReader(q.make_image(fill_color="black",back_color="white").get_image())
-logo=ImageReader("/home/claude/loading-website/logo.png")
+logo=ImageReader("public/logo/day-1-transparent.svg (render to PNG first)")
 S=6*cm
 def face(c,x,y,kind):
     c.setFillColor(BG); c.rect(x,y,S,S,fill=1,stroke=0)
@@ -17,7 +17,7 @@ def face(c,x,y,kind):
         m=0.7*cm; c.drawImage(qimg,x+m,y+m+0.35*cm,S-2*m,S-2*m)
         c.setFillColor(GOLD); c.setFont("Courier",7); c.drawCentredString(cx,y+0.35*cm,"corvus.gent/6/ml")
     elif kind=="logo":
-        c.drawImage(logo,x+1.5*cm,y+2.1*cm,3*cm,3*cm,mask='auto')
+        c.drawImage(logo,x+1.4*cm,y+1.9*cm,3.2*cm,3.2*cm,mask='auto')
         c.setFillColor(GOLD); c.setFont("Times-Roman",11); c.drawCentredString(cx,y+1.2*cm,"L A B  ·  6")
     elif kind=="gpu":
         c.setFillColor(INK); c.setFont("Times-Italic",17)

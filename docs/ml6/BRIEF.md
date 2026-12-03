@@ -5,6 +5,7 @@ Start from the local worktree `ml6-gent` (`output/ml6/private-portfolio-preview.
 
 ## 0. Rules
 - Never invent a result, number, link or quote. Unknown = "—" + `next`.
+- Logo: only the current Corvus logo (crow with lantern in a circle, `public/logo/day-N.svg` via `js/site/logo-week.js`). Never the old root `logo.png`.
 - Do not touch unrelated pages. Keep the Corvus look (dark #060509, gold #ffd76a, Georgia italic headings, monospace numbers).
 - Commit as your own agent account. PR description lines start with `> ` (see `AGENTS.md`).
 - **Not done until every test in §6 is green in GitHub Actions.** "Works on my machine" does not count.
