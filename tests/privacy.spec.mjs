@@ -31,6 +31,8 @@ async function setup(page,{realSpotify=false}={}){
   if(spotify.test(u.hostname))return route.fulfill({contentType:u.pathname.includes('iframe-api')?'text/javascript':'text/html',body:u.pathname.includes('iframe-api')?`window.onSpotifyIframeApiReady({createController(host,options,ready){const frame=document.createElement('iframe');frame.src='https://open.spotify.com/embed/track/test';host.append(frame);ready({play(){},pause(){},resume(){},loadUri(){},destroy(){frame.remove()},addListener(event,callback){if(event==='ready')callback()}})}});`:'<p>playback fixture</p>'});
   if(!['127.0.0.1','localhost','corvus.gent','stats.corvus.gent'].includes(u.hostname))return route.fulfill({body:'',contentType:'text/plain'});
   if(['/api/hit','/api/notice-ok'].includes(u.pathname))return route.fulfill({status:204});
+  if(r.method()==='GET'&&u.pathname==='/api/live')return route.fulfill({json:{live:false,session:'local',source:'manual'}});
+  if(r.method()==='GET'&&u.pathname==='/api/army'&&!u.search)return route.fulfill({json:{self:null}});
   if(u.pathname==='/api/geo')return route.fulfill({json:u.searchParams.has('country')?{countryCode:'BE'}:u.searchParams.has('tiles')?{available:false}:{cities:[{countryCode:'BE',country:'Belgium',region:'Flanders',city:'Ghent',lat:51.1,lng:3.7,visitors:3}]}});
   if(u.pathname==='/api/music')return route.fulfill({headers:u.searchParams.has('public')?{}:{'Set-Cookie':'mvid=fixture.signature; Path=/api; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict'},json:{tracks,suggestions:[],votes:{},mine:[],poll:{spotify:0,apple:0},storage:true}});
   if(u.pathname.startsWith('/api/game'))return route.fulfill({headers:{'Set-Cookie':'mvid=fixture.signature; Path=/api; Max-Age=31536000; HttpOnly; Secure; SameSite=Strict'},json:r.method()==='POST'?{...game,done:true,solved:true,history:[{guess:'English',feedback:'🟩'}],answer:'English',streak:1}:game});
@@ -256,7 +258,7 @@ test('company vanity attribution survives cleanup and a delayed consent choice',
  await expect.poll(()=>events.some(e=>e.event==='$pageview')).toBe(true);expect(requests.some(url=>url.includes('posthog'))).toBe(true);
  await page.locator('#privacy-notice [data-allow]').click();await expect.poll(()=>events.some(e=>e.event==='$pageview'),{timeout:12000}).toBe(true);
  const view=events.find(e=>e.event==='$pageview');expect(view.properties.utm_source).toBe('linkedin');expect(view.properties.utm_medium).toBe('company-page');expect(view.properties.utm_campaign).toBe('gabe-corvus-page');expect(view.properties.utm_content).toBe('button');expect(view.properties.utm_extra).toBeUndefined();expect(view.properties.ref).toBeUndefined();
- expect(await context.cookies()).toEqual([]);expect(errors).toEqual([]);
+ expect(await context.cookies()).toEqual([expect.objectContaining({name:'corvus_lang',value:'en',secure:true,sameSite:'Lax'})]);expect(errors).toEqual([]);
 });
 test('previously allowed analytics captures company tags then leaves a clean URL',async({page})=>{
  const {events,errors}=await setup(page);
