@@ -154,11 +154,39 @@ test('privacy page and Spotify disclosure support all seven languages',async({pa
  }
  expect(errors).toEqual([]);
 });
-test('mobile notice fits and does not cover the music player buttons',async({page})=>{
- await page.setViewportSize({width:360,height:740});await setup(page);await page.goto('/music/');await expect(page.locator('#privacy-notice')).toBeVisible({timeout:4000});
- const layout=await page.evaluate(()=>{const n=document.getElementById('privacy-notice'),r=n.getBoundingClientRect();return {left:r.left,right:r.right,lines:(r.height-6)/parseFloat(getComputedStyle(n).lineHeight),overflow:document.documentElement.scrollWidth>innerWidth,overlaps:[...document.querySelectorAll('button,a')].filter(e=>!n.contains(e)).some(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&b.left<r.right&&b.right>r.left&&b.top<r.bottom&&Math.min(b.bottom,e.closest('.now-playing')?innerHeight:document.body.getBoundingClientRect().bottom)>r.top;})};});
- expect(layout.left).toBeGreaterThanOrEqual(0);expect(layout.right).toBeLessThanOrEqual(360);expect(layout.lines).toBeLessThanOrEqual(4.2);expect(layout.overflow).toBe(false);expect(layout.overlaps).toBe(false);
- await page.screenshot({path:'test-results/privacy-mobile.png',fullPage:false});
+test('mobile notice fits and does not cover the music player buttons', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 740});
+  await setup(page);
+  await page.goto('/music/');
+  const notice = page.locator('#privacy-notice.is-visible');
+  const player = page.getByRole('complementary', {name: 'player'});
+  await expect(notice).toBeVisible({timeout: 4000});
+
+  const layout = await notice.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return {
+      left: rect.left,
+      right: rect.right,
+      lines: (rect.height - 6) / parseFloat(getComputedStyle(element).lineHeight),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+  expect(layout.left).toBeGreaterThanOrEqual(0);
+  expect(layout.right).toBeLessThanOrEqual(360);
+  expect(layout.lines).toBeLessThanOrEqual(4.2);
+  expect(layout.overflow).toBe(false);
+
+  await page.locator('[data-play]').filter({hasText: 'Dance With the Devil'}).click();
+  await expect(player.locator('iframe[src*="open.spotify.com"]')).toHaveCount(1);
+  await expect.poll(async () => {
+    const [noticeBox, playerBox] = await Promise.all([notice.boundingBox(), player.boundingBox()]);
+    return noticeBox && playerBox && playerBox.y + playerBox.height <= noticeBox.y;
+  }).toBe(true);
+  await player.getByRole('button', {name: 'close', exact: true}).click({trial: true});
+  await notice.locator('[data-allow]').click({trial: true});
+  await notice.locator('[data-deny]').click({trial: true});
+  await page.locator('#suggest-bird').click({trial: true});
+  await page.screenshot({path: 'test-results/privacy-mobile.png', fullPage: false});
 });
 
 test('production host paths retain safe page categories and hide the private notice',async({page})=>{
