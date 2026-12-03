@@ -3,6 +3,8 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/6/ml-gent", "destination": "/6/ml", "permanent": false},
+    {"source": "/6/ml-gent/", "destination": "/6/ml", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
@@ -488,6 +490,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/6/ml", "destination": "/api/ml6-portfolio"},
+    {"source": "/6/ml/", "destination": "/api/ml6-portfolio"},
     {
       "source": "/thecube",
       "destination": "https://thecut-corvus11.vercel.app/"
