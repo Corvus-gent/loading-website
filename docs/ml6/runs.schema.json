@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ML6 run log",
+  "type": "object",
+  "required": ["runs"],
+  "properties": {
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "date", "cube", "change", "bpb", "gpu", "gpu_hours", "kept", "log_url"],
+        "properties": {
+          "id": {"type": "string"},
+          "date": {"type": "string", "format": "date"},
+          "cube": {"enum": ["data", "tokens", "transformer", "attention", "context", "training", "alignment", "inference", "eval-release", "crow-code"]},
+          "change": {"type": "string", "description": "Exactly one change against the baseline."},
+          "baseline_id": {"type": ["string", "null"]},
+          "bpb": {"type": "number", "description": "Held-out bits per byte, lower is better."},
+          "second_metric": {"type": "object", "properties": {"name": {"type": "string"}, "value": {"type": "number"}}},
+          "gpu": {"type": "string"},
+          "gpu_hours": {"type": "number"},
+          "tokens": {"type": "integer"},
+          "params": {"type": "integer"},
+          "kept": {"type": "boolean"},
+          "log_url": {"type": "string", "format": "uri"},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "note": {"type": "string"}
+        }
+      }
+    }
+  }
+}
