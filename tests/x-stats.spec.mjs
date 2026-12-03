@@ -44,7 +44,7 @@ test('mobile public page fits without horizontal overflow',async({page})=>{
 });
 test('private 2,000-row table paginates, filters and guards sync feedback',async({page})=>{
  const {errors,requests}=await setup(page,{privateLog:true});await page.goto('/stats/private/');await page.locator('#x-log').scrollIntoViewIfNeeded();await expect(page.locator('#x-log .x-private-table tr')).toHaveCount(51);await expect(page.locator('#x-log > [role=status]')).toContainText('2000 rows');await page.getByRole('button',{name:'next →',exact:true}).click();await expect(page.locator('#x-log .x-pager')).toContainText('2 / 40');expect(requests.some(url=>url.includes('page=2'))).toBe(true);
- await page.getByLabel('voice',{exact:true}).selectOption('dry');await page.getByLabel('region',{exact:true}).selectOption('sf');await page.getByLabel('date',{exact:true}).fill('2026-11-04');await page.getByRole('button',{name:'filter',exact:true}).click();await expect(page.locator('#x-log > [role=status]')).toContainText('1 rows');await expect(page.locator('#x-log .x-private-table tr')).toHaveCount(2);expect(requests.some(url=>url.includes('region=sf')&&url.includes('voice=dry')&&url.includes('date=2026-11-04'))).toBe(true);
+ await page.getByLabel('voice',{exact:true}).selectOption('dry');await page.getByLabel('region',{exact:true}).selectOption('sf');await page.getByLabel('date',{exact:true}).fill('2026-11-04');await page.locator('#x-log').getByRole('button',{name:'filter',exact:true}).click();await expect(page.locator('#x-log > [role=status]')).toContainText('1 rows');await expect(page.locator('#x-log .x-private-table tr')).toHaveCount(2);expect(requests.some(url=>url.includes('region=sf')&&url.includes('voice=dry')&&url.includes('date=2026-11-04'))).toBe(true);
  await page.getByRole('button',{name:'sync now'}).click();await expect(page.locator('#x-log > [role=status]')).toContainText('next sync in 2 min');expect(errors).toEqual([]);
 });
 test('logged-out dashboard never requests the private X rows',async({page})=>{
@@ -54,11 +54,11 @@ test('two city clocks work before setup and the planner crosses dates in either 
  await page.clock.install({time:new Date('2026-11-04T12:00:00Z')});
  const {errors,requests}=await setup(page,{data:{ready:false}});await page.goto('/stats/x/');
  await expect(page.locator('.x-bx time')).toHaveText('13:00');await expect(page.locator('.x-sf time')).toHaveText('04:00');
- await expect(page.locator('.x-clock-bridge')).toHaveText('sf is 9h behind bx · same date');
+ await expect(page.locator('.x-clock-bridge')).toHaveText('SF is 9 hours behind Brussels · same date');
  await page.getByText('plan across the pond ↔',{exact:true}).click();
  await page.getByLabel('planning time',{exact:true}).fill('08:00');await page.getByLabel('planning time',{exact:true}).blur();
- await expect(page.locator('.x-sf time')).toHaveText('23:00');await expect(page.locator('.x-sf .x-clock-date')).toHaveText('2026-11-03');
- await expect(page.locator('.x-clock-bridge')).toContainText('previous day in sf');
+ await expect(page.locator('.x-sf time')).toHaveText('23:00');await expect(page.locator('.x-sf .x-clock-date')).toHaveText('Nov 3, 2026');
+ await expect(page.locator('.x-clock-bridge')).toContainText(/previous day in sf/i);
  await page.getByLabel('plan in',{exact:true}).selectOption('sf');
  await expect(page.getByLabel('planning date',{exact:true})).toHaveValue('2026-11-03');
  await page.getByLabel('planning date',{exact:true}).fill('2026-11-04');
@@ -71,7 +71,7 @@ test('two city clocks work before setup and the planner crosses dates in either 
 test('clock planner handles different DST weeks, skipped hours and repeated hours',async({page})=>{
  await setup(page);await page.goto('/stats/x/');await page.getByText('plan across the pond ↔',{exact:true}).click();
  await page.getByLabel('planning date',{exact:true}).fill('2026-10-28');await page.getByLabel('planning time',{exact:true}).fill('12:00');await page.getByLabel('planning time',{exact:true}).blur();
- await expect(page.locator('.x-clock-bridge')).toContainText('8h behind');await expect(page.locator('.x-sf time')).toHaveText('04:00');
+ await expect(page.locator('.x-clock-bridge')).toContainText('8 hours behind Brussels');await expect(page.locator('.x-sf time')).toHaveText('04:00');
  await page.getByLabel('plan in',{exact:true}).selectOption('sf');await page.getByLabel('planning date',{exact:true}).fill('2026-11-01');await page.getByLabel('planning time',{exact:true}).fill('01:30');await page.getByLabel('planning time',{exact:true}).blur();
  await expect(page.getByLabel('repeated hour',{exact:true})).toBeVisible();await expect(page.locator('.x-bx time')).toHaveText('09:30');
  await page.getByLabel('repeated hour',{exact:true}).selectOption('1');await expect(page.locator('.x-bx time')).toHaveText('10:30');
