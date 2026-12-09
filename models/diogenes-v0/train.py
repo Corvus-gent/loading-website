@@ -11,7 +11,7 @@ OUT.mkdir(exist_ok=True)
 torch.manual_seed(0); random.seed(0)
 torch.set_num_threads(2)
 
-d = json.load(open(ROOT / 'dataset.json'))
+d = json.load(open(ROOT / os.environ.get('DATA', 'dataset.json')))
 pairs, plain = d['pairs'], d['plain']
 fmt = lambda q, a: f"<|user|>\n{q}\n<|assistant|>\n{a}"
 
