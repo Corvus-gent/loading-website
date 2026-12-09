@@ -495,6 +495,8 @@
       "destination": "/api/middenstrook"
     },
     {"source": "/middenstrook", "destination": "/public/middenstrook.html"},
+    {"source": "/middenstrook/plane", "destination": "/public/middenstrook-plane.html"},
+    {"source": "/middenstrook/plane/", "destination": "/public/middenstrook-plane.html"},
     {"source": "/middenstrook.gif", "destination": "/public/middenstrook.gif"},
     {
       "source": "/thecube",
@@ -1300,6 +1302,9 @@
   "headers": [
     {"source": "/middenstrook.gif", "headers": [{"key": "Cache-Control", "value": "public, max-age=300, must-revalidate"}]},
     {"source": "/middenstrook", "headers": [{"key": "Vary", "value": "User-Agent"}]},
+    {"source": "/middenstrook/plane/sw.js", "headers": [{"key": "Service-Worker-Allowed", "value": "/middenstrook"}, {"key": "Cache-Control", "value": "no-cache"}]},
+    {"source": "/middenstrook/plane/camo.pl", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]},
+    {"source": "/middenstrook/plane/:path*", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/public/nevermore/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},

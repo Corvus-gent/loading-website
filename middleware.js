@@ -45,7 +45,7 @@ export default function middleware(request) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }
   if (request.method==='GET' && (/text\/html/i.test(request.headers.get('accept') || '') || url.pathname==='/middenstrook') &&
-      !url.pathname.startsWith('/api/') &&
+      !url.pathname.startsWith('/api/') && !/^\/middenstrook\/plane(?:\/|$)/.test(url.pathname) &&
       request.headers.get('save-data') === 'on' && !url.searchParams.has('train') &&
       !/curl|wget|httpie/i.test(request.headers.get('user-agent') || '')) {
     url.searchParams.set('train','1');
