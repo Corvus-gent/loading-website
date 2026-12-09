@@ -1,3 +1,4 @@
+import {decoratePage} from '../lib/site/page.js';
 import { catalog } from '../app/raygifts/catalog.js';
 import { render } from '../app/raygifts/render.js';
 import { resultCode } from '../app/raygifts/ritual.js';
@@ -27,14 +28,14 @@ export default async function handler(req, res) {
     }
     const missing = mode === 'home' && !!handle && !product;
     res.setHeader('Vercel-CDN-Cache-Control', cache);
-    return res.status(missing ? 404 : 200).setHeader('Content-Type', 'text/html; charset=utf-8').send(render({
+    return res.status(missing ? 404 : 200).setHeader('Content-Type', 'text/html; charset=utf-8').send(decoratePage(render({
       products, currency, product, missing, path, mode, result: mode === 'quiz' ? result : '',
-    }));
+    })));
   } catch (error) {
     console.error('Ray request failed:', error.message);
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(503).setHeader('Content-Type', 'text/html; charset=utf-8').send(render({
+    return res.status(503).setHeader('Content-Type', 'text/html; charset=utf-8').send(decoratePage(render({
       products: [], currency: 'XXX', unavailable: true, path, mode, result: mode === 'quiz' ? result : '',
-    }));
+    })));
   }
 }

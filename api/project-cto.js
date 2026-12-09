@@ -1,3 +1,4 @@
+import {decoratePage} from '../lib/site/page.js';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -99,7 +100,7 @@ function allowLogin(req) {
 function send(res, code, value, type = 'application/json; charset=utf-8') {
   res.statusCode = code;
   res.setHeader('Content-Type', type);
-  res.end(type.startsWith('application/json') ? JSON.stringify(value) : value);
+  res.end(type.startsWith('application/json') ? JSON.stringify(value) : type.startsWith('text/html') ? decoratePage(value) : value);
 }
 
 async function cold(res, name) {

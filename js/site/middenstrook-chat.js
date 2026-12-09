@@ -1,4 +1,5 @@
 import {packQuestion} from './flyweight-crow.js';
+import {flyweight} from './flyweight-limits.js';
 const form = document.querySelector('#chat');
 const question = document.querySelector('#question');
 const send = form.querySelector('button');
@@ -23,7 +24,7 @@ form.addEventListener('submit', async event => {
   send.disabled = true;
   question.readOnly = true;
   status.textContent = 'Diogenes is thinking…';
-  const messages = [...history, {role:'user', content:packQuestion(content)}].slice(-4);
+  const messages = [...history, {role:'user', content:packQuestion(content)}].slice(-flyweight.messages);
   try {
     const response = await fetch('/api/diogenes', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -51,7 +52,7 @@ form.addEventListener('submit', async event => {
       details.append(heading, report);
       dialogue.append(details);
     }
-    history = [...messages, {role:'assistant', content:reply}].slice(-4);
+    history = [...messages, {role:'assistant', content:reply}].slice(-flyweight.messages);
     status.textContent = '';
     question.value = '';
   } catch {

@@ -1,3 +1,4 @@
+import {decoratePage} from '../../lib/site/page.js';
 import {readFile} from 'node:fs/promises';
 import {redis} from '../_redis.js';
 import {getSession} from '../_session.js';
@@ -89,7 +90,7 @@ export default async function court(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'self'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src https://corvus.gent/js/site/train-preference.js https://corvus.gent/js/site/loading-tip.generated.js https://corvus.gent/js/site/shenzhen.js; style-src 'self'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   if (!['GET', 'HEAD', 'POST'].includes(req.method)) {
     res.setHeader('Allow', 'GET, HEAD, POST');
     return res.status(405).end();
@@ -97,7 +98,7 @@ export default async function court(req, res) {
   try {
     if (req.query.court === 'manage') {
       if ((await getSession(req))?.email !== 'gabriel@corvus.gent') {
-        return res.status(403).send(page('Owner sign-in', '<h1>Owner access</h1><p><a href="/music/admin/">Sign in to Corvus</a>, then return to this page.</p>'));
+        return res.status(403).send(decoratePage(page('Owner sign-in', '<h1>Owner access</h1><p><a href="/music/admin/">Sign in to Corvus</a>, then return to this page.</p>')));
       }
       if (req.method === 'POST') {
         const {figure, action} = form(req);
@@ -110,14 +111,14 @@ export default async function court(req, res) {
         return res.status(303).end();
       }
       if (req.method === 'HEAD') return res.status(200).end();
-      return res.status(200).send(management(await heldPortraits()));
+      return res.status(200).send(decoratePage(management(await heldPortraits())));
     }
     if (req.method === 'HEAD') return res.status(200).end();
-    if (req.method === 'GET') return res.status(200).send(entrance());
-    if (form(req).acknowledge !== termsVersion) return res.status(400).send(entrance());
-    return res.status(200).send(await gallery(await heldPortraits()));
+    if (req.method === 'GET') return res.status(200).send(decoratePage(entrance()));
+    if (form(req).acknowledge !== termsVersion) return res.status(400).send(decoratePage(entrance()));
+    return res.status(200).send(decoratePage(await gallery(await heldPortraits())));
   } catch {
     res.setHeader('Retry-After', '5');
-    return res.status(503).send(page('Court unavailable', `<h1>The gallery is temporarily closed.</h1><p><a href="/court">Try entering again</a> in a moment.</p><p>For rights enquiries, email <a href="${reportLink('')}">${mailbox}</a>.</p>`));
+    return res.status(503).send(decoratePage(page('Court unavailable', `<h1>The gallery is temporarily closed.</h1><p><a href="/court">Try entering again</a> in a moment.</p><p>For rights enquiries, email <a href="${reportLink('')}">${mailbox}</a>.</p>`)));
   }
 }

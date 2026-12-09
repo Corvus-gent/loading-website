@@ -86,20 +86,20 @@
         <h2>What makes this Flyweight?</h2>
         <p>Flyweight is the chat’s weight class. It limits how much conversation reaches the model, how long one answer can run and how often the site can pay for inference.</p>
         <dl class="spec-grid">
-          <div><dt>Conversation per model call</dt><dd>4 messages</dd></div>
-          <div><dt>Maximum per message</dt><dd>500 characters</dd></div>
-          <div><dt>Completion budget</dt><dd>96 tokens / call</dd></div>
-          <div><dt>Site-wide Flyweight budget</dt><dd>50 calls / 24 h</dd></div>
+          <div><dt>Conversation per model call</dt><dd>{{messages}} messages</dd></div>
+          <div><dt>Maximum per message</dt><dd>{{characters}} characters</dd></div>
+          <div><dt>Completion budget</dt><dd>{{tokens}} tokens / call</dd></div>
+          <div><dt>Site-wide Flyweight budget</dt><dd>{{calls}} calls / UTC day</dd></div>
         </dl>
-        <p>The current question counts toward the four messages. A short character prompt goes along with them. At full use the ceiling is 4,800 completion tokens per 24-hour budget window. Input tokens also contribute to the provider bill.</p>
+        <p>The current question counts toward the {{messages}} messages. A short character prompt goes along with them. At full use the ceiling is {{ceiling}} completion tokens per UTC day. Input tokens also contribute to the provider bill.</p>
         <h2>Where does the answer come from?</h2>
         <figure class="signal">
           <figcaption>Follow one question ↓</figcaption>
           <div class="node"><b>Browser → Vercel · Frankfurt</b><br>Opening the chat loads its JavaScript. Sending a question calls <code>POST /api/diogenes</code>. The Node.js function chooses the reply path.</div>
           <div class="paths">
-            <div class="node"><b>↳ Crow Code</b><br>Six known questions resolve directly on the server. <a href="/public/middenstrook-crow-benchmark.json">Benchmark results (JSON)</a></div>
+            <div class="node"><b>↳ Crow Code</b><br>Known questions resolve directly on the server. <a href="/public/middenstrook-crow-benchmark.json">Benchmark results (JSON)</a></div>
             <div class="node"><b>↳ Scripted</b><br>JavaScript picks a built-in reply when the model configuration is missing. This path makes zero model calls.</div>
-            <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a 15-second timeout. The provider runs the model on its own infrastructure.</div>
+            <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a request timeout. The provider runs the model on its own infrastructure.</div>
           </div>
         </figure>
         <p>The label beside each reply shows which path answered. If the provider fails, the function can return a scripted line. Per-visitor and site-wide rate limits can also ask you to try later.</p>
@@ -107,13 +107,13 @@
         <h2>How does the road reach your screen?</h2>
         <figure class="signal">
           <figcaption>One storyboard, two players ↓</figcaption>
-          <div class="node"><b>Node.js · 69 ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
+          <div class="node"><b>Node.js · {{frames}} ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
           <div class="paths">
-            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Python and, when available, Rust compress them at build time. The browser receives a finished 30,242-byte GIF.</div>
-            <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all 69 frames at 12 fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
+            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Python and, when available, Rust compress them at build time. The browser receives a finished {{bytes}}-byte GIF.</div>
+            <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all {{frames}} frames at {{fps}} fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
           </div>
         </figure>
-        <p><b>Cache telemetry.</b> On Daily, eligible visitors enter a 90% warm / 10% control experiment. PostHog EU measures GIF cache outcomes and decode timing. This measurement excludes chat prompts and answers.</p>
+        <p><b>Cache telemetry.</b> On Daily, eligible visitors enter a warm-cache / control experiment. PostHog EU measures GIF cache outcomes and decode timing. This measurement excludes chat prompts and answers.</p>
       </div>
     </details>
   </main>

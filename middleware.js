@@ -8,7 +8,7 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: [{source:"/:path*",has:[{type:"query",key:"at"}]}, "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/cv/:path*", "/papers/:path*", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -44,7 +44,8 @@ export default function middleware(request) {
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }
-  if (['/middenstrook','/middenstrook/','/public/middenstrook.html'].includes(url.pathname) &&
+  if (request.method==='GET' && /text\/html/i.test(request.headers.get('accept') || '') &&
+      !url.pathname.startsWith('/api/') &&
       request.headers.get('save-data') === 'on' && !url.searchParams.has('train') &&
       !/curl|wget|httpie/i.test(request.headers.get('user-agent') || '')) {
     url.searchParams.set('train','1');

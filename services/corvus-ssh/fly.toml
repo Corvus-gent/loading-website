@@ -9,6 +9,8 @@ primary_region = "ams"
   auto_start_machines = true
   [[services.ports]]
     port = 22
+    handlers = ["proxy_proto"]
+    proxy_proto_options = { version = "v1" }
 [[vm]]
   size = "shared-cpu-1x"
   memory = "256mb"

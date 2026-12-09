@@ -1,3 +1,5 @@
+import {flyweight} from '../../js/site/flyweight-limits.js';
+import {decoratePage} from '../../lib/site/page.js';
 import {readdir, readFile, stat, writeFile} from 'node:fs/promises';
 import {join, relative} from 'node:path';
 
@@ -13,8 +15,41 @@ async function* files(dir) {
   }
 }
 
+const html = [];
+let wasm = 0;
+for await (const path of files(root)) {
+  if (path.endsWith('.html')) html.push(path);
+  if (path.endsWith('.wasm')) wasm++;
+}
+const ids = new Set(tips.map(t=>t.id));
+facts.saving = Math.round(100 * (1 - facts.bytes / facts.old));
+for (const tip of tips) {
+  if (!tip.source || !['en','nl','fr','es','pt','de','zh'].every(lang =>
+    tip.translations[lang] && [...tip.translations[lang].matchAll(/\{(\w+)\}/g)].every(m=>Object.hasOwn(facts,m[1]))))
+    throw Error('Invalid loading tip ' + tip.id);
+}
+const {frames,fps} = await import('../../lib/middenstrook/frames.mjs');
+const config = JSON.parse(await readFile(join(root,'vercel.json'),'utf8'));
+if (facts.calls !== flyweight.daily || facts.messages !== flyweight.messages || facts.tokens !== flyweight.tokens ||
+    !config.regions.includes(facts.region) || !frames.some(frame=>frame.includes(facts.speed+' km/u')) ||
+    ids.size !== tips.length || facts.frames !== frames.length || facts.wasm !== wasm ||
+    facts.bytes !== (await stat(join(root,'public/middenstrook.gif'))).size)
+  throw Error('Loading tip facts disagree with build assets');
+if (!process.argv.includes('--check')) {
+  await writeFile(join(root,'js/site/loading-tip.generated.js'), '(' + loadingTip.toString() + ')(' + JSON.stringify(tips) + ',' + JSON.stringify(facts) + ');');
+  for (const path of html) {
+    const source = await readFile(path,'utf8');
+    const specs = {...facts,fps,characters:flyweight.characters,ceiling:facts.tokens*facts.calls};
+    const page = relative(root,path)==='public/middenstrook.html'
+      ? source.replace(/\{\{(\w+)\}\}/g,(token,key)=>Object.hasOwn(specs,key)?Number(specs[key]).toLocaleString('en-US'):token)
+      : source;
+    const result = decoratePage(page);
+    if (result !== source) await writeFile(path,result);
+  }
+}
+
 // Embedded by the static build. A cached page that finishes before paint shows no tip.
-function loadingTip(choices, facts) {
+function loadingTip(tips, facts) {
   if (document.readyState === 'complete') return;
   let notice;
   function remove() { notice?.remove(); }
@@ -24,8 +59,11 @@ function loadingTip(choices, facts) {
     if (document.readyState === 'complete' || document.hidden) return;
     let last;
     try { last = sessionStorage.getItem('corvus.lastLoadingTip'); } catch {}
-    const pool = choices.filter(([id]) => id !== last);
-    const [id,text,url] = pool[Math.floor(Math.random()*pool.length)] || choices[0];
+    const path = location.pathname;
+    const group = /middenstrook/.test(path) ? 'road' : /^\/the6cube(?:\/|$)/.test(path) ? 'cube' : null;
+    const choices = tips.filter(t=>!group || t.group===group);
+    const pool = choices.filter(t=>t.id !== last);
+    const {id,translations:text,source:url} = pool[Math.floor(Math.random()*pool.length)] || choices[0];
     notice = document.createElement('aside');
     notice.dataset.loadingTip = id;
     notice.setAttribute('role','status');
@@ -46,39 +84,4 @@ function loadingTip(choices, facts) {
     }
     try { sessionStorage.setItem('corvus.lastLoadingTip',id); } catch {}
   });
-}
-
-const html = [];
-let wasm = 0;
-for await (const path of files(root)) {
-  if (path.endsWith('.html')) html.push(path);
-  if (path.endsWith('.wasm')) wasm++;
-}
-const ids = new Set(tips.map(t=>t.id));
-facts.saving = Math.round(100 * (1 - facts.bytes / facts.old));
-for (const tip of tips) {
-  if (!tip.source || !['en','nl','fr','es','pt','de','zh'].every(lang =>
-    tip.translations[lang] && [...tip.translations[lang].matchAll(/\{(\w+)\}/g)].every(m=>Object.hasOwn(facts,m[1]))))
-    throw Error('Invalid loading tip ' + tip.id);
-}
-const {frames} = await import('../../lib/middenstrook/frames.mjs');
-if (ids.size !== tips.length || facts.frames !== frames.length || facts.wasm !== wasm ||
-    facts.bytes !== (await stat(join(root,'public/middenstrook.gif'))).size)
-  throw Error('Loading tip facts disagree with build assets');
-if (!process.argv.includes('--check')) {
-  for (const path of html) {
-    const source = await readFile(path,'utf8');
-    if (!/^\s*(?:<!doctype\s+html|<html\b)/i.test(source) || !/<body\b/i.test(source)) continue;
-    const name=relative(root,path).split('\\').join('/');
-    const group = name === 'public/middenstrook.html' ? 'road' : name.startsWith('the6cube/') ? 'cube' : null;
-    const local = group ? tips.filter(t=>t.group===group) : tips;
-    const choices = (local.length ? local : tips).map(t=>[t.id,t.translations,t.source]);
-    const tag = '<script data-corvus-loading-tip>(' + loadingTip.toString() + ')(' +
-      [choices,facts].map(value=>JSON.stringify(value)).join(',').replaceAll('<','\\u003c') + ')</script>';
-    const clean = source.replace(/<script data-corvus-loading-tip>[\s\S]*?<\/script>/g,'');
-    const footer = '<footer data-corvus-shenzhen style="position:relative;text-align:center;padding:1rem;font:normal .8rem/1.5 monospace;background:#0a1013;color:#b5edce"><a href="/shenzhen" style="color:inherit">Served from my own box — work in progress. <span data-shenzhen-clock></span></a></footer><script type="module" src="/js/site/shenzhen.js"></script>';
-    const withFooter = clean.includes('data-corvus-shenzhen') ? clean : clean.replace(/<\/body>/i,footer+'</body>');
-    const result = withFooter.replace(/<body\b[^>]*>/i, match=>match+tag);
-    if (result !== source) await writeFile(path,result);
-  }
 }

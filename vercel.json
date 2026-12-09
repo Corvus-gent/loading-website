@@ -488,6 +488,7 @@
     }
   ],
   "rewrites": [
+    {"source": "/shenzhen", "destination": "/shenzhen/index.html"},
     {
       "source": "/middenstrook",
       "has": [{"type": "header", "key": "user-agent", "value": ".*(?:[cC][uU][rR][lL]|[wW][gG][eE][tT]|[hH][tT][tT][pP][iI][eE]).*"}],

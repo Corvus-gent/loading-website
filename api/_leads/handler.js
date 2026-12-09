@@ -1,3 +1,4 @@
+import {decoratePage} from '../../lib/site/page.js';
 import crypto from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {redis} from '../_redis.js';
@@ -42,7 +43,7 @@ export function createHandler({db=redis,env=process.env,clock=Date.now}={}) {
  return async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store');res.setHeader('Vercel-CDN-Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
   const action=String(req.query?.leadsAction||'page'),method=req.method,password=env.LEADS_PASSWORD;
-  const json=(code,data)=>res.status(code).json(data),send=(code,type,data)=>{res.setHeader('Content-Type',type+'; charset=utf-8');return res.status(code).send(data);};
+  const json=(code,data)=>res.status(code).json(data),send=(code,type,data)=>{res.setHeader('Content-Type',type+'; charset=utf-8');return res.status(code).send(type==='text/html'?decoratePage(data):data);};
   if(!password||password.length<16)return send(503,'text/html',login('Private access is being configured.'));
   try {
    if(action==='ingest'){

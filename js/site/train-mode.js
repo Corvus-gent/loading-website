@@ -2,13 +2,7 @@ const button = document.querySelector('#train');
 const road = document.querySelector('#road-text');
 const gif = document.querySelector('#road-gif');
 const url = new URL(location.href);
-let stored;
-try { stored = localStorage.getItem('corvus.train'); } catch {}
-const preference = url.searchParams.get('train') ?? stored;
-const connection = navigator.connection;
-const train = preference === null || preference === undefined
-  ? connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType)
-  : preference === '1';
+const train = document.documentElement.dataset.train === 'on';
 button.setAttribute('aria-pressed', String(Boolean(train)));
 button.onclick = () => {
   const value = train ? '0' : '1';

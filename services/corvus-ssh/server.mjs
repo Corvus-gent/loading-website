@@ -1,4 +1,5 @@
 import ssh2 from 'ssh2';
+import net from 'node:net';
 import {randomInt} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -13,9 +14,6 @@ setInterval(()=>{for(const [ip,r] of recent) if(Date.now()>r.until) recent.delet
 const hostKey=process.env.SSH_HOST_KEY?.replaceAll('\\n','\n');
 if (!hostKey) throw Error('SSH_HOST_KEY required');
 const server=new ssh2.Server({hostKeys:[hostKey],ident:'CorvusOS'},(client,info)=>{
-  let record=recent.get(info.ip);
-  if (!record || record.until<=Date.now()) {record={count:0,until:Date.now()+windowMs};recent.set(info.ip,record);}
-  if (++record.count>8 || recent.size>4096) {client.end();return;}
   const timeout=setTimeout(()=>client.end(),90000);
   client.on('close',()=>clearTimeout(timeout)).on('error',()=>{});
   let opened=false;
@@ -66,4 +64,34 @@ const server=new ssh2.Server({hostKeys:[hostKey],ident:'CorvusOS'},(client,info)
   });
 });
 server.maxConnections=64;
-server.listen(Number(process.env.PORT || 2222),'0.0.0.0');
+function accept(socket, ip) {
+  let record=recent.get(ip);
+  if (!record || record.until<=Date.now()) {record={count:0,until:Date.now()+windowMs};recent.set(ip,record);}
+  if (++record.count>8 || recent.size>4096) return socket.destroy();
+  server.injectSocket(socket);
+}
+const listener=net.createServer(socket=>{
+  socket.on('error',()=>socket.destroy());
+  socket.setTimeout(90000,()=>socket.destroy());
+  if (!process.env.FLY_APP_NAME) return accept(socket,socket.remoteAddress);
+  // Fly prepends exactly one PROXY v1 line on the private machine listener.
+  let prefix=Buffer.alloc(0);
+  socket.setTimeout(3000);
+  function header(chunk) {
+    prefix=Buffer.concat([prefix,chunk]);
+    const end=prefix.indexOf('\r\n');
+    if (end<0 && prefix.length<=108) return;
+    if (end<0 || end>108) return socket.destroy();
+    const [protocol,family,address]=prefix.subarray(0,end).toString('ascii').split(' ');
+    if(protocol!=='PROXY'||!['TCP4','TCP6'].includes(family)||!net.isIP(address)) return socket.destroy();
+    socket.pause();
+    socket.removeListener('data',header);
+    socket.setTimeout(90000);
+    socket.unshift(prefix.subarray(end+2));
+    accept(socket,address);
+    socket.resume();
+  }
+  socket.on('data',header);
+});
+listener.maxConnections=64;
+listener.listen(Number(process.env.PORT || 2222),'0.0.0.0');

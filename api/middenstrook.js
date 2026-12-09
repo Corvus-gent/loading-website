@@ -26,7 +26,7 @@ function animate(nocolor, live) {
   let index = 0;
   let timer, cancelled=false;
   let resolvePull;
-  let lastPoll = -Infinity;
+  let lastPoll = live ? performance.now() : -Infinity;
   const started = performance.now();
   let nextFrameAt = performance.now();
 
@@ -37,16 +37,17 @@ function animate(nocolor, live) {
     pull(controller) {
       return new Promise(resolve => {
         resolvePull = resolve;
-        timer = setTimeout(async () => {
+        timer = setTimeout(() => {
           if (cancelled) return resolve();
           if (index === frames.length * 2 || performance.now()-started >= settings.duration) {
             controller.enqueue(encoder.encode('\x1b[24;1H#jointhearmy  →  corvus.gent\x1b[?25h'));
             controller.close();
           } else {
-            if (live && performance.now()-lastPoll >= settings.tick) {
+            if (live && !live.pending && performance.now()-lastPoll >= settings.tick) {
               lastPoll=performance.now();
-              try { live.state = await stepRace(live.id,'poll'); } catch { live.state=null; }
-              if (cancelled) return resolve();
+              live.pending = stepRace(live.id,live.spectator?'watch':'poll')
+                .then(state=>{live.state=state;}).catch(()=>{live.state=null;})
+                .finally(()=>{live.pending=null;});
             }
             controller.enqueue(sequence[index % sequence.length]);
             const state=live?.state;
@@ -59,7 +60,7 @@ function animate(nocolor, live) {
               if (state.winner) controller.enqueue(encoder.encode(row(23,'Winner: '+state.winner.slice(0,6))));
             }
             index++;
-            nextFrameAt += duration;
+            nextFrameAt = Math.max(performance.now(),nextFrameAt + duration);
           }
           resolve();
         }, Math.max(0, nextFrameAt - performance.now()));
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
       if (!await rateLimit('e40:curl:'+ip,settings.starts,60)) return res.writeHead(429,headers).end('Race limit reached.\n');
       const id=identity(ip,newTicket());
       const state=await stepRace(id,'join');
-      if (state) live={id,state};
+      live={id,state,spectator:state===null};
     } catch { /* Offline animation still works. */ }
   }
   res.writeHead(200, headers);

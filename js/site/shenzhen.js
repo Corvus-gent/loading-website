@@ -11,3 +11,18 @@ if (clock) {
   }
   draw();
 }
+
+const switcher = globalThis.document?.querySelector('[data-train-switch]');
+if (switcher && !document.querySelector('#train')) {
+  const enabled = document.documentElement.dataset.train === 'on';
+  switcher.hidden = false;
+  switcher.setAttribute('aria-pressed',String(enabled));
+  document.querySelector('[data-train-motto]').hidden = !enabled;
+  switcher.onclick = () => {
+    const value = enabled ? '0' : '1';
+    try { localStorage.setItem('corvus.train',value); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set('train',value);
+    location.replace(url);
+  };
+}

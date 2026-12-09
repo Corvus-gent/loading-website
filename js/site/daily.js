@@ -17,6 +17,7 @@ if (raceLink) {
   let warmImage;
   let arm;
   function warm() {
+    try { if (localStorage.getItem('corvus.train') === '1') return; } catch {}
     const network = navigator.connection;
     if (arm || document.hidden || network?.saveData ||
         ['slow-2g', '2g'].includes(network?.effectiveType)) return;
