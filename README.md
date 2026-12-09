@@ -118,3 +118,21 @@ Node generates the frame data. Pillow draws it, and one Rust worker compresses a
 Each new GIF input is encoded with Pillow, Python LZW and, when available, Rust LZW. The build minimizes bytes first, then measured encoding time for ties. A SHA-256-checked local cache under `.runtime/middenstrook` reuses verified GIFs for matching frames, fonts, renderer, codec and runtime. The public GIF can be cached for five minutes. Each warm streaming function lazily caches the encoded ANSI frames separately for color and monochrome.
 
 The Middenstrook compatibility workflow exercises Chromium, Firefox and WebKit on Linux, macOS and Windows at six viewport sizes. These are browser-engine tests, not physical-device benchmarks.
+
+On Daily, qualifying link intent is randomly split 90% warm / 10% control for visitors eligible for analytics. Each Daily page assigns once. Other visitors retain ordinary intent warming. Only the two fixed arm names travel in a fragment, removed on arrival. The EU PostHog event `middenstrook_cache` carries intent/view, arm, cache classification and time until decode observation. Direct visits are a separate cohort. No visitor identifier is added. Compare seven-day totals in PostHog SQL:
+
+```sql
+SELECT properties.arm AS arm,
+       countIf(properties.stage = 'intent') AS intents,
+       countIf(properties.stage = 'view') AS views,
+       countIf(properties.result = 'hit') AS hits,
+       countIf(properties.result = 'transfer') AS transfers,
+       countIf(properties.result = 'unknown') AS unknowns,
+       round(100 * hits / nullIf(hits + transfers, 0), 1) AS hit_pct,
+       quantileIf(0.5)(toFloat64OrNull(toString(properties.ready_ms)), properties.stage = 'view') AS median_ready_ms
+FROM events
+WHERE event = 'middenstrook_cache' AND timestamp >= now() - INTERVAL 7 DAY
+GROUP BY arm
+```
+
+Compare hit rate and median ready time between warm and control. Report unknowns beside the rate. Intent and view totals are aggregate counts, so their difference is not an exact count of wasted downloads.

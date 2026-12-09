@@ -1,3 +1,6 @@
+import { analyticsAllowed } from '../analytics-consent.js';
+import { raceMetric } from './middenstrook-metrics.js';
+
 function revealSection(hash){
  for(let node=document.getElementById(hash.slice(1));node;node=node.parentElement){
   if(node.tagName==='DETAILS')node.open=true;
@@ -12,10 +15,18 @@ const raceLink = document.querySelector('[data-warm-middenstrook]');
 if (raceLink) {
   let timer;
   let warmImage;
+  let arm;
   function warm() {
     const network = navigator.connection;
-    if (warmImage || document.hidden || network?.saveData ||
+    if (arm || document.hidden || network?.saveData ||
         ['slow-2g', '2g'].includes(network?.effectiveType)) return;
+    arm = 'warm';
+    if (analyticsAllowed()) {
+      arm = Math.random() < 0.1 ? 'control' : 'warm';
+      raceLink.hash = 'e40-' + arm;
+      raceMetric({stage:'intent', arm});
+    }
+    if (arm === 'control') return;
     warmImage = new Image();
     warmImage.fetchPriority = 'low';
     warmImage.src = '/middenstrook.gif';

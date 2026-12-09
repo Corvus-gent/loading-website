@@ -193,7 +193,7 @@ async function build(){
   if(id==='daily'){
    const live=`<section class="daily-group" id="live" aria-labelledby="daily-live"><h2 id="daily-live">Live &amp; now</h2><p>Gabe streams builds, hackathons and interviews. When nothing is live, the latest cuts and the weekly focus are here.</p><ul class="daily-links"><li><a href="/live/">the live room</a><p>Streams, the latest cuts and how to join the edit.</p></li><li><a href="/now/">right now</a><p>What Gabe is focused on this week.</p></li><li><a href="https://stats.corvus.gent">public stats</a><p>Traffic and service health, in the open.</p></li></ul></section>`;
    const content=`<p class="site-eyebrow">corvus / daily</p><h1>${title}</h1><p class="site-lead">${description}</p><a class="site-button" href="/games/">Play today →</a>${live}${dailySections(choices)}`;
-   const html=page(title,description,content,{scripts:'<script type="module" src="/js/site/daily.js?v=20261209e40"></script>'}).replace('<main class="site-page">','<main class="site-page daily-page">');
+   const html=page(title,description,content,{scripts:'<script type="module" src="/js/site/daily.js?v=20261209e40ab1"></script>'}).replace('<main class="site-page">','<main class="site-page daily-page">');
    await write('daily/index.html',html);
    continue;
   }
