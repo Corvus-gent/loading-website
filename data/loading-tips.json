@@ -1,134 +1,335 @@
-[
-  {
-    "id": "frames",
-    "group": "road",
-    "text": "The 69 Middenstrook frames feed both the GIF builder and the curl stream.",
-    "source": "https://github.com/Corvus-gent/loading-website/pull/238"
+{
+  "review": "needs review",
+  "facts": {
+    "frames": 69,
+    "before": 0.842,
+    "after": 0.454,
+    "bytes": 30242,
+    "old": 89745,
+    "speed": 139,
+    "table": 14,
+    "time": "11:46",
+    "elapsed": "4′20″",
+    "agents": "curl, wget, HTTPie, Python, Go, Node, Postman, Insomnia, PowerShell",
+    "wasm": 7,
+    "region": "fra1",
+    "messages": 4,
+    "tokens": 96,
+    "calls": 50,
+    "commit": "342d67c",
+    "configs": 8,
+    "entries": 121,
+    "files": 2105,
+    "pages": 223
   },
-  {
-    "id": "rust",
-    "group": "road",
-    "text": "With Rust already compiled, the median GIF rebuild fell from 0.842 s to 0.454 s. The output was byte-identical.",
-    "source": "https://github.com/Corvus-gent/loading-website/pull/238"
-  },
-  {
-    "id": "bytes",
-    "group": "road",
-    "text": "The Middenstrook GIF weighs 30,242 bytes, 66% smaller than the earlier 89,745-byte version.",
-    "source": "/middenstrook.gif"
-  },
-  {
-    "id": "speed",
-    "group": "road",
-    "text": "The car in Middenstrook does 139 km/h. Only in ASCII.",
-    "source": "/middenstrook"
-  },
-  {
-    "id": "origin",
-    "group": "road",
-    "text": "Gabe remembers table 14, a Friday at 11:46, and building Middenstrook from his phone on the Aalst–Gent train.",
-    "source": ""
-  },
-  {
-    "id": "eta",
-    "group": "road",
-    "text": "Gabe’s build note clocks the first run at 4′20″. His mid-build check-in was one word: “eta”.",
-    "source": ""
-  },
-  {
-    "id": "curl",
-    "group": "site",
-    "text": "Try curl https://corvus.gent. The homepage answers terminals too.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/middleware.js"
-  },
-  {
-    "id": "agents",
-    "group": "site",
-    "text": "The server recognises curl, wget, HTTPie, Python, Go, Node, Postman, Insomnia and PowerShell clients.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/middleware.js"
-  },
-  {
-    "id": "wasm-engine",
-    "group": "cube",
-    "text": "The 6 Cube has a Rust engine compiled to WebAssembly and a JavaScript implementation.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/engine/src/lib.rs"
-  },
-  {
-    "id": "wasm-count",
-    "group": "cube",
-    "text": "The site ships 7 WebAssembly modules.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/the6cube/engine.wasm"
-  },
-  {
-    "id": "prolog",
-    "group": "cube",
-    "text": "The 6 Cube oracle reasons in your browser using Tau Prolog.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/the6cube/oracle.pl"
-  },
-  {
-    "id": "wilson",
-    "group": "cube",
-    "text": "The 6 Cube gets its Wilson score intervals from C++ compiled to WebAssembly, without the standard library.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/stats-cpp/wilson.cpp"
-  },
-  {
-    "id": "bqn",
-    "group": "site",
-    "text": "Some Corvus statistics are double-checked in BQN, an array language in the APL family.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/bqn/stats.bqn"
-  },
-  {
-    "id": "region",
-    "group": "site",
-    "text": "The Vercel functions are configured for Frankfurt (fra1). Static files can come from the CDN.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/vercel.json"
-  },
-  {
-    "id": "privacy",
-    "group": "site",
-    "text": "PostHog counting uses EU ingestion and keeps analytics state in memory, without analytics cookies or localStorage.",
-    "source": "/privacy/"
-  },
-  {
-    "id": "budget",
-    "group": "road",
-    "text": "Diogenes × Gabe Flyweight allows four messages of context and 96 completion tokens per model call.",
-    "source": "/middenstrook#black-box"
-  },
-  {
-    "id": "calls",
-    "group": "road",
-    "text": "Redis caps Flyweight at 50 model attempts per 24-hour budget window.",
-    "source": "/middenstrook#black-box"
-  },
-  {
-    "id": "fallback",
-    "group": "road",
-    "text": "Diogenes can answer from a script. That reply uses zero model calls and incurs zero inference cost.",
-    "source": "/middenstrook#diogenes"
-  },
-  {
-    "id": "og",
-    "group": "site",
-    "text": "Satori and Sharp draw share images in code.",
-    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/api/_og/render.js"
-  },
-  {
-    "id": "tests",
-    "group": "site",
-    "text": "At commit 342d67c, Corvus had 8 Playwright configs and 121 top-level entries in its tests folder.",
-    "source": "https://github.com/Corvus-gent/loading-website/tree/342d67c/tests"
-  },
-  {
-    "id": "files",
-    "group": "site",
-    "text": "At commit 342d67c, the repo held 2,105 files, including 223 HTML pages.",
-    "source": "https://github.com/Corvus-gent/loading-website/tree/342d67c"
-  },
-  {
-    "id": "nevermore",
-    "group": "site",
-    "text": "Visit /nevermore. Quoth the crow.",
-    "source": "/nevermore"
-  }
-]
+  "tips": [
+    {
+      "id": "frames",
+      "group": "road",
+      "source": "https://github.com/Corvus-gent/loading-website/pull/238",
+      "translations": {
+        "en": "The {frames} Middenstrook frames feed both the GIF builder and the curl stream.",
+        "nl": "Dezelfde {frames} frames voeden de GIF en curl.",
+        "fr": "Les mêmes {frames} images alimentent le GIF et curl.",
+        "es": "Los mismos {frames} fotogramas alimentan el GIF y curl.",
+        "pt": "Os mesmos {frames} fotogramas alimentam o GIF e o curl.",
+        "de": "Dieselben {frames} Bilder speisen GIF und curl.",
+        "zh": "GIF 和 curl 共用 {frames} 帧。"
+      }
+    },
+    {
+      "id": "rust",
+      "group": "road",
+      "source": "https://github.com/Corvus-gent/loading-website/pull/238",
+      "translations": {
+        "en": "With Rust already compiled, the median GIF rebuild fell from {before} s to {after} s. The output was byte-identical.",
+        "nl": "Met Rust ging de bouwtijd van {before} naar {after} s. Elk byte bleef gelijk.",
+        "fr": "Avec Rust, la compilation passe de {before} à {after} s, à l’octet près.",
+        "es": "Rust redujo la generación de {before} a {after} s con idénticos bytes.",
+        "pt": "Com Rust, gerar o GIF passou de {before} para {after} s com bytes idênticos.",
+        "de": "Mit Rust sank die Bauzeit von {before} auf {after} s bei identischen Bytes.",
+        "zh": "Rust 将生成时间从 {before} 秒缩至 {after} 秒，字节完全相同。"
+      }
+    },
+    {
+      "id": "bytes",
+      "group": "road",
+      "source": "/middenstrook.gif",
+      "translations": {
+        "en": "The Middenstrook GIF weighs {bytes} bytes, {saving}% smaller than the earlier {old}-byte version.",
+        "nl": "De GIF telt {bytes} bytes, {saving}% kleiner.",
+        "fr": "Le GIF pèse {bytes} octets, soit {saving} % de moins.",
+        "es": "El GIF pesa {bytes} bytes, un {saving}% menos.",
+        "pt": "O GIF tem {bytes} bytes, menos {saving}%.",
+        "de": "Das GIF umfasst {bytes} Bytes, {saving}% weniger.",
+        "zh": "GIF 大小为 {bytes} 字节，缩小了 {saving}%。"
+      }
+    },
+    {
+      "id": "speed",
+      "group": "road",
+      "source": "/middenstrook",
+      "translations": {
+        "en": "The car in Middenstrook does {speed} km/h. Only in ASCII.",
+        "nl": "De BYD rijdt {speed} km/u in ASCII.",
+        "fr": "La BYD roule à {speed} km/h en ASCII.",
+        "es": "El BYD va a {speed} km/h en ASCII.",
+        "pt": "O BYD vai a {speed} km/h em ASCII.",
+        "de": "Der BYD fährt in ASCII {speed} km/h.",
+        "zh": "ASCII 世界里，比亚迪的时速是 {speed} 公里。"
+      }
+    },
+    {
+      "id": "origin",
+      "group": "road",
+      "source": "https://github.com/Corvus-gent/loading-website/pull/238",
+      "translations": {
+        "en": "Gabe remembers table {table}, a Friday at {time}, and building Middenstrook from his phone on the Aalst–Gent train.",
+        "nl": "Tafel {table}, vrijdag {time}. Gabe bouwde dit op zijn gsm in de trein Aalst–Gent.",
+        "fr": "Table {table}, vendredi à {time}. Gabe l’a créé sur son téléphone dans le train Alost–Gand.",
+        "es": "Mesa {table}, viernes a las {time}. Gabe lo creó en su móvil en el tren Aalst–Gante.",
+        "pt": "Mesa {table}, sexta às {time}. Gabe criou isto no telemóvel no comboio Aalst–Gante.",
+        "de": "Tisch {table}, Freitag um {time}. Gabe baute es am Handy im Zug Aalst–Gent.",
+        "zh": "周五 {time}，{table} 号桌。Gabe 在阿尔斯特至根特的火车上用手机完成了制作。"
+      }
+    },
+    {
+      "id": "eta",
+      "group": "road",
+      "source": "https://github.com/Corvus-gent/loading-website/pull/238",
+      "translations": {
+        "en": "Gabe’s build note clocks the first run at {elapsed}. His mid-build check-in was one word: “eta”.",
+        "nl": "De eerste bouw duurde {elapsed}. Gabe stuurde alleen ‘eta’.",
+        "fr": "Le premier essai a pris {elapsed}. Gabe a seulement écrit « eta ».",
+        "es": "La primera ejecución tardó {elapsed}. Gabe solo escribió «eta».",
+        "pt": "A primeira execução demorou {elapsed}. Gabe só escreveu «eta».",
+        "de": "Der erste Lauf dauerte {elapsed}. Gabe schrieb nur „eta“.",
+        "zh": "首次构建耗时 {elapsed}。Gabe 中途只发了个“eta”。"
+      }
+    },
+    {
+      "id": "curl",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/middleware.js",
+      "translations": {
+        "en": "Try curl https://corvus.gent. The homepage answers terminals too.",
+        "nl": "Probeer curl https://corvus.gent in je terminal.",
+        "fr": "Essayez curl https://corvus.gent dans un terminal.",
+        "es": "Prueba curl https://corvus.gent en tu terminal.",
+        "pt": "Experimenta curl https://corvus.gent no terminal.",
+        "de": "Probiere curl https://corvus.gent im Terminal.",
+        "zh": "在终端试试 curl https://corvus.gent。"
+      }
+    },
+    {
+      "id": "agents",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/middleware.js",
+      "translations": {
+        "en": "The server recognises curl, wget, HTTPie, Python, Go, Node, Postman, Insomnia and PowerShell clients.",
+        "nl": "De server herkent onder meer {agents}.",
+        "fr": "Le serveur reconnaît notamment {agents}.",
+        "es": "El servidor reconoce {agents}.",
+        "pt": "O servidor reconhece {agents}.",
+        "de": "Der Server erkennt {agents}.",
+        "zh": "服务器可识别 {agents}。"
+      }
+    },
+    {
+      "id": "wasm-engine",
+      "group": "cube",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/engine/src/lib.rs",
+      "translations": {
+        "en": "The 6 Cube has a Rust engine compiled to WebAssembly and a JavaScript implementation.",
+        "nl": "De Cube-engine bestaat in Rust/WebAssembly en JavaScript.",
+        "fr": "Le moteur du Cube existe en Rust/WebAssembly et en JavaScript.",
+        "es": "El motor de Cube existe en Rust/WebAssembly y JavaScript.",
+        "pt": "O motor do Cube existe em Rust/WebAssembly e JavaScript.",
+        "de": "Die Cube-Engine gibt es in Rust/WebAssembly und JavaScript.",
+        "zh": "Cube 引擎有 Rust/WebAssembly 和 JavaScript 两种实现。"
+      }
+    },
+    {
+      "id": "wasm-count",
+      "group": "cube",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/the6cube/engine.wasm",
+      "translations": {
+        "en": "The site ships {wasm} WebAssembly modules.",
+        "nl": "De site bevat {wasm} WebAssembly-modules.",
+        "fr": "Le site fournit {wasm} modules WebAssembly.",
+        "es": "El sitio incluye {wasm} módulos WebAssembly.",
+        "pt": "O site inclui {wasm} módulos WebAssembly.",
+        "de": "Die Website enthält {wasm} WebAssembly-Module.",
+        "zh": "网站包含 {wasm} 个 WebAssembly 模块。"
+      }
+    },
+    {
+      "id": "prolog",
+      "group": "cube",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/the6cube/oracle.pl",
+      "translations": {
+        "en": "The 6 Cube oracle reasons in your browser using Tau Prolog.",
+        "nl": "Het Cube-orakel gebruikt Tau Prolog in je browser.",
+        "fr": "L’oracle du Cube utilise Tau Prolog dans votre navigateur.",
+        "es": "El oráculo de Cube usa Tau Prolog en tu navegador.",
+        "pt": "O oráculo do Cube usa Tau Prolog no navegador.",
+        "de": "Das Cube-Orakel nutzt Tau Prolog im Browser.",
+        "zh": "Cube 的预测器在浏览器中使用 Tau Prolog。"
+      }
+    },
+    {
+      "id": "wilson",
+      "group": "cube",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/stats-cpp/wilson.cpp",
+      "translations": {
+        "en": "The 6 Cube gets its Wilson score intervals from C++ compiled to WebAssembly, without the standard library.",
+        "nl": "C++ berekent Wilson-intervallen in WebAssembly zonder standaardbibliotheek.",
+        "fr": "Du C++ compilé en WebAssembly calcule les intervalles de Wilson sans bibliothèque standard.",
+        "es": "C++ compilado a WebAssembly calcula intervalos de Wilson sin biblioteca estándar.",
+        "pt": "C++ compilado para WebAssembly calcula intervalos de Wilson sem biblioteca padrão.",
+        "de": "C++ berechnet Wilson-Intervalle in WebAssembly ohne Standardbibliothek.",
+        "zh": "C++ 编译为 WebAssembly，无需标准库即可计算 Wilson 区间。"
+      }
+    },
+    {
+      "id": "bqn",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/bqn/stats.bqn",
+      "translations": {
+        "en": "Some Corvus statistics are double-checked in BQN, an array language in the APL family.",
+        "nl": "BQN, een taal uit de APL-familie, controleert enkele statistieken.",
+        "fr": "BQN, un langage de la famille APL, vérifie certaines statistiques.",
+        "es": "BQN, de la familia APL, verifica algunas estadísticas.",
+        "pt": "BQN, da família APL, verifica algumas estatísticas.",
+        "de": "BQN aus der APL-Familie prüft einige Statistiken nach.",
+        "zh": "部分统计结果由 APL 家族的 BQN 语言复核。"
+      }
+    },
+    {
+      "id": "region",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/vercel.json",
+      "translations": {
+        "en": "The Vercel functions are configured for Frankfurt ({region}). Static files can come from the CDN.",
+        "nl": "Vercel-functies draaien in Frankfurt ({region}).",
+        "fr": "Les fonctions Vercel tournent à Francfort ({region}).",
+        "es": "Las funciones Vercel se ejecutan en Fráncfort ({region}).",
+        "pt": "As funções Vercel correm em Frankfurt ({region}).",
+        "de": "Die Vercel-Funktionen laufen in Frankfurt ({region}).",
+        "zh": "Vercel 函数在法兰克福（{region}）运行。"
+      }
+    },
+    {
+      "id": "privacy",
+      "group": "site",
+      "source": "/privacy/",
+      "translations": {
+        "en": "PostHog counting uses EU ingestion and keeps analytics state in memory, without analytics cookies or localStorage.",
+        "nl": "PostHog verwerkt in de EU en bewaart de analyticsstatus alleen in het geheugen.",
+        "fr": "PostHog traite les données dans l’UE et garde son état en mémoire.",
+        "es": "PostHog recibe datos en la UE y guarda su estado en memoria.",
+        "pt": "O PostHog recebe dados na UE e guarda o estado em memória.",
+        "de": "PostHog verarbeitet Daten in der EU und hält den Zustand im Speicher.",
+        "zh": "PostHog 在欧盟接收数据，分析状态仅保存在内存中。"
+      }
+    },
+    {
+      "id": "budget",
+      "group": "road",
+      "source": "/middenstrook#black-box",
+      "translations": {
+        "en": "Diogenes × Gabe Flyweight allows {messages} messages of context and {tokens} completion tokens per model call.",
+        "nl": "Flyweight gebruikt {messages} berichten context en maximaal {tokens} antwoordtokens.",
+        "fr": "Flyweight utilise {messages} messages de contexte et jusqu’à {tokens} jetons en sortie.",
+        "es": "Flyweight usa {messages} mensajes de contexto y hasta {tokens} tokens de salida.",
+        "pt": "O Flyweight usa {messages} mensagens de contexto e até {tokens} tokens de saída.",
+        "de": "Flyweight nutzt {messages} Kontextnachrichten und bis zu {tokens} Antworttokens.",
+        "zh": "Flyweight 使用 {messages} 条上下文消息，回复最多 {tokens} 个词元。"
+      }
+    },
+    {
+      "id": "calls",
+      "group": "road",
+      "source": "/middenstrook#black-box",
+      "translations": {
+        "en": "Redis caps Flyweight at {calls} model attempts per day.",
+        "nl": "Redis begrenst Flyweight op {calls} modeloproepen per dag.",
+        "fr": "Redis limite Flyweight à {calls} appels de modèle par jour.",
+        "es": "Redis limita Flyweight a {calls} llamadas al modelo por día.",
+        "pt": "O Redis limita o Flyweight a {calls} chamadas ao modelo por dia.",
+        "de": "Redis begrenzt Flyweight auf {calls} Modellaufrufe pro Tag.",
+        "zh": "Redis 将 Flyweight 的每日模型调用限制为 {calls} 次。"
+      }
+    },
+    {
+      "id": "fallback",
+      "group": "road",
+      "source": "/middenstrook#diogenes",
+      "translations": {
+        "en": "Diogenes can answer from a script. That reply uses zero model calls and incurs zero inference cost.",
+        "nl": "Een scriptantwoord van Diogenes kost geen modeloproep.",
+        "fr": "Une réponse scriptée de Diogène ne nécessite aucun appel au modèle.",
+        "es": "Una respuesta predefinida de Diógenes no usa el modelo.",
+        "pt": "Uma resposta predefinida de Diógenes dispensa o modelo.",
+        "de": "Eine Skriptantwort von Diogenes braucht keinen Modellaufruf.",
+        "zh": "第欧根尼的脚本回复无需调用模型。"
+      }
+    },
+    {
+      "id": "og",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/api/_og/render.js",
+      "translations": {
+        "en": "Satori and Sharp draw share images in code.",
+        "nl": "Satori en Sharp tekenen de deelafbeeldingen.",
+        "fr": "Satori et Sharp dessinent les aperçus de partage.",
+        "es": "Satori y Sharp dibujan las imágenes para compartir.",
+        "pt": "Satori e Sharp desenham as imagens de partilha.",
+        "de": "Satori und Sharp zeichnen die Vorschaubilder.",
+        "zh": "分享预览图由 Satori 和 Sharp 绘制。"
+      }
+    },
+    {
+      "id": "tests",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/tree/342d67c/tests",
+      "translations": {
+        "en": "At commit {commit}, Corvus had {configs} Playwright configs and {entries} top-level entries in its tests folder.",
+        "nl": "Bij {commit} waren er {configs} Playwright-configs en {entries} items direct onder tests/.",
+        "fr": "Au commit {commit}, il y avait {configs} configurations Playwright et {entries} entrées directement dans tests/.",
+        "es": "En {commit} había {configs} configuraciones Playwright y {entries} entradas directas en tests/.",
+        "pt": "Em {commit} havia {configs} configurações Playwright e {entries} entradas diretas em tests/.",
+        "de": "Bei {commit} gab es {configs} Playwright-Konfigurationen und {entries} direkte Einträge in tests/.",
+        "zh": "在 {commit} 版本中有 {configs} 份 Playwright 配置，tests/ 顶层有 {entries} 个条目。"
+      }
+    },
+    {
+      "id": "files",
+      "group": "site",
+      "source": "https://github.com/Corvus-gent/loading-website/tree/342d67c",
+      "translations": {
+        "en": "At commit {commit}, the repo held {files} files, including {pages} HTML pages.",
+        "nl": "Bij {commit} bevatte de repo {files} bestanden, waaronder {pages} HTML-pagina’s.",
+        "fr": "Au commit {commit}, le dépôt contenait {files} fichiers dont {pages} pages HTML.",
+        "es": "En {commit} había {files} archivos, incluidas {pages} páginas HTML.",
+        "pt": "Em {commit} havia {files} ficheiros, incluindo {pages} páginas HTML.",
+        "de": "Bei {commit} enthielt das Repo {files} Dateien, darunter {pages} HTML-Seiten.",
+        "zh": "在 {commit} 版本中，仓库含 {files} 个文件，其中 {pages} 个为 HTML 页面。"
+      }
+    },
+    {
+      "id": "nevermore",
+      "group": "site",
+      "source": "/nevermore",
+      "translations": {
+        "en": "Visit /nevermore. Quoth the crow.",
+        "nl": "Bezoek /nevermore. Zo sprak de kraai.",
+        "fr": "Visitez /nevermore. Ainsi parla la corneille.",
+        "es": "Visita /nevermore. Así habló el cuervo.",
+        "pt": "Visita /nevermore. Assim falou o corvo.",
+        "de": "Besuche /nevermore. So sprach die Krähe.",
+        "zh": "去看看 /nevermore。乌鸦如是说。"
+      }
+    }
+  ]
+}
