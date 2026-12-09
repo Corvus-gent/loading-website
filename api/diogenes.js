@@ -27,7 +27,6 @@ export function createHandler({send = fetch, count = budget, limit = rateLimit, 
     let used;
     let attempted = false;
     async function answer(reply, mode, usage) {
-      if (!flyweight) return res.status(200).json({reply, mode});
       if (used == null) try { used = await count(); } catch { used = null; }
       const completion = usage?.completion_tokens ?? (attempted ? null : 0);
       return res.status(200).json({reply, mode, xray:{

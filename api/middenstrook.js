@@ -55,7 +55,7 @@ function animate(nocolor, live) {
               const cars=state.cars.filter(c=>c.id!==state.self);
               const row=(n,text)=>'\x1b['+n+';1H'+text.padEnd(78);
               if (cars.length && index % sequence.length >= 11 && index % sequence.length < 54) {
-                controller.enqueue(encoder.encode(cars.map((c,i)=>'\x1b['+(7+i)+';'+(c.lane===2?34:52)+'H['+c.id.slice(0,4)+']').join('')));
+                controller.enqueue(encoder.encode(cars.map((c,i)=>'\x1b['+(7+i)+';'+(c.lane===2?34:52)+'H[BYD:'+c.id.slice(0,4)+']').join('')));
               }
               if (state.winner) controller.enqueue(encoder.encode(row(23,'Winner: '+state.winner.slice(0,6))));
             }
