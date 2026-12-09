@@ -11,7 +11,16 @@ const headers = {
 const encoder = new TextEncoder();
 const duration = 1000 / fps;
 
+// One immutable set per color mode per warm function instance.
+const encoded = new Map();
 function animate(nocolor) {
+  if (!encoded.has(nocolor)) {
+    encoded.set(nocolor, frames.map(frame => {
+      const text = nocolor ? stripColors(frame) : frame;
+      return encoder.encode('\x1b[H' + text.replaceAll('\n', '\r\n'));
+    }));
+  }
+  const sequence = encoded.get(nocolor);
   let index = 0;
   let timer;
   let resolvePull;
@@ -29,9 +38,7 @@ function animate(nocolor) {
             controller.enqueue(encoder.encode('\r\n#jointhearmy  →  corvus.gent\x1b[?25h'));
             controller.close();
           } else {
-            const frame = frames[index % frames.length];
-            const text = nocolor ? stripColors(frame) : frame;
-            controller.enqueue(encoder.encode('\x1b[H' + text.replaceAll('\n', '\r\n')));
+            controller.enqueue(sequence[index % sequence.length]);
             index++;
             nextFrameAt += duration;
           }

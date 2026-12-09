@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { columns, fps, frames, rows } from '../lib/middenstrook/frames.mjs';
 
 const root = new URL('../', import.meta.url);
-const result = spawnSync('python3', [
+const result = spawnSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), [
   '-B',
   fileURLToPath(new URL('tools/render-middenstrook-gif.py', root)),
   fileURLToPath(new URL('public/middenstrook.gif', root)),

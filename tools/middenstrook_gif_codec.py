@@ -7,6 +7,59 @@ from subprocess import PIPE, Popen
 from PIL import Image, ImageChops
 
 
+def python_lzw(pixels, minimum_bits):
+    """Emit GIF LZW codes in least-significant-bit order."""
+    clear = 1 << minimum_bits
+    first = clear + 2
+    table = {}
+    next_code = first
+    bits = minimum_bits + 1
+    pending = 0
+    used = 0
+    output = bytearray()
+
+    def emit(code):
+        nonlocal pending, used
+        pending |= code << used
+        used += bits
+        while used >= 8:
+            output.append(pending & 255)
+            pending >>= 8
+            used -= 8
+
+    emit(clear)
+    prefix = pixels[0]
+    for pixel in pixels[1:]:
+        key = (prefix << 8) | pixel
+        match = table.get(key)
+        if match is not None:
+            prefix = match
+            continue
+        emit(prefix)
+        if next_code > (1 << bits) - 1 and bits < 12:
+            bits += 1
+        if next_code == 4096:
+            emit(clear)
+            table.clear()
+            next_code = first
+            bits = minimum_bits + 1
+        else:
+            table[key] = next_code
+            next_code += 1
+        prefix = pixel
+
+    emit(prefix)
+    if next_code > (1 << bits) - 1 and bits < 12:
+        bits += 1
+    emit(clear + 1)
+    if used:
+        output.append(pending)
+    return bytes([minimum_bits]) + b"".join(
+        bytes([len(block)]) + block for start in range(0, len(output), 255)
+        if (block := output[start:start + 255])
+    ) + b"\0"
+
+
 def encode_gif(frames, durations, *, palette, cell, scanline_period, margin):
     manifest = Path(__file__).with_name("middenstrook-lzw") / "Cargo.toml"
     with Popen(["cargo", "run", "--quiet", "--release", "--locked", "--manifest-path", str(manifest)],

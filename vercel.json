@@ -1297,6 +1297,7 @@
     }
   },
   "headers": [
+    {"source": "/middenstrook.gif", "headers": [{"key": "Cache-Control", "value": "public, max-age=300, must-revalidate"}]},
     {"source": "/middenstrook", "headers": [{"key": "Vary", "value": "User-Agent"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
