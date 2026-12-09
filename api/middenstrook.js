@@ -2,6 +2,8 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fps, frames, stripColors } from '../lib/middenstrook/frames.mjs';
 
+import {dailyIPHash,rateLimit} from './_privacy.js';
+import {identity,newTicket,settings,stepRace} from '../lib/race/room.js';
 const headers = {
   'Content-Type': 'text/plain; charset=utf-8',
   'Cache-Control': 'no-cache, no-store, no-transform',
@@ -13,7 +15,7 @@ const duration = 1000 / fps;
 
 // One immutable set per color mode per warm function instance.
 const encoded = new Map();
-function animate(nocolor) {
+function animate(nocolor, live) {
   if (!encoded.has(nocolor)) {
     encoded.set(nocolor, frames.map(frame => {
       const text = nocolor ? stripColors(frame) : frame;
@@ -22,8 +24,10 @@ function animate(nocolor) {
   }
   const sequence = encoded.get(nocolor);
   let index = 0;
-  let timer;
+  let timer, cancelled=false;
   let resolvePull;
+  let lastPoll = -Infinity;
+  const started = performance.now();
   let nextFrameAt = performance.now();
 
   return new ReadableStream({
@@ -33,12 +37,27 @@ function animate(nocolor) {
     pull(controller) {
       return new Promise(resolve => {
         resolvePull = resolve;
-        timer = setTimeout(() => {
-          if (index === frames.length * 2) {
-            controller.enqueue(encoder.encode('\r\n#jointhearmy  →  corvus.gent\x1b[?25h'));
+        timer = setTimeout(async () => {
+          if (cancelled) return resolve();
+          if (index === frames.length * 2 || performance.now()-started >= settings.duration) {
+            controller.enqueue(encoder.encode('\x1b[24;1H#jointhearmy  →  corvus.gent\x1b[?25h'));
             controller.close();
           } else {
+            if (live && performance.now()-lastPoll >= settings.tick) {
+              lastPoll=performance.now();
+              try { live.state = await stepRace(live.id,'poll'); } catch { live.state=null; }
+              if (cancelled) return resolve();
+            }
             controller.enqueue(sequence[index % sequence.length]);
+            const state=live?.state;
+            if (state) {
+              const cars=state.cars.filter(c=>c.id!==state.self);
+              const row=(n,text)=>'\x1b['+n+';1H'+text.padEnd(78);
+              if (cars.length && index % sequence.length >= 11 && index % sequence.length < 54) {
+                controller.enqueue(encoder.encode(cars.map((c,i)=>'\x1b['+(7+i)+';'+(c.lane===2?34:52)+'H['+c.id.slice(0,4)+']').join('')));
+              }
+              if (state.winner) controller.enqueue(encoder.encode(row(23,'Winner: '+state.winner.slice(0,6))));
+            }
             index++;
             nextFrameAt += duration;
           }
@@ -47,6 +66,7 @@ function animate(nocolor) {
       });
     },
     cancel() {
+      cancelled=true;
       clearTimeout(timer);
       resolvePull?.();
     },
@@ -58,6 +78,16 @@ export default async function handler(req, res) {
     res.writeHead(405, { ...headers, Allow: 'GET, HEAD' }).end();
     return;
   }
+  let live;
+  if (req.method==='GET') {
+    try {
+      const ip=dailyIPHash(req,'e40');
+      if (!await rateLimit('e40:curl:'+ip,settings.starts,60)) return res.writeHead(429,headers).end('Race limit reached.\n');
+      const id=identity(ip,newTicket());
+      const state=await stepRace(id,'join');
+      if (state) live={id,state};
+    } catch { /* Offline animation still works. */ }
+  }
   res.writeHead(200, headers);
   if (req.method === 'HEAD') {
     res.end();
@@ -67,7 +97,7 @@ export default async function handler(req, res) {
   const url = new URL(req.url, 'https://corvus.gent');
   const nocolor = url.searchParams.has('nocolor') || Boolean(process.env.NO_COLOR);
   try {
-    await pipeline(Readable.fromWeb(animate(nocolor)), res);
+    await pipeline(Readable.fromWeb(animate(nocolor,live)), res);
   } catch (error) {
     if (error.code !== 'ERR_STREAM_PREMATURE_CLOSE') throw error;
   }
