@@ -11,3 +11,9 @@
 **Flyweight** is de naam van dit chatprofiel. Zonder ingestelde modelnaam of werkende sleutel geeft JavaScript op Vercel een scripted antwoord. Voor inference gebruikt de server een expliciet ingestelde `DIOGENES_FLYWEIGHT_MODEL` met OpenAI Chat Completions en `max_completion_tokens`. Kies een model dat deze parameter ondersteunt. Redis begrenst deze variant tot 50 providerpogingen per 24 uur, elk met maximaal 96 completiontokens. Bij een limiet of providerfout is er een fallback. Rust comprimeert de GIF tijdens de build.
 
 Start met `npm run build:middenstrook-gif` en `npm run test:diogenes`. Controleer op productie het veld `mode` van een chatantwoord. Alleen `llm` bevestigt modelinference. Houd prompts en antwoorden buiten PostHog en de assetcache.
+
+## Volgende visuele iteratie
+
+Open `public/middenstrook.html#black-box`. De buitenkant is één gesloten terminalregel. Binnenin lees je eerst het budget, daarna de route van een vraag en tot slot de twee animatieroutes. Gebruik de cyaan hoofdlijn en magenta vertakkingen als legenda. Een mogelijke volgende stap is het pad van het laatste antwoord laten oplichten op basis van het ontvangen veld `mode`.
+
+Gebruik `api/diogenes.js` als bron voor limieten, `vercel.json` voor de regio en het GIF-bestand voor de byteclaim. Vermeld GPU, quantisatie of parameteraantal alleen wanneer het gekozen model die cijfers documenteert. Test het dossier met toetsenbord en op 320 px. Openen moet werken zonder een modelcall, extra diagramlibrary of meetevent.

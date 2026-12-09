@@ -35,6 +35,24 @@
     #dialogue { max-height: 15rem; overflow: auto; overflow-wrap: anywhere; }
     #dialogue p { margin: .65rem 0; }
     #chat-status { color: #c1cbd2; font-size: .85rem; }
+    .dossier { border-color: #32505a; padding: 0; background: #080d12; }
+    .dossier > summary { padding: 1rem; letter-spacing: .04em; }
+    .dossier > summary::marker { color: #ff69e8; }
+    .dossier-body { padding: 0 1rem 1rem; font-size: .88rem; line-height: 1.55; color: #c1cbd2; }
+    .dossier h2 { font-size: 1rem; color: #efffff; margin: 1.4rem 0 .45rem; }
+    .dossier p { margin: .4rem 0; }
+    .spec-grid, .paths { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem; }
+    .spec-grid { margin: .8rem 0; }
+    .spec-grid div, .node { background: #0c151c; padding: .7rem .85rem; border-left: 2px solid #68f8ff; }
+    .spec-grid dt { font-size: .76rem; }
+    .spec-grid dd { color: #8dff8d; font-size: 1.2rem; margin: 0; }
+    .signal { margin: .9rem 0; }
+    .signal figcaption { color: #68f8ff; margin-bottom: .35rem; }
+    .node { display: block; }
+    .node b { color: #efffff; }
+    .paths { padding-top: .6rem; }
+    .paths .node { border-left-color: #ff69e8; }
+    .dossier code { overflow-wrap: anywhere; color: #b6f5f8; }
     button:hover { color: #68f8ff; }
   </style>
 </head>
@@ -54,6 +72,41 @@
         <button type="submit" disabled>Ask</button>
       </form>
       <span id="chat-status" role="status"></span>
+    </details>
+    <details class="dossier" id="black-box">
+      <summary>Open the black box · Flyweight specs</summary>
+      <div class="dossier-body">
+        <h2>What makes this Flyweight?</h2>
+        <p>Flyweight is the chat’s weight class. It limits how much conversation reaches the model, how long one answer can run and how often the site can pay for inference.</p>
+        <dl class="spec-grid">
+          <div><dt>Conversation per model call</dt><dd>4 messages</dd></div>
+          <div><dt>Maximum per message</dt><dd>500 characters</dd></div>
+          <div><dt>Completion budget</dt><dd>96 tokens / call</dd></div>
+          <div><dt>Site-wide Flyweight budget</dt><dd>50 calls / 24 h</dd></div>
+        </dl>
+        <p>The current question counts toward the four messages. A short character prompt goes along with them. At full use the ceiling is 4,800 completion tokens per 24-hour budget window. Input tokens also contribute to the provider bill.</p>
+        <h2>Where does the answer come from?</h2>
+        <figure class="signal">
+          <figcaption>Follow one question ↓</figcaption>
+          <div class="node"><b>Browser → Vercel · Frankfurt</b><br>Opening the chat loads its JavaScript. Sending a question calls <code>POST /api/diogenes</code>. The Node.js function chooses the reply path.</div>
+          <div class="paths">
+            <div class="node"><b>↳ Scripted</b><br>JavaScript picks a built-in reply when the model configuration is missing. This path makes zero model calls.</div>
+            <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a 15-second timeout. The provider runs the model on its own infrastructure.</div>
+          </div>
+        </figure>
+        <p>The label beside each reply shows which path answered. If the provider fails, the function can return a scripted line. Per-visitor and site-wide rate limits can also ask you to try later.</p>
+        <p><b>Model internals.</b> The operator selects the provider model with <code>DIOGENES_FLYWEIGHT_MODEL</code>. Parameter count, weight precision, native context window and GPU memory depend on that model. The Corvus deployment supplies the character and the request budget. It hosts no model weights.</p>
+        <h2>How does the road reach your screen?</h2>
+        <figure class="signal">
+          <figcaption>One storyboard, two players ↓</figcaption>
+          <div class="node"><b>Node.js · 69 ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
+          <div class="paths">
+            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Python and, when available, Rust compress them at build time. The browser receives a finished 30,242-byte GIF.</div>
+            <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all 69 frames at 12 fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
+          </div>
+        </figure>
+        <p><b>Cache telemetry.</b> On Daily, eligible visitors enter a 90% warm / 10% control experiment. PostHog EU measures GIF cache outcomes and decode timing. This measurement excludes chat prompts and answers.</p>
+      </div>
     </details>
   </main>
   <script>
