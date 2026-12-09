@@ -1,5 +1,5 @@
 const PREFIX = 'corvus-middenstrook-plane-';
-const VERSION = PREFIX + '1';
+const VERSION = PREFIX + '2';
 const PLANE = '/middenstrook/plane';
 const CORE = new Map([
   [PLANE, 'text/html'],
@@ -10,7 +10,7 @@ const CORE = new Map([
 ]);
 const CAMO = new Map([
   [PLANE + '/camo.js', 'javascript'],
-  [PLANE + '/camo.pl', 'text/plain'],
+  [PLANE + '/camo-lookup.pl', 'text/plain'],
   ['/js/vendor/tau-prolog.js', 'javascript'],
 ]);
 

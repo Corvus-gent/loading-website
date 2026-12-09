@@ -1,5 +1,12 @@
 const beacons = ['crow', 'moon', 'sun', 'cloud'];
 
+async function prove(session, goal) {
+  await new Promise((success, error) => session.query(goal, {success, error}));
+  return new Promise((resolve, reject) => session.answer({
+    success: () => resolve(true), fail: () => resolve(false), error: reject, limit: reject,
+  }));
+}
+
 async function loadProlog() {
   if (window.pl) return window.pl;
   await new Promise((resolve, reject) => {
@@ -15,7 +22,7 @@ async function loadProlog() {
 export async function openCamo() {
   const [pl, response] = await Promise.all([
     loadProlog(),
-    fetch('/middenstrook/plane/camo.pl', {credentials: 'omit', redirect: 'error'}),
+    fetch('/middenstrook/plane/camo-lookup.pl', {credentials: 'omit', redirect: 'error'}),
   ]);
   if (!response.ok) throw new Error('CAMO rules unavailable');
   const session = pl.create(2000);
@@ -46,10 +53,7 @@ export async function openCamo() {
     const button = form.querySelector('button');
     button.disabled = true;
     try {
-      await new Promise((success, error) => session.query('eclipse([' + order.join(',') + ']).', {success, error}));
-      const solved = await new Promise((resolve, reject) => session.answer({
-        success: () => resolve(true), fail: () => resolve(false), error: reject, limit: reject,
-      }));
+      const solved = await prove(session, 'eclipse_lookup(' + order.join(',') + ').');
       result.textContent = solved ? 'Eclipse decoded. Signal acquired.' : 'That order breaks a clue. Try again.';
     } catch {
       result.textContent = 'The Prolog checker could not finish. Try again.';
