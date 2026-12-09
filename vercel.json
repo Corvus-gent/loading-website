@@ -489,6 +489,13 @@
   ],
   "rewrites": [
     {
+      "source": "/middenstrook",
+      "has": [{"type": "header", "key": "user-agent", "value": ".*(?:[cC][uU][rR][lL]|[wW][gG][eE][tT]|[hH][tT][tT][pP][iI][eE]).*"}],
+      "destination": "/api/middenstrook"
+    },
+    {"source": "/middenstrook", "destination": "/public/middenstrook.html"},
+    {"source": "/middenstrook.gif", "destination": "/public/middenstrook.gif"},
+    {
       "source": "/thecube",
       "destination": "https://thecut-corvus11.vercel.app/"
     },
@@ -1250,6 +1257,7 @@
     }
   ],
   "functions": {
+    "api/middenstrook.js": {"maxDuration": 30},
     "api/hackersbay.js": {
       "includeFiles": "{HACKERSBAY_LOG.md,public/hackersbay/404.html}",
       "maxDuration": 30
@@ -1289,6 +1297,7 @@
     }
   },
   "headers": [
+    {"source": "/middenstrook", "headers": [{"key": "Vary", "value": "User-Agent"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/public/nevermore/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},

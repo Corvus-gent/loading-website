@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Middenstrook · E40 Night Run</title>
+  <meta name="description" content="Gabriel, a BYD and one lane change on the E40. Watch the arcade loop or play it in a terminal.">
+  <link rel="canonical" href="https://corvus.gent/middenstrook">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Middenstrook · E40 Night Run">
+  <meta property="og:description" content="Affligem → Gent · GABE in the BYD">
+  <meta property="og:url" content="https://corvus.gent/middenstrook">
+  <meta property="og:image" content="https://corvus.gent/middenstrook.gif">
+  <meta property="og:image:type" content="image/gif">
+  <meta property="og:image:alt" content="Terminal arcade animation of Gabriel changing lanes on the E40">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Middenstrook · E40 Night Run">
+  <meta name="twitter:description" content="Affligem → Gent · GABE in the BYD">
+  <meta name="twitter:image" content="https://corvus.gent/middenstrook.gif">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 1rem; background: #05070b; color: #8dff8d; font: 1rem ui-monospace, monospace; }
+    main { width: min(100%, 50rem); }
+    img { display: block; width: 100%; height: auto; border: 1px solid #263948; }
+    .command { margin-top: 1rem; display: flex; flex-wrap: wrap; border: 1px solid #263948; }
+    input, button { font: inherit; color: inherit; background: transparent; padding: .8rem; }
+    input { flex: 1 1 19rem; min-width: 0; border: 0; font-size: clamp(.65rem, 3.2vw, 1rem); }
+    button { border: 1px solid #263948; cursor: pointer; margin: .2rem; }
+    button:hover { color: #68f8ff; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/middenstrook.gif"><img src="/middenstrook.gif" width="648" height="369" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></a>
+    <div class="command">
+      <input id="command" aria-label="Terminal command" readonly spellcheck="false" value="curl -sN https://corvus.gent/middenstrook">
+      <button id="copy" type="button" aria-live="polite">Copy</button>
+    </div>
+  </main>
+  <script>
+    const command = document.querySelector('#command');
+    const copy = document.querySelector('#copy');
+    command.addEventListener('focus', () => command.select());
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(command.value);
+        copy.textContent = 'Copied';
+      } catch {
+        command.focus();
+        copy.textContent = 'Copy selected text';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -98,3 +98,15 @@ Use the arrow keys to change the class and kit. Press Enter for your matches and
 The browser has hidden cues. Type **ayay** to get a salute from Captain Squawk, an **AYE AYE!** from the crew, and a burst of confetti. Use **↑ ↑ ↓ ↓ ← → ← → B A** for parrot rain, type **ahoy** for a one-shot sea shanty, or open the [creator with Captain Trav’s hat](https://corvus.gent/hackersbay/board?captain=trav). The [Historic Klamath’s hidden ship log](https://corvus.gent/hackersbay/klamath) traces the ferry’s history at Pier 9.
 
 The [native SwiftUI Mac app](apps/macos/) adds menu-bar Captain Squawk, mutual intro notifications, and a **Sink Luma** replay.
+
+## Middenstrook
+
+[Watch the E40 arcade loop](https://corvus.gent/middenstrook) or play it twice in a terminal:
+
+```sh
+curl -sN https://corvus.gent/middenstrook
+```
+
+With Vercel Dev running on port 3000, use `curl -sN localhost:3000/middenstrook`. Append `?nocolor` to skip color escapes while keeping cursor movement. Use HTTPS on production because the HTTP URL returns a 308 redirect.
+
+The GIF and stream use the same frames in `lib/middenstrook/frames.mjs`. To regenerate the GIF, install Python 3, Pillow, DejaVu Sans Mono and Noto Sans CJK Regular, then run `npm run build:middenstrook-gif`. Set `MIDDENSTROOK_MONO_FONT` and `MIDDENSTROOK_CJK_FONT` to the font paths if Pillow cannot find them.
