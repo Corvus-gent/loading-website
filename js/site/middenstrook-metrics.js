@@ -13,7 +13,7 @@ if (location.pathname.replace(/\/$/, '') === '/middenstrook') {
   if (match) history.replaceState(history.state, '', location.pathname + location.search);
   const image = document.querySelector('img[src="/middenstrook.gif"]');
   image?.decode().then(() => {
-    if (!analyticsAllowed()) return;
+    if (image.currentSrc !== image.src || !analyticsAllowed()) return;
     const entry = performance.getEntriesByName(image.src, 'resource').at(-1);
     let result = 'unknown';
     if (entry?.deliveryType === 'cache' || (entry?.transferSize === 0 && entry.decodedBodySize > 0)) result = 'hit';

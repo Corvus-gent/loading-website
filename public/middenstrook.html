@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preload" as="image" type="image/gif" href="/middenstrook.gif" fetchpriority="high">
+  <link rel="preload" as="image" type="image/gif" href="/middenstrook.gif" media="(prefers-reduced-motion: no-preference)" fetchpriority="high">
   <title>Middenstrook · E40 Night Run</title>
   <meta name="description" content="Gabriel, a BYD and one lane change on the E40. Watch the arcade loop or play it in a terminal.">
   <link rel="canonical" href="https://corvus.gent/middenstrook">
@@ -58,7 +58,8 @@
 </head>
 <body>
   <main>
-    <a href="/middenstrook.gif"><img src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></a>
+    <a href="/middenstrook.gif"><picture><source id="race-still" media="(prefers-reduced-motion: reduce)" srcset="/middenstrook-still.png"><img src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></picture></a>
+    <button id="motion" type="button" hidden></button>
     <div class="command">
       <input id="command" aria-label="Terminal command" readonly spellcheck="false" value="curl -sN https://corvus.gent/middenstrook">
       <button id="copy" type="button" aria-live="polite">Copy</button>
@@ -110,6 +111,26 @@
     </details>
   </main>
   <script>
+    const still = document.querySelector('#race-still');
+    const motion = document.querySelector('#motion');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionLabel = paused => {
+      motion.textContent = paused ? 'Play animation' : 'Pause animation';
+    };
+    let paused = preference.matches;
+    preference.addEventListener('change', event => {
+      paused = event.matches;
+      still.media = preference.media;
+      updateMotionLabel(paused);
+    });
+    motion.addEventListener('click', () => {
+      paused = !paused;
+      still.media = paused ? 'all' : 'not all';
+      updateMotionLabel(paused);
+    });
+    updateMotionLabel(paused);
+    motion.hidden = false;
+
     const command = document.querySelector('#command');
     const copy = document.querySelector('#copy');
     command.addEventListener('focus', () => command.select());

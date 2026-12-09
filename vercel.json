@@ -495,6 +495,7 @@
     },
     {"source": "/middenstrook", "destination": "/public/middenstrook.html"},
     {"source": "/middenstrook.gif", "destination": "/public/middenstrook.gif"},
+    {"source": "/middenstrook-still.png", "destination": "/public/middenstrook-still.png"},
     {
       "source": "/thecube",
       "destination": "https://thecut-corvus11.vercel.app/"

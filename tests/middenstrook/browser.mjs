@@ -16,7 +16,8 @@ const server = createServer(async (req, res) => {
     (!r.has || r.has.every(c => new RegExp(c.value).test(req.headers[c.key] || ''))));
   if (!route) return res.writeHead(404).end();
   if (route.destination === '/api/middenstrook') return handler(req, res);
-  res.setHeader('Content-Type', path.endsWith('.gif') ? 'image/gif' : 'text/html');
+  res.setHeader('Content-Type', path.endsWith('.gif') ? 'image/gif' :
+    path.endsWith('.png') ? 'image/png' : 'text/html');
   res.end(await readFile(new URL(route.destination.slice(1), root)));
 });
 server.listen(0, '127.0.0.1');
@@ -43,9 +44,25 @@ try {
         await page.waitForFunction(() => document.querySelector('#copy').textContent !== 'Copy');
         assert(['Copied','Copy selected text'].includes(await feedback.textContent()));
         assert.equal(await page.locator('#command').inputValue(), 'curl -sN https://corvus.gent/middenstrook');
+        await page.getByRole('button', {name:'Pause animation'}).press('Enter');
+        await page.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook-still.png'));
+        await page.getByRole('button', {name:'Play animation'}).press('Enter');
+        await page.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook.gif'));
         console.log(name, width, height, 'passed');
         await page.close();
       }
+      const reduced = await browser.newPage({reducedMotion: 'reduce'});
+      const gifRequests = [];
+      reduced.on('request', request => {
+        if (request.url().endsWith('/middenstrook.gif')) gifRequests.push(request.url());
+      });
+      await reduced.goto(origin + '/middenstrook');
+      await reduced.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook-still.png'));
+      await reduced.locator('img').evaluate(el => el.decode());
+      assert.equal(gifRequests.length, 0, 'reduced motion starts with only the still image');
+      await reduced.getByRole('button', {name:'Play animation'}).press('Enter');
+      await reduced.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook.gif'));
+      await reduced.close();
     } finally { await browser.close(); }
   }
 } finally { server.close(); }
