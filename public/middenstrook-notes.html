@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Hoe één ASCII-storyboard uitgroeide tot Middenstrook, met Rust-compressie, vliegtuigmodus en een puzzel die Prolog en Haskell allebei kunnen bewijzen.">
+  <link rel="canonical" href="https://corvus.gent/middenstrook/notes">
+  <title>Van E40 tot vliegtuigstand · Corvus</title>
+  <style>
+    body { margin: 0; background: #070914; color: #e2e8fa; font: 1.075rem/1.65 system-ui, sans-serif; }
+    main { width: min(41rem, calc(100% - 2rem)); margin: 2rem auto 5rem; }
+    h1 { font-size: clamp(2.6rem, 8vw, 4.8rem); line-height: 1; letter-spacing: -.05em; margin: .4em 0; }
+    h2 { font-size: 1.5rem; line-height: 1.2; margin-top: 2em; }
+    a { color: #b6c8ff; }
+    time { color: #a5b1ca; }
+    .intro { font-size: 1.2rem; }
+    code { color: #aef8cc; overflow-wrap: anywhere; }
+    figure { margin: 1.5rem 0; padding: 1rem; border: 1px solid #37425d; border-radius: .6rem; background: #101629; }
+    figure p { margin: .5em 0 0; }
+    figcaption { color: #b6c8ff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/middenstrook">← Middenstrook</a>
+    <article>
+      <header>
+        <h1>Van E40 tot vliegtuigstand</h1>
+        <time datetime="2026-12-09">9 december 2026</time>
+        <p class="intro">Een BYD schuift één rijstrook op tussen Affligem en Gent. Dezelfde scène speelt in een GIF, in je terminal en zelfs in een vliegtuig zonder wifi. Hoe kom je van één rijstrookwissel bij Rust, Redis, Prolog en een Haskell-tabel van 32 bytes?</p>
+      </header>
+
+      <h2>De weg begint als tekst</h2>
+      <p>Het storyboard is één JavaScript-module. Die tekent 69 ANSI-frames voor een lus van 5,75 seconden. Run <code>curl -sN https://corvus.gent/middenstrook</code> en de server stuurt alle frames twee keer. Zolang dezelfde serverinstantie warm blijft, hergebruikt ze de eerder gecodeerde kleur- en monochroomframes. Treinmodus gebruikt diezelfde scène lokaal in de browser, in ASCII en zonder GIF-download.</p>
+
+      <h2>Rust krijgt de pixels, Python houdt de tekenpen</h2>
+      <p>Voor de GIF tekent Python met Pillow geselecteerde frames. De encoder voegt identieke opeenvolgende beelden samen. Bij een verandering vergelijkt hij verschillende uitsneden en bewaart de kleinste. Een klein kleurenpalet en GIF-LZW doen de rest. Het resultaat is <strong>30.242 bytes</strong>, ongeveer 66% kleiner dan de vorige geoptimaliseerde GIF.</p>
+      <p>Rust codeert de pixelblokken. Python neemt over als de worker ontbreekt, uitvalt of te lang wacht. Een volledig koude build bouwt de worker één keer. Bij een volgend storyboard kan de build de opgeslagen worker direct starten, zonder Cargo. Als de invoer en renderer gelijk zijn, geeft een checksum-gecontroleerde GIF-cache meteen het bestaande bestand terug. In één lokale meting duurde dat 49 ms, tegenover 249 ms voor een render met opgeslagen worker en 766 ms voor een volledig koude run. De browser mag de afgewerkte GIF vijf minuten cachen.</p>
+
+      <h2>Eén keer laden voor de vlucht</h2>
+      <p>Bij een online bezoek bewaart een service worker ongeveer 15 KB aan publieke pagina, scripts en frames in de browser. Zodra Middenstrook meldt dat de pagina offline is opgeslagen, kan dezelfde browser de gewone link zonder netwerk openen. Dan verschijnt de compacte <a href="/middenstrook/plane">vliegtuigmodus</a>. Een nieuwe browser heeft eerst een online bezoek nodig. De cache bevat een expliciete lijst statische bestanden en laat API’s en archieflinks met rust.</p>
+
+      <h2>Een eclipsepuzzel in twee wiskundige talen</h2>
+      <p>In CAMO bepalen vier bakens de volgorde. Prolog beschrijft de clues als relaties zoals “komt voor” en “komt onmiddellijk voor”. Tijdens de build zoekt het programma de unieke oplossing en schrijft die als een Prolog-feit. De browser vergelijkt je gok met dat feit. CAMO laadt de Prolog-engine pas wanneer je de puzzel opent. Open CAMO één keer online als je hem op de vlucht wilt spelen.</p>
+      <p>De onafhankelijke Haskell-check geeft elk baken een cijfer van 0 tot 3. Vier cijfers vormen één index in basis vier. De pure lookup leest het corresponderende bit in een tabel van 32 bytes. Er zijn precies 4<sup>4</sup> = 256 invoeren, inclusief herhaalde bakens. De test vergelijkt ze alle 256 met de Prolog-regels én het gemaakte feit. Alle uitkomsten komen overeen. Precies één invoer klopt. In een lokale native Haskell-meting duurden vijf miljoen checks 125 ms via de tabel en 252 ms via de clues, exclusief opstarttijd.</p>
+
+      <h2>Wat de verbinding wél toevoegt</h2>
+      <p>Met netwerk kunnen browsers samen racen terwijl curl meekijkt. Redis gebruikt Lua om de stuuractie en winnaar atomair vast te leggen. Diogenes gebruikt dezelfde Redis-verbinding voor zijn UTC-dagbudget. Een bekend Crow-antwoord gebruikt nul modeltokens en verbruikt geen plek in dat budget. Voor andere vragen kan de server een model aanroepen. X-ray toont de beschikbare metingen per antwoord.</p>
+      <p>Het archief gebruikt Redis voor een tijdelijke koppeling van Git-SHA naar deployment. Het controleert of de historische HTML publiek bereikbaar is en past regels per pad en versie toe. Als Redis onbereikbaar is, kunnen de race en de dagteller uitvallen en verliest het archief zijn mappingcache. De GIF, de gewone terminalanimatie, treinmodus en een eerder opgeslagen vliegtuigmodus blijven zelfstandig werken.</p>
+
+      <h2>Meten per laag</h2>
+      <p>De build kan cachehits, workerlooptijd en fallbacks naar PostHog EU sturen als de buildmeting is ingesteld. De site kan met analytics-toestemming afzonderlijk het opwarmen en decoderen van de GIF meten. Zo blijven een snellere build en een snellere paginalaadbeurt twee meetbare resultaten. Chatvragen en antwoorden horen in geen van beide metingen.</p>
+
+      <h2>De rest van de release</h2>
+      <p>De laadtips verschijnen terwijl de site echt iets laadt. De <a href="/shenzhen">Shenzhen-afteller</a> loopt vanaf één gedeelde vertrektijd. De lokale SSH-proef van Corvus OS trekt de terminalkant door naar een gastenshell met vaste commando’s, waaronder <code>middenstrook</code> en <code>countdown</code>.</p>
+
+      <figure>
+        <figcaption>Volg de scène door de stack</figcaption>
+        <p>Storyboard → GIF, curl en ASCII<br>ASCII → browsercache → vliegtuigmodus → CAMO<br>CAMO-clues → Prolog-feit en Haskell-bittabel → vergelijking van alle 256 invoeren<br>Online → Redis → race, X-ray-dagbudget en archief</p>
+      </figure>
+      <p><a href="/middenstrook">Open Middenstrook</a> · <a href="/middenstrook/plane">Open vliegtuigmodus</a> · <a href="https://github.com/Corvus-gent/loading-website/pull/238">Bekijk de release-PR</a></p>
+    </article>
+  </main>
+</body>
+</html>

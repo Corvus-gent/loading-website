@@ -59,6 +59,7 @@
   <main>
     <button id="train" type="button" aria-pressed="false">Train mode</button>
     <a href="/middenstrook/plane">Plane mode</a>
+    <a href="/middenstrook/notes" lang="nl">Hoe dit werkt</a>
     <small data-plane-status role="status">Saving plane mode for offline use…</small>
     <script type="module" src="/middenstrook/plane/prepare.js"></script>
     <pre id="road-text" role="img" aria-label="Gabriel changes lanes on the E40" hidden style="font: min(1.86vw,10px)/1 monospace;color:#7fffa1;overflow:hidden"></pre>
@@ -109,10 +110,10 @@
         <p><b>Model internals.</b> The operator selects the provider model with <code>DIOGENES_FLYWEIGHT_MODEL</code>. Parameter count, weight precision, native context window and GPU memory depend on that model. The Corvus deployment supplies the character and the request budget. It hosts no model weights.</p>
         <h2>How does the road reach your screen?</h2>
         <figure class="signal">
-          <figcaption>One storyboard, two players ↓</figcaption>
+          <figcaption>One storyboard, multiple players ↓</figcaption>
           <div class="node"><b>Node.js · {{frames}} ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
           <div class="paths">
-            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Python and, when available, Rust compress them at build time. The browser receives a finished {{bytes}}-byte GIF.</div>
+            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Rust compresses them at build time, with Python available as a fallback. The browser receives a finished {{bytes}}-byte GIF.</div>
             <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all {{frames}} frames at {{fps}} fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
           </div>
         </figure>
