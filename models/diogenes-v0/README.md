@@ -1,5 +1,7 @@
 # Diogenes v0
 
+Smaller siblings: [Diogenes Nano](../diogenes-nano/) (107K parameters, 125 KB) and [Diogenes Zero](../diogenes-zero/) (no neural net, 6 KB).
+
 Corvus' own language model, trained from scratch. No pretrained weights, no borrowed base model.
 
 | | |

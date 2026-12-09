@@ -5,7 +5,8 @@ import torch
 from transformers import LlamaConfig, LlamaForCausalLM, LlamaTokenizer
 
 ROOT = pathlib.Path(__file__).parent
-OUT = ROOT / 'hf'
+import os
+OUT = ROOT / os.environ.get('OUT', 'hf')
 OUT.mkdir(exist_ok=True)
 torch.manual_seed(0); random.seed(0)
 torch.set_num_threads(2)
@@ -28,15 +29,19 @@ V = sp.get_piece_size()
 def enc(text, eos=True):
     return [1] + sp.encode(text) + ([2] if eos else [])
 
-seqs = [enc(fmt(q, a)) for q, a in pairs] * 3 + [enc(p) for p in plain]
+USER, ASSIST = sp.piece_to_id('<|user|>'), sp.piece_to_id('<|assistant|>')
+# same ids llama.cpp/Ollama produce from the template: control token, then '\n...' with SentencePiece's space prefix
+enc_pair = lambda q, a=None: [1, USER] + sp.encode('\n' + q + '\n') + [ASSIST] + (sp.encode('\n' + a) + [2] if a is not None else sp.encode('\n'))
+seqs = [enc_pair(q, a) for q, a in pairs] * 3 + [enc(p) for p in plain]
 CTX = 256
-seqs = [c for s in seqs for c in ([s] if len(s) <= 128 else [s[i:i+128] for i in range(0, len(s), 96)])]
+seqs = [c for s in seqs for c in ([s] if len(s) <= 128 or s[1] == USER else [s[i:i+128] for i in range(0, len(s), 96)])]
 print('vocab', V, 'samples', len(seqs), 'max len', max(map(len, seqs)), flush=True)
 
 # 2. model
-cfg = LlamaConfig(vocab_size=V, hidden_size=192, intermediate_size=512, num_hidden_layers=4, num_attention_heads=6,
-                  num_key_value_heads=6, max_position_embeddings=CTX, rms_norm_eps=1e-5, rope_theta=10000.0,
-                  bos_token_id=1, eos_token_id=2, pad_token_id=3, tie_word_embeddings=False)
+H, I, NL, NH = (int(x) for x in os.environ.get('ARCH', '192,512,4,6').split(','))
+cfg = LlamaConfig(vocab_size=V, hidden_size=H, intermediate_size=I, num_hidden_layers=NL, num_attention_heads=NH,
+                  num_key_value_heads=NH, max_position_embeddings=CTX, rms_norm_eps=1e-5, rope_theta=10000.0,
+                  bos_token_id=1, eos_token_id=2, pad_token_id=3, tie_word_embeddings=os.environ.get('TIE') == '1')
 model = LlamaForCausalLM(cfg)
 print('params', sum(p.numel() for p in model.parameters()), flush=True)
 
@@ -63,6 +68,6 @@ tok = LlamaTokenizer(vocab_file=str(OUT / 'tokenizer.model'), add_bos_token=True
 tok.save_pretrained(OUT)
 
 for q in ['What is Corvus?', 'Wie is Gabe?', 'How do I join?', 'Give me a fun fact.', 'I build robots.']:
-    ids = torch.tensor([enc(f"<|user|>\n{q}\n<|assistant|>\n", eos=False)])
-    out = model.generate(ids, max_new_tokens=96, do_sample=True, temperature=0.7, top_p=0.9, eos_token_id=2, pad_token_id=3)
+    ids = torch.tensor([enc_pair(q)])
+    out = model.generate(ids, max_new_tokens=200, do_sample=False, eos_token_id=2, pad_token_id=3)
     print('Q:', q, '\nA:', sp.decode(out[0, ids.shape[1]:].tolist()), '\n', flush=True)
