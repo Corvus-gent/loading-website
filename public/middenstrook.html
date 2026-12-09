@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preload" as="image" type="image/gif" href="/middenstrook.gif" fetchpriority="high">
   <title>Middenstrook · E40 Night Run</title>
   <meta name="description" content="Gabriel, a BYD and one lane change on the E40. Watch the arcade loop or play it in a terminal.">
   <link rel="canonical" href="https://corvus.gent/middenstrook">
@@ -58,7 +57,12 @@
 </head>
 <body>
   <main>
-    <a href="/middenstrook.gif"><img src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></a>
+    <button id="train" type="button" aria-pressed="false">Train mode</button>
+    <pre id="road-text" role="img" aria-label="Gabriel changes lanes on the E40" hidden style="font: min(1.86vw,10px)/1 monospace;color:#7fffa1;overflow:hidden"></pre>
+    <small id="train-footer" hidden>Built on a train. Works on a train.</small>
+    <a id="road-gif" href="/middenstrook.gif"><img data-src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></a>
+    <noscript><img src="/middenstrook.gif" alt="Middenstrook"></noscript>
+    <script type="module" src="/js/site/train-mode.js"></script>
     <div class="command">
       <input id="command" aria-label="Terminal command" readonly spellcheck="false" value="curl -sN https://corvus.gent/middenstrook">
       <button id="copy" type="button" aria-live="polite">Copy</button>

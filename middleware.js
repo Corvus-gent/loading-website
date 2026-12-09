@@ -38,6 +38,12 @@ export default function middleware(request) {
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }
+  if (['/middenstrook','/middenstrook/','/public/middenstrook.html'].includes(url.pathname) &&
+      request.headers.get('save-data') === 'on' && !url.searchParams.has('train') &&
+      !/curl|wget|httpie/i.test(request.headers.get('user-agent') || '')) {
+    url.searchParams.set('train','1');
+    return new Response(null,{status:307,headers:{Location:url.href,Vary:'Save-Data, User-Agent','Cache-Control':'private, no-store'}});
+  }
   const invite = channelInvite(url);
   if (invite) return Response.redirect(invite, 307);
   if (url.pathname.startsWith('/lend-api/')) {
