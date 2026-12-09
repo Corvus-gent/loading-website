@@ -1,5 +1,5 @@
 export const SHENZHEN_DEPARTURE = '2026-12-15T00:00:00+01:00';
-const clock = document.querySelector('[data-shenzhen-clock]');
+const clock = globalThis.document?.querySelector('[data-shenzhen-clock]');
 if (clock) {
   function draw() {
     const seconds = Math.max(0, Math.ceil((Date.parse(SHENZHEN_DEPARTURE) - Date.now()) / 1000));
