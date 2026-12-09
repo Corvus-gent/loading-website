@@ -35,10 +35,22 @@ form.addEventListener('submit', async event => {
       return;
     }
     if (!response.ok) throw new Error('Chat unavailable');
-    const {reply, mode} = await response.json();
+    const {reply, mode, xray} = await response.json();
     if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
     show('You', content);
-    show(mode === 'crow' ? 'Flyweight · Crow Code' : mode === 'fallback' ? 'Flyweight · scripted' : 'Flyweight · LLM', reply);
+    show(mode === 'crow' ? 'Flyweight · Crow Code' : mode === 'fallback' || mode === 'scripted' ? 'Flyweight · scripted' : 'Flyweight · LLM', reply);
+    if (xray) {
+      const details = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.textContent = 'X-ray';
+      const report = document.createElement('p');
+      const pct = n => n == null ? 'unavailable' : (n * 100).toFixed(1) + '%';
+      report.textContent = [xray.mode, 'Prompt tokens ' + (xray.promptTokens ?? 'unavailable'),
+        'Completion tokens ' + (xray.completionTokens ?? 'unavailable') + ' / ' + xray.completionLimit + ' (' + pct(xray.completionShare) + ')',
+        'Model calls today (UTC) ' + (xray.callsToday ?? 'unavailable') + ' / ' + xray.dailyLimit + ' (' + pct(xray.dailyShare) + ')'].join(' · ');
+      details.append(heading, report);
+      dialogue.append(details);
+    }
     history = [...messages, {role:'assistant', content:reply}].slice(-4);
     status.textContent = '';
     question.value = '';
