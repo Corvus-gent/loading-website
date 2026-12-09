@@ -111,4 +111,4 @@ With Vercel Dev running on port 3000, use `curl -sN localhost:3000/middenstrook`
 
 The GIF and stream use the same frames in `lib/middenstrook/frames.mjs`. To regenerate the GIF, install Python 3, Pillow, DejaVu Sans Mono and Noto Sans CJK Regular, then run `npm run build:middenstrook-gif`. Set `MIDDENSTROOK_MONO_FONT` and `MIDDENSTROOK_CJK_FONT` to the font paths if Pillow cannot find them.
 
-The CRT GIF compressor uses the shared palette, character-cell dimensions and scanline period as inputs. It compares opaque and transparent frame deltas, preserves identical-frame holds, and keeps the smallest encoding. The build decodes the chosen GIF and checks its pixels and timing against the source.
+The CRT GIF compressor uses the shared palette, character-cell dimensions and scanline period as inputs. It compares opaque and transparent frame deltas, preserves identical-frame holds, and keeps the smallest encoding. The GIF uses a 484×269 raster at 4 fps, rising to about 8 fps during the lane change. The terminal plays all 69 frames at 12 fps. The build verifies the sampled frames and their durations after decoding, with a 35,898-byte size cap.

@@ -11,17 +11,17 @@ from PIL import Image, ImageDraw, ImageFont, ImageSequence
 
 from middenstrook_gif_codec import encode_gif
 
-CELL_W, CELL_H = 8, 15
-MARGIN, SCANLINE_PERIOD = 12, 3
+CELL_W, CELL_H = 6, 11
+MARGIN, SCANLINE_PERIOD = 8, 3
 COLORS = [
     "#05070b", "#626888", "#ff466d", "#8dff8d", "#ffe587",
     "#6989ff", "#ff69e8", "#68f8ff", "#efffff",
 ]
 RGB = [tuple(bytes.fromhex(color[1:])) for color in COLORS]
-PALETTE = [channel for rgb in RGB + [tuple(round(c * .76) for c in rgb) for rgb in RGB]
+PALETTE = [channel for rgb in RGB + [tuple(round(c * .76) for c in RGB[0])]
            for channel in rgb]
-MONO = ImageFont.truetype(os.getenv("MIDDENSTROOK_MONO_FONT", "DejaVuSansMono.ttf"), 13)
-CJK = ImageFont.truetype(os.getenv("MIDDENSTROOK_CJK_FONT", "NotoSansCJK-Regular.ttc"), 14)
+MONO = ImageFont.truetype(os.getenv("MIDDENSTROOK_MONO_FONT", "DejaVuSansMono.ttf"), 10)
+CJK = ImageFont.truetype(os.getenv("MIDDENSTROOK_CJK_FONT", "NotoSansCJK-Regular.ttc"), 10)
 
 
 def draw_frame(frame, columns, rows, glyphs):
@@ -47,12 +47,11 @@ def draw_frame(frame, columns, rows, glyphs):
                     if char not in glyphs:
                         mask = Image.new("1", (advance, CELL_H))
                         font = CJK if wide else MONO
-                        ImageDraw.Draw(mask).text((advance // 2, 12), char, font=font, anchor="ms", fill=1)
+                        ImageDraw.Draw(mask).text((advance // 2, 9), char, font=font, anchor="ms", fill=1)
                         glyphs[char] = [(gx, gy) for gy in range(CELL_H) for gx in range(advance)
                                         if mask.getpixel((gx, gy))]
                     for gx, gy in glyphs[char]:
-                        shade = len(RGB) if (y + gy) % SCANLINE_PERIOD == 1 else 0
-                        image.putpixel((x + gx, y + gy), color + shade)
+                        image.putpixel((x + gx, y + gy), color)
                 x += advance
         if x != MARGIN + columns * CELL_W:
             raise ValueError(f"Row {row + 1} has incorrect terminal width")
@@ -62,10 +61,22 @@ def draw_frame(frame, columns, rows, glyphs):
 def main():
     source = json.load(sys.stdin)
     glyphs = {}
-    images = [draw_frame(frame, source["columns"], source["rows"], glyphs)
-              for frame in source["frames"]]
-    milliseconds = [round(index * 100 / source["fps"]) * 10
-                    for index in range(len(images) + 1)]
+    # Sample the road at 4 fps, increasing to 8 fps during the leftward slide.
+    # Read the HUD cue so storyboard timing can move without retuning the encoder.
+    ticks = []
+    tick = 0
+    while tick < len(source["frames"]):
+        ticks.append(tick)
+        if "BLINKER: ON" in source["frames"][tick]:
+            tick += 1 if tick % 3 == 0 else 2
+        else:
+            tick += 3
+    if ticks[-1] != len(source["frames"]) - 1:
+        ticks.append(len(source["frames"]) - 1)
+    images = [draw_frame(source["frames"][tick], source["columns"], source["rows"], glyphs)
+              for tick in ticks]
+    milliseconds = [round(tick * 100 / source["fps"]) * 10
+                    for tick in ticks + [len(source["frames"])]]
     durations = [end - start for start, end in zip(milliseconds, milliseconds[1:])]
     output = BytesIO()
     images[0].save(output, format="GIF", save_all=True, append_images=images[1:],
@@ -92,8 +103,8 @@ def main():
     if source_index != len(durations):
         raise ValueError("GIF omits source frames")
     print(f"CRT codec: {len(candidate):,} bytes; Pillow baseline: {len(baseline):,} bytes")
-    if len(data) >= 2_000_000:
-        raise ValueError(f"GIF exceeds the 2 MB budget ({len(data)} bytes)")
+    if len(data) > 35_898:
+        raise ValueError(f"GIF exceeds 40% of the previous 89,745-byte GIF ({len(data)} bytes)")
     Path(sys.argv[1]).write_bytes(data)
     print(f"middenstrook.gif: {len(data):,} bytes")
 
