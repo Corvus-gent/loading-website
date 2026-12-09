@@ -15,6 +15,11 @@ export default async function handler(req, res) {
     if (!await rateLimit(`access:rate:${dailyIPHash(req, "access")}`, 5, 3600)) return res.status(429).json({ error: "slow down" });
     const topic = req.body?.topic === "research" ? "research" : undefined;
     await appendPrivateLog("access", email, undefined, undefined, topic);
+    if (topic) {
+      // Same answer either way: the form never says who is on the full-access list.
+      try { await (await import("./_research-mail.js")).sendFullAccessLink(email); }
+      catch { await (await import("./_function-errors.js")).recordError("access", "research-mail").catch(() => {}); }
+    }
     return res.status(200).json({ ok: true });
   } catch {
     return res.status(500).json({ error: "storage error" });
