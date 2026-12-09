@@ -49,8 +49,9 @@ export function createVisitsHandler({store = redis, ready = connected, now = Dat
     if (!ready()) return res.status(503).json({error: 'count unavailable'});
     if (req.method === 'GET') {
       try {
+        const stats = await visitStats(store, now());
         res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
-        return res.status(200).json(await visitStats(store, now()));
+        return res.status(200).json(stats);
       } catch { return res.status(503).json({error: 'count unavailable'}); }
     }
     if (req.method !== 'POST') return res.status(405).json({error: 'method'});
