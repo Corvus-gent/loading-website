@@ -76,7 +76,9 @@ if (!process.argv.includes('--check')) {
     const tag = '<script data-corvus-loading-tip>(' + loadingTip.toString() + ')(' +
       [choices,facts].map(value=>JSON.stringify(value)).join(',').replaceAll('<','\\u003c') + ')</script>';
     const clean = source.replace(/<script data-corvus-loading-tip>[\s\S]*?<\/script>/g,'');
-    const result = clean.replace(/<body\b[^>]*>/i, match=>match+tag);
+    const footer = '<footer data-corvus-shenzhen style="position:relative;text-align:center;padding:1rem;font:normal .8rem/1.5 monospace;background:#0a1013;color:#b5edce"><a href="/shenzhen" style="color:inherit">Served from my own box — work in progress. <span data-shenzhen-clock></span></a></footer><script type="module" src="/js/site/shenzhen.js"></script>';
+    const withFooter = clean.includes('data-corvus-shenzhen') ? clean : clean.replace(/<\/body>/i,footer+'</body>');
+    const result = withFooter.replace(/<body\b[^>]*>/i, match=>match+tag);
     if (result !== source) await writeFile(path,result);
   }
 }
