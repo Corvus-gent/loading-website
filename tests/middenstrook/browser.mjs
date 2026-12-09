@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
-import handler from '../../api/middenstrook.js';
 import {decoratePage} from '../../lib/site/page.js';
+import handler from '../../api/middenstrook.js';
 
 const require = createRequire(import.meta.url);
 const pw = require(process.env.MIDDENSTROOK_PLAYWRIGHT || 'playwright');
@@ -16,10 +16,10 @@ const server = createServer(async (req, res) => {
   const route = config.rewrites.find(r => r.source === path &&
     (!r.has || r.has.every(c => new RegExp(c.value).test(req.headers[c.key] || ''))));
   if (!route) {
-    if (!/^\/(?:js\/site|lib\/middenstrook)\/[\w-]+\.m?js$/.test(path)) return res.writeHead(404).end();
+    if (!/^\/(?:js\/[\w./-]+\.js|lib\/middenstrook\/frames\.mjs)$/.test(path) || path.includes('..')) return res.writeHead(404).end();
     try {
-      const module = await readFile(new URL(path.slice(1), root));
-      return res.writeHead(200, {'Content-Type':'text/javascript'}).end(module);
+      const file = await readFile(new URL(path.slice(1), root));
+      return res.writeHead(200, {'Content-Type': 'application/javascript'}).end(file);
     } catch {
       return res.writeHead(404).end();
     }
@@ -57,10 +57,16 @@ try {
         assert(['Copied','Copy selected text'].includes(await feedback.textContent()));
         assert.equal(await page.locator('#command').inputValue(), 'curl -sN https://corvus.gent/middenstrook');
         await page.getByRole('button', {name:'Pause animation'}).press('Enter');
-        await page.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook-still.png'));
+        await page.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook-still.png'));
         await page.getByRole('button', {name:'Play animation'}).press('Enter');
-        await page.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook.gif'));
+        await page.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook.gif'));
         console.log(name, width, height, 'passed');
+        let imageRequests = 0;
+        page.on('request', req => { if (req.url().endsWith('/middenstrook.gif')) imageRequests++; });
+        await page.goto(origin+'/middenstrook?train=1');
+        await page.locator('#road-text').waitFor();
+        assert.equal(imageRequests,0);
+        assert.equal(await page.locator('#train').getAttribute('aria-pressed'),'true');
         await page.close();
       }
       const reduced = await browser.newPage({reducedMotion: 'reduce'});
@@ -69,11 +75,11 @@ try {
         if (request.url().endsWith('/middenstrook.gif')) gifRequests.push(request.url());
       });
       await reduced.goto(origin + '/middenstrook');
-      await reduced.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook-still.png'));
-      await reduced.locator('img').evaluate(el => el.decode());
+      await reduced.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook-still.png'));
+      await reduced.locator('#road-gif img').evaluate(el => el.decode());
       assert.equal(gifRequests.length, 0, 'reduced motion starts with only the still image');
       await reduced.getByRole('button', {name:'Play animation'}).press('Enter');
-      await reduced.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook.gif'));
+      await reduced.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook.gif'));
       await reduced.goto(origin + '/middenstrook?train=1');
       await reduced.locator('#road-text').waitFor();
       assert.equal(await reduced.locator('#motion').isVisible(), false);

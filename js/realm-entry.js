@@ -1,3 +1,4 @@
+import {xrayPanel} from './site/xray.js';
 // The entrance: only the lantern is lit. Drag it to find Diogenes, his question
 // and the way in. Wing drops by with a hint if you hesitate, then leaves.
 const entryMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -141,6 +142,7 @@ function linkify(text) {
   }
 }
 swap.addEventListener('click', () => {
+  line.parentNode.querySelector('[data-answer-xray]')?.remove();
   persona = persona === 'diogenes' ? 'gabe' : 'diogenes';
   who.textContent = persona === 'gabe' ? 'Gabe’s echo · an AI' : 'Diogenes';
   swap.textContent = persona === 'gabe' ? 'back to Diogenes' : 'or ask Gabe’s echo';
@@ -156,15 +158,17 @@ form.addEventListener('submit', async e => {
   busy = true; input.value = ''; input.placeholder = '…';
   history.push({role: 'user', content: text});
   line.textContent = ''; line.classList.add('thinking');
-  let reply;
+  line.parentNode.querySelector('[data-answer-xray]')?.remove();
+  let reply, xray;
   try {
     const r = await fetch('/api/diogenes', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({persona, messages: history.slice(-10)}), signal: AbortSignal.timeout(20000)});
-    reply = (await r.json()).reply;
+    ({reply, xray} = await r.json());
   } catch {}
   reply ||= 'My lantern flickers; the oracle is quiet tonight. The way in is somewhere in the dark.';
   line.classList.remove('thinking');
   history.push({role: 'assistant', content: reply});
   await type(reply); linkify(reply);
+  if (xray) {const panel=xrayPanel(xray);panel.dataset.answerXray='';line.after(panel);}
   input.placeholder = 'answer him…'; busy = false;
 });
 
