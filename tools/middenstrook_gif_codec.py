@@ -71,7 +71,7 @@ def encode_gif(frames, durations, *, palette, cell, scanline_period, margin):
             size, = unpack("<I", worker.stdout.read(4))
             block = worker.stdout.read(size)
             if len(block) != size:
-                raise RuntimeError("Rust encoder returned a truncated patch")
+                raise EOFError("Rust encoder returned a truncated patch")
             return block
 
         return encode_frames(frames, durations, palette, cell, scanline_period, margin, lzw)

@@ -130,12 +130,14 @@ def main():
         candidates.append((len(data), elapsed, name, data))
         print(f"{name}: {len(data):,} bytes in {elapsed:.3f}s")
 
-    measure("Python LZW", lambda: encode_frames(images, durations, **settings, lzw=python_lzw))
+    # Both LZW implementations emit the same bytes. Only run Python as a fallback.
     if shutil.which("cargo"):
         try:
             measure("Rust LZW", lambda: encode_gif(images, durations, **settings))
-        except (OSError, EOFError, BrokenPipeError, struct.error) as error:
+        except (OSError, EOFError, struct.error) as error:
             print(f"Rust worker unavailable: {error}", file=sys.stderr)
+    if not candidates:
+        measure("Python LZW", lambda: encode_frames(images, durations, **settings, lzw=python_lzw))
     candidates.append((len(baseline), pillow_elapsed, "Pillow", baseline))
     _, _, winner, data = min(candidates)
     print(f"Selected {winner}")
