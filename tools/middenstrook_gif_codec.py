@@ -1,8 +1,8 @@
 """GIF-compatible temporal compression for a fixed-color terminal canvas."""
 from math import lcm
-from pathlib import Path
-from struct import pack, unpack
+from struct import error as struct_error, pack, unpack
 from subprocess import PIPE, Popen
+from threading import Event, Timer
 
 from PIL import Image, ImageChops
 
@@ -60,21 +60,43 @@ def python_lzw(pixels, minimum_bits):
     ) + b"\0"
 
 
-def encode_gif(frames, durations, *, palette, cell, scanline_period, margin):
-    manifest = Path(__file__).with_name("middenstrook-lzw") / "Cargo.toml"
-    with Popen(["cargo", "run", "--quiet", "--release", "--locked", "--manifest-path", str(manifest)],
-               stdin=PIPE, stdout=PIPE) as worker:
+def encode_gif(frames, durations, *, executable, palette, cell, scanline_period, margin):
+    with Popen([executable], stdin=PIPE, stdout=PIPE) as worker:
         def lzw(pixels, minimum_bits):
             worker.stdin.write(pack("<BI", minimum_bits, len(pixels)))
             worker.stdin.write(pixels)
             worker.stdin.flush()
             size, = unpack("<I", worker.stdout.read(4))
+            if not 0 < size <= len(pixels) * 2 + 16:
+                raise EOFError("Rust encoder returned an invalid patch size")
             block = worker.stdout.read(size)
             if len(block) != size:
-                raise RuntimeError("Rust encoder returned a truncated patch")
+                raise EOFError("Rust encoder returned a truncated patch")
             return block
 
-        return encode_frames(frames, durations, palette, cell, scanline_period, margin, lzw)
+        # Bound both startup and pipe I/O, including a worker that never answers.
+        timed_out = Event()
+
+        def terminate():
+            timed_out.set()
+            worker.kill()
+
+        deadline = Timer(2, terminate)
+        deadline.start()
+        try:
+            data = encode_frames(frames, durations, palette, cell, scanline_period, margin, lzw)
+            worker.stdin.close()
+            if worker.wait():
+                raise EOFError("Rust encoder exited unsuccessfully")
+            return data
+        except (OSError, EOFError, struct_error) as error:
+            if timed_out.is_set():
+                raise TimeoutError("Rust encoder exceeded its runtime budget") from error
+            raise
+        finally:
+            deadline.cancel()
+            if worker.poll() is None:
+                worker.kill()
 
 
 def encode_frames(frames, durations, palette, cell, scanline_period, margin, lzw):

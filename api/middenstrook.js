@@ -3,7 +3,7 @@ import { pipeline } from 'node:stream/promises';
 import { fps, frames, stripColors } from '../lib/middenstrook/frames.mjs';
 
 import {dailyIPHash,rateLimit} from './_privacy.js';
-import {identity,newTicket,settings,stepRace} from '../lib/race/room.js';
+import {settings,stepRace} from '../lib/race/room.js';
 const headers = {
   'Content-Type': 'text/plain; charset=utf-8',
   'Cache-Control': 'no-cache, no-store, no-transform',
@@ -45,14 +45,14 @@ function animate(nocolor, live) {
           } else {
             if (live && !live.pending && performance.now()-lastPoll >= settings.tick) {
               lastPoll=performance.now();
-              live.pending = stepRace(live.id,live.spectator?'watch':'poll')
+              live.pending = stepRace('spectator','watch')
                 .then(state=>{live.state=state;}).catch(()=>{live.state=null;})
                 .finally(()=>{live.pending=null;});
             }
             controller.enqueue(sequence[index % sequence.length]);
             const state=live?.state;
             if (state) {
-              const cars=state.cars.filter(c=>c.id!==state.self);
+              const {cars}=state;
               const row=(n,text)=>'\x1b['+n+';1H'+text.padEnd(78);
               if (cars.length && index % sequence.length >= 11 && index % sequence.length < 54) {
                 controller.enqueue(encoder.encode(cars.map((c,i)=>'\x1b['+(7+i)+';'+(c.lane===2?34:52)+'H[BYD:'+c.id.slice(0,4)+']').join('')));
@@ -84,9 +84,8 @@ export default async function handler(req, res) {
     try {
       const ip=dailyIPHash(req,'e40');
       if (!await rateLimit('e40:curl:'+ip,settings.starts,60)) return res.writeHead(429,headers).end('Race limit reached.\n');
-      const id=identity(ip,newTicket());
-      const state=await stepRace(id,'join');
-      live={id,state,spectator:state===null};
+      const state=await stepRace('spectator','watch');
+      live={state};
     } catch { /* Offline animation still works. */ }
   }
   res.writeHead(200, headers);

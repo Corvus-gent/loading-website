@@ -1,5 +1,7 @@
 """Paint the shared ANSI frames into a fixed-cell, indexed Pillow canvas."""
 import hashlib
+from contextlib import suppress
+from http.client import HTTPException, HTTPSConnection
 import json
 import platform
 import shutil
@@ -8,10 +10,12 @@ from time import perf_counter
 import os
 import re
 import struct
+import subprocess
 import sys
 import unicodedata
 from io import BytesIO
 from pathlib import Path
+from threading import Thread
 
 from PIL import __version__ as pillow_version, features, Image, ImageDraw, ImageFont, ImageSequence
 
@@ -84,18 +88,81 @@ def write_still(output_path, gif):
         atomic_write(still_path, data)
 
 
+def rust_worker(cache_dir, key, manifest, metrics):
+    name = "middenstrook-lzw.exe" if os.name == "nt" else "middenstrook-lzw"
+    worker = cache_dir / "workers" / key / name
+    if worker.is_file():
+        metrics["worker_cache"] = "hit"
+        return worker
+    cargo = shutil.which("cargo")
+    if not cargo:
+        metrics["worker_cache"] = "unavailable"
+        metrics["fallback"] = "cargo_missing"
+        return None
+
+    metrics["worker_cache"] = "miss"
+    started = perf_counter()
+    worker.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with tempfile.TemporaryDirectory(dir=worker.parent) as stage:
+            subprocess.run(
+                [cargo, "build", "--quiet", "--release", "--locked", "--offline",
+                 "--manifest-path", str(manifest), "--target-dir", stage],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=2,
+            )
+            # Publish the executable in one rename so concurrent readers see a complete file.
+            os.replace(Path(stage) / "release" / name, worker)
+    finally:
+        metrics["worker_build_ms"] = round((perf_counter() - started) * 1000)
+    return worker
+
+
+def report_build(metrics, started, data):
+    metrics.update(total_ms=round((perf_counter() - started) * 1000), bytes=len(data))
+    project_key = os.getenv("MIDDENSTROOK_POSTHOG_PROJECT_KEY")
+    if not project_key:
+        return
+    payload = json.dumps({
+        "api_key": project_key,
+        "event": "middenstrook_gif_build",
+        "distinct_id": "corvus-middenstrook-build",
+        "properties": {**metrics, "$process_person_profile": False, "$geoip_disable": True},
+    })
+
+    def send():
+        connection = HTTPSConnection("eu.i.posthog.com", timeout=0.35)
+        try:
+            connection.request("POST", "/capture/", payload, {"Content-Type": "application/json"})
+            connection.getresponse().close()
+        except (OSError, HTTPException):
+            pass
+        finally:
+            connection.close()
+
+    # Analytics has a hard wait budget even when DNS or the collector stalls.
+    sender = Thread(target=send, daemon=True)
+    sender.start()
+    sender.join(0.35)
+
+
 def main():
+    started = perf_counter()
+    metrics = {"gif_cache": "miss", "worker_cache": "skipped"}
     raw = sys.stdin.buffer.read()
-    source = json.loads(raw)
     output_path = Path(sys.argv[1])
     tool_dir = Path(__file__).parent
+    crate = tool_dir / "middenstrook-lzw"
+    worker_key = hashlib.sha256(repr((platform.system(), platform.machine(), platform.libc_ver())).encode())
+    for path in (crate / "src/main.rs", crate / "Cargo.toml", crate / "Cargo.lock"):
+        worker_key.update(hashlib.sha256(path.read_bytes()).digest())
+
     key = hashlib.sha256(raw)
     for path in (Path(__file__), tool_dir / "middenstrook_gif_codec.py",
-                 tool_dir / "middenstrook-lzw/src/main.rs", tool_dir / "middenstrook-lzw/Cargo.toml",
-                 tool_dir / "middenstrook-lzw/Cargo.lock", Path(MONO.path), Path(CJK.path)):
+                 Path(MONO.path), Path(CJK.path)):
         key.update(hashlib.sha256(path.read_bytes()).digest())
+    key.update(worker_key.digest())
     key.update(repr((pillow_version, features.version("freetype2"), platform.platform(),
-                     sys.version, shutil.which("cargo"))).encode())
+                     sys.version)).encode())
     cache_dir = tool_dir.parent / ".runtime/middenstrook"
     entry = cache_dir / key.hexdigest()
     if entry.is_file():
@@ -106,7 +173,11 @@ def main():
                 atomic_write(output_path, data)
             write_still(output_path, data)
             print(f"GIF cache hit: {len(data):,} bytes")
+            metrics["gif_cache"] = "hit"
+            report_build(metrics, started, data)
             return
+        metrics["gif_cache"] = "corrupt"
+    source = json.loads(raw)
     glyphs = {}
     # Sample the road at 4 fps, increasing to 8 fps during the leftward slide.
     # Read the HUD cue so storyboard timing can move without retuning the encoder.
@@ -141,12 +212,24 @@ def main():
         candidates.append((len(data), elapsed, name, data))
         print(f"{name}: {len(data):,} bytes in {elapsed:.3f}s")
 
-    measure("Python LZW", lambda: encode_frames(images, durations, **settings, lzw=python_lzw))
-    if shutil.which("cargo"):
-        try:
-            measure("Rust LZW", lambda: encode_gif(images, durations, **settings))
-        except (OSError, EOFError, BrokenPipeError, struct.error) as error:
-            print(f"Rust worker unavailable: {error}", file=sys.stderr)
+    # Both LZW implementations emit the same bytes. Only run Python as a fallback.
+    worker = None
+    try:
+        worker = rust_worker(cache_dir, worker_key.hexdigest(), crate / "Cargo.toml", metrics)
+        if worker:
+            rust_started = perf_counter()
+            try:
+                measure("Rust LZW", lambda: encode_gif(images, durations, executable=worker, **settings))
+            finally:
+                metrics["worker_ms"] = round((perf_counter() - rust_started) * 1000)
+    except (OSError, EOFError, struct.error, subprocess.SubprocessError) as error:
+        metrics["fallback"] = "timeout" if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)) else "worker_error"
+        if worker:
+            with suppress(OSError):
+                worker.unlink(missing_ok=True)
+        print(f"Rust worker unavailable ({metrics['fallback']})", file=sys.stderr)
+    if not candidates:
+        measure("Python LZW", lambda: encode_frames(images, durations, **settings, lzw=python_lzw))
     candidates.append((len(baseline), pillow_elapsed, "Pillow", baseline))
     _, _, winner, data = min(candidates)
     print(f"Selected {winner}")
@@ -173,6 +256,8 @@ def main():
     write_still(output_path, data)
     atomic_write(entry, hashlib.sha256(data).digest() + data)
     print(f"middenstrook.gif: {len(data):,} bytes")
+    metrics["encoder"] = winner
+    report_build(metrics, started, data)
 
 
 if __name__ == "__main__":
