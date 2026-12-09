@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import handler from '../../api/middenstrook.js';
+import {decoratePage} from '../../lib/site/page.js';
 
 const require = createRequire(import.meta.url);
 const pw = require(process.env.MIDDENSTROOK_PLAYWRIGHT || 'playwright');
@@ -14,11 +15,20 @@ const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   const route = config.rewrites.find(r => r.source === path &&
     (!r.has || r.has.every(c => new RegExp(c.value).test(req.headers[c.key] || ''))));
-  if (!route) return res.writeHead(404).end();
+  if (!route) {
+    if (!/^\/(?:js\/site|lib\/middenstrook)\/[\w-]+\.m?js$/.test(path)) return res.writeHead(404).end();
+    try {
+      const module = await readFile(new URL(path.slice(1), root));
+      return res.writeHead(200, {'Content-Type':'text/javascript'}).end(module);
+    } catch {
+      return res.writeHead(404).end();
+    }
+  }
   if (route.destination === '/api/middenstrook') return handler(req, res);
   res.setHeader('Content-Type', path.endsWith('.gif') ? 'image/gif' :
     path.endsWith('.png') ? 'image/png' : 'text/html');
-  res.end(await readFile(new URL(route.destination.slice(1), root)));
+  const asset = await readFile(new URL(route.destination.slice(1), root));
+  res.end(path === '/middenstrook' ? decoratePage(asset.toString('utf8')) : asset);
 });
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
@@ -32,7 +42,9 @@ try {
       for (const [width, height] of [[320,568],[390,844],[844,390],[768,1024],[1440,900],[3840,2160]]) {
         const page = await browser.newPage({viewport: {width, height}});
         await page.goto(origin + '/middenstrook');
-        const image = page.locator('img');
+        const image = page.locator('#road-gif img');
+        await image.waitFor();
+        await page.waitForFunction(() => document.querySelector('#road-gif img').currentSrc !== '');
         await image.evaluate(el => el.decode());
         assert.deepEqual(await image.evaluate(el => [el.naturalWidth, el.naturalHeight]), [484,269]);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -62,6 +74,11 @@ try {
       assert.equal(gifRequests.length, 0, 'reduced motion starts with only the still image');
       await reduced.getByRole('button', {name:'Play animation'}).press('Enter');
       await reduced.waitForFunction(() => document.querySelector('img').currentSrc.endsWith('/middenstrook.gif'));
+      await reduced.goto(origin + '/middenstrook?train=1');
+      await reduced.locator('#road-text').waitFor();
+      assert.equal(await reduced.locator('#motion').isVisible(), false);
+      assert.equal(await reduced.locator('#train').getAttribute('aria-pressed'), 'true');
+      assert.equal(gifRequests.length, 1, 'Train mode does not request the GIF');
       await reduced.close();
     } finally { await browser.close(); }
   }

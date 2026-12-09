@@ -60,3 +60,7 @@ output
 .env*
 .runtime/
 output/
+!tools/site/loading-tips.mjs
+
+services/corvus-ssh
+docs/batch-dec9

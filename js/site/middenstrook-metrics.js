@@ -11,7 +11,7 @@ if (location.pathname.replace(/\/$/, '') === '/middenstrook') {
   const match = /^#e40-(warm|control)$/.exec(location.hash);
   const arm = match?.[1] || 'direct';
   if (match) history.replaceState(history.state, '', location.pathname + location.search);
-  const image = document.querySelector('img[src="/middenstrook.gif"]');
+  const image = document.querySelector('#road-gif img[src]');
   image?.decode().then(() => {
     if (image.currentSrc !== image.src || !analyticsAllowed()) return;
     const entry = performance.getEntriesByName(image.src, 'resource').at(-1);

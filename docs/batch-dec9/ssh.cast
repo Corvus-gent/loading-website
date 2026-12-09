@@ -1,0 +1,6 @@
+{"version": 2, "width": 80, "height": 24, "title": "Corvus OS \u00b7 local OpenSSH session"}
+[0.35, "o", "\u001b[44;97m CORVUS OS \u001b[0m\r\nhelp whoami ls cat tips middenstrook diogenes countdown\r\n> "]
+[0.701, "o", "whoami\r\nguest\r\n> "]
+[1.051, "o", "ls\r\nreadme\r\n> "]
+[1.401, "o", "cat readme\r\nWelcome to the Corvus OS guest terminal.\r\n> "]
+[1.752, "o", "countdown\r\n7842 minutes to Shenzhen\r\n> "]

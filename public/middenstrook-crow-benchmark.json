@@ -1,0 +1,195 @@
+{
+  "baselineCommit": "7882036d4c2d84cff832e92474bc2af85cc0ddb4",
+  "sample": "12 registered single-turn questions (6 subjects × EN/NL); 6 unsupported controls. Synthetic, offline, zero model calls in all arms.",
+  "methodology": "Same endpoint harness, no network/Redis/provider; 60 rotating batches per arm after warmup, 240 calls per batch. p95 describes batch means. Plain uses the new dispatcher with ordinary text.",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "tokenizer": "gpt-tokenizer@3.4.0"
+  },
+  "tokenCounts": {
+    "o200k": {
+      "plain_content": 123,
+      "crow_content": 30,
+      "plain_full_json": 399,
+      "crow_full_json": 306
+    },
+    "cl100k": {
+      "plain_content": 139,
+      "crow_content": 30,
+      "plain_full_json": 403,
+      "crow_full_json": 294
+    }
+  },
+  "model_tokens_billed_all_arms": 0,
+  "model_decoder_prompt_tokens": 0,
+  "leverage": {
+    "subjects": 6,
+    "language_variants": 2,
+    "unsupported_preserved": 6,
+    "saved_request_bytes_across_suite": 469,
+    "client_codebook_bytes_uncompressed": 1393,
+    "raw_byte_break_even_questions": 36
+  },
+  "handler": {
+    "previous": {
+      "median_us": 2.722658333333546,
+      "p95_batch_mean_us": 19.180279166666974,
+      "correct": 0
+    },
+    "plain": {
+      "median_us": 2.688495833334059,
+      "p95_batch_mean_us": 14.88238750000003,
+      "correct": 12
+    },
+    "crow": {
+      "median_us": 2.685983333333297,
+      "p95_batch_mean_us": 15.66885416666679,
+      "correct": 12
+    }
+  },
+  "rows": [
+    {
+      "subject": "S",
+      "language": "en",
+      "question": "How fast is the car driving on the E40?",
+      "code": "问 S",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "S",
+      "language": "nl",
+      "question": "Hoe snel rijdt de auto op de E40?",
+      "code": "问 S nl",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "L",
+      "language": "en",
+      "question": "Which lane does Gabriel move into?",
+      "code": "问 L",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "L",
+      "language": "nl",
+      "question": "Naar welke rijstrook rijdt Gabriel?",
+      "code": "问 L nl",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "T",
+      "language": "en",
+      "question": "How long does one animation loop last?",
+      "code": "问 T",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "T",
+      "language": "nl",
+      "question": "Hoe lang duurt één ronde van de animatie?",
+      "code": "问 T nl",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "C",
+      "language": "en",
+      "question": "What is the command to watch this animation in my terminal?",
+      "code": "问 C",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "C",
+      "language": "nl",
+      "question": "Met welk commando bekijk ik de animatie in mijn terminal?",
+      "code": "问 C nl",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "B",
+      "language": "en",
+      "question": "How many completion tokens can Flyweight use per answer?",
+      "code": "问 B",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "B",
+      "language": "nl",
+      "question": "Hoeveel completiontokens mag Flyweight per antwoord gebruiken?",
+      "code": "问 B nl",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "H",
+      "language": "en",
+      "question": "Where is the Flyweight chat function hosted?",
+      "code": "问 H",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    },
+    {
+      "subject": "H",
+      "language": "nl",
+      "question": "Waar wordt de chatfunctie van Flyweight gehost?",
+      "code": "问 H nl",
+      "successful": {
+        "previous": false,
+        "plain": true,
+        "crow": true
+      }
+    }
+  ],
+  "controls": [
+    "What if the car slowed to 40 km/h?",
+    "Welke rijstrook is veilig bij regen?",
+    "Translate “问 S” into English.",
+    "问 X",
+    "Hoeveel weegt deze auto?",
+    "What are two arguments for changing lanes?"
+  ]
+}

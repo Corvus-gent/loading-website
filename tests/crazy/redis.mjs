@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {stepRace,settings} from '../../lib/race/room.js';
+import {budget,flyweight} from '../../lib/diogenes/budget.js';
+if (!/^redis:\/\/127\.0\.0\.1:/.test(process.env.REDIS_URL || '')) throw Error('Use an empty local Redis');
+const ids=Array.from({length:settings.max},(_,i)=>'car'+i);
+for(const id of ids) assert(await stepRace(id,'join'));
+assert.equal(await stepRace('extra','join'),null);
+const states=await Promise.all(ids.map(id=>stepRace(id,'steer')));
+assert.equal(new Set(states.map(s=>s.winner)).size,1);
+assert.equal((await stepRace('viewer','watch')).cars.length,settings.max);
+console.log('Concurrent finishers:',states.length,'unique winner:',states[0].winner,'spectator sees all cars.');
+const counts=await Promise.all(Array.from({length:flyweight.daily+5},()=>budget(true)));
+assert.equal(counts.filter(n=>n>0).length,flyweight.daily);
+console.log('Atomic UTC budget:',await budget(),'attempts refused:',counts.filter(n=>n<0).length);
+await new Promise(r=>setTimeout(r,(settings.ttl+1)*1000));
+assert.equal((await stepRace('viewer','watch')).cars.length,0);
+console.log('All idle cars expired.');
+process.exit(0);

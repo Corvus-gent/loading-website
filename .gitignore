@@ -45,3 +45,5 @@ output/
 /engine/target/
 playwright-report-josh/
 test-results-josh/
+
+js/site/loading-tip.generated.js

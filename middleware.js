@@ -8,7 +8,7 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/cv/:path*", "/papers/:path*", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -35,8 +35,21 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  if (url.searchParams.has('at')) {
+    const dest=new URL('/api/time-travel',url.origin);
+    dest.searchParams.set('sha',url.searchParams.get('at'));
+    dest.searchParams.set('path',url.pathname.replace(/\/$/,'') || '/');
+    return rewrite(dest);
+  }
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
+  }
+  if (request.method==='GET' && /text\/html/i.test(request.headers.get('accept') || '') &&
+      !url.pathname.startsWith('/api/') &&
+      request.headers.get('save-data') === 'on' && !url.searchParams.has('train') &&
+      !/curl|wget|httpie/i.test(request.headers.get('user-agent') || '')) {
+    url.searchParams.set('train','1');
+    return new Response(null,{status:307,headers:{Location:url.href,Vary:'Save-Data, User-Agent','Cache-Control':'private, no-store'}});
   }
   const invite = channelInvite(url);
   if (invite) return Response.redirect(invite, 307);

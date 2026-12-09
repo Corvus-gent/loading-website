@@ -1,3 +1,4 @@
+import {decoratePage} from '../lib/site/page.js';
 import { readRecord, writeRecord } from './_week-store.js';
 import { authorized, login } from './_recap-auth.js';
 import { addDays, archiveStart, brusselsDate, parsePath, weekFor } from '../recap/model.js';
@@ -125,7 +126,7 @@ export function createRecapHandler(deps = {}) {
       return res.status(200).send(await image(model));
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(200).send(renderPage(model));
+    return res.status(200).send(decoratePage(renderPage(model)));
   };
 }
 

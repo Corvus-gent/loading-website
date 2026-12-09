@@ -1,3 +1,4 @@
+import {decoratePage} from '../../lib/site/page.js';
 import {createHmac, randomUUID, timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {pageTier, tiers, tierPath, tasteSeconds} from '../../js/site/page-tiers.js';
@@ -86,7 +87,7 @@ export function meter(id, zone, tab, operation, now = Date.now()) {
 }
 function screen(res, status, text, body) {
   res.setHeader('Content-Type','text/html; charset=utf-8');
-  return res.status(status).send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+text+' | Corvus</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/css/site/shell.css"><body><main class="site-page"><p class="site-eyebrow">corvus / legion</p><h1>'+text+'</h1>'+body+'</main><footer class="site-next site-quiet-footer"><a href="/"><img src="/logo.png" width="28" height="28" alt="Corvus home"></a><a href="/map/">map</a><a href="#lang-switcher">language</a><a href="/privacy/">privacy</a></footer><script type="module" src="/js/i18n/bar.js"></script></body></html>');
+  return res.status(status).send(decoratePage('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+text+' | Corvus</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/css/site/shell.css"><body><main class="site-page"><p class="site-eyebrow">corvus / legion</p><h1>'+text+'</h1>'+body+'</main><footer class="site-next site-quiet-footer"><a href="/"><img src="/logo.png" width="28" height="28" alt="Corvus home"></a><a href="/map/">map</a><a href="#lang-switcher">language</a><a href="/privacy/">privacy</a></footer><script type="module" src="/js/i18n/bar.js"></script></body></html>'));
 }
 export async function layer(req, res, args, page = false) {
   res.setHeader('Cache-Control','private, no-store, max-age=0');
@@ -130,5 +131,5 @@ export async function layer(req, res, args, page = false) {
   }
   const html = await readFile(process.cwd()+path+'/index.html','utf8');
   res.setHeader('Content-Type','text/html; charset=utf-8');
-  return res.status(200).send(html.replace('</body>',timer+'</body>'));
+  return res.status(200).send(decoratePage(html.replace('</body>',timer+'</body>')));
 }

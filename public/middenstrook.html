@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preload" as="image" type="image/gif" href="/middenstrook.gif" media="(prefers-reduced-motion: no-preference)" fetchpriority="high">
   <title>Middenstrook · E40 Night Run</title>
   <meta name="description" content="Gabriel, a BYD and one lane change on the E40. Watch the arcade loop or play it in a terminal.">
   <link rel="canonical" href="https://corvus.gent/middenstrook">
@@ -58,15 +57,23 @@
 </head>
 <body>
   <main>
-    <a href="/middenstrook.gif"><picture><source id="race-still" media="(prefers-reduced-motion: reduce)" srcset="/middenstrook-still.png"><img src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></picture></a>
+    <button id="train" type="button" aria-pressed="false">Train mode</button>
+    <pre id="road-text" role="img" aria-label="Gabriel changes lanes on the E40" hidden style="font: min(1.86vw,10px)/1 monospace;color:#7fffa1;overflow:hidden"></pre>
+    <small id="train-footer" hidden>Built on a train. Works on a train.</small>
+    <a id="road-gif" href="/middenstrook.gif"><picture><source id="race-still" media="(prefers-reduced-motion: reduce)" data-srcset="/middenstrook-still.png"><img data-src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></picture></a>
     <button id="motion" type="button" hidden></button>
+    <noscript><img src="/middenstrook-still.png" alt="Middenstrook"></noscript>
+    <script type="module" src="/js/site/train-mode.js"></script>
     <div class="command">
       <input id="command" aria-label="Terminal command" readonly spellcheck="false" value="curl -sN https://corvus.gent/middenstrook">
       <button id="copy" type="button" aria-live="polite">Copy</button>
     </div>
+    <button id="race-button" type="button">Join race</button><pre id="race-road" aria-label="Live E40 racers"></pre>
+    <script type="module" src="/js/site/e40-race.js"></script>
     <details id="diogenes">
       <summary>Diogenes × Gabe · Flyweight</summary>
       <p>One short answer per round. Flyweight inspiration: <a href="https://www.ufc.com/athlete/temetoriasu-shiyonson">Demetrious “Mighty Mouse” Johnson</a>.</p>
+      <p>Try <code>问 S</code> for speed, <code>问 L</code> for lane, <code>问 T</code> for duration, <code>问 C</code> for curl, <code>问 B</code> for budget or <code>问 H</code> for hosting. Add <code> nl</code> for Dutch.</p>
       <div id="dialogue" role="log" aria-label="Conversation"></div>
       <form id="chat">
         <input id="question" aria-label="Question for Diogenes" placeholder="Ask the philosopher…" maxlength="500" required autocomplete="off">
@@ -80,19 +87,20 @@
         <h2>What makes this Flyweight?</h2>
         <p>Flyweight is the chat’s weight class. It limits how much conversation reaches the model, how long one answer can run and how often the site can pay for inference.</p>
         <dl class="spec-grid">
-          <div><dt>Conversation per model call</dt><dd>4 messages</dd></div>
-          <div><dt>Maximum per message</dt><dd>500 characters</dd></div>
-          <div><dt>Completion budget</dt><dd>96 tokens / call</dd></div>
-          <div><dt>Site-wide Flyweight budget</dt><dd>50 calls / 24 h</dd></div>
+          <div><dt>Conversation per model call</dt><dd>{{messages}} messages</dd></div>
+          <div><dt>Maximum per message</dt><dd>{{characters}} characters</dd></div>
+          <div><dt>Completion budget</dt><dd>{{tokens}} tokens / call</dd></div>
+          <div><dt>Site-wide Flyweight budget</dt><dd>{{calls}} calls / UTC day</dd></div>
         </dl>
-        <p>The current question counts toward the four messages. A short character prompt goes along with them. At full use the ceiling is 4,800 completion tokens per 24-hour budget window. Input tokens also contribute to the provider bill.</p>
+        <p>The current question counts toward the {{messages}} messages. A short character prompt goes along with them. At full use the ceiling is {{ceiling}} completion tokens per UTC day. Input tokens also contribute to the provider bill.</p>
         <h2>Where does the answer come from?</h2>
         <figure class="signal">
           <figcaption>Follow one question ↓</figcaption>
           <div class="node"><b>Browser → Vercel · Frankfurt</b><br>Opening the chat loads its JavaScript. Sending a question calls <code>POST /api/diogenes</code>. The Node.js function chooses the reply path.</div>
           <div class="paths">
+            <div class="node"><b>↳ Crow Code</b><br>Known questions resolve directly on the server. <a href="/public/middenstrook-crow-benchmark.json">Benchmark results (JSON)</a></div>
             <div class="node"><b>↳ Scripted</b><br>JavaScript picks a built-in reply when the model configuration is missing. This path makes zero model calls.</div>
-            <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a 15-second timeout. The provider runs the model on its own infrastructure.</div>
+            <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a request timeout. The provider runs the model on its own infrastructure.</div>
           </div>
         </figure>
         <p>The label beside each reply shows which path answered. If the provider fails, the function can return a scripted line. Per-visitor and site-wide rate limits can also ask you to try later.</p>
@@ -100,37 +108,17 @@
         <h2>How does the road reach your screen?</h2>
         <figure class="signal">
           <figcaption>One storyboard, two players ↓</figcaption>
-          <div class="node"><b>Node.js · 69 ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
+          <div class="node"><b>Node.js · {{frames}} ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
           <div class="paths">
-            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Python and, when available, Rust compress them at build time. The browser receives a finished 30,242-byte GIF.</div>
-            <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all 69 frames at 12 fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
+            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Python and, when available, Rust compress them at build time. The browser receives a finished {{bytes}}-byte GIF.</div>
+            <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all {{frames}} frames at {{fps}} fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
           </div>
         </figure>
-        <p><b>Cache telemetry.</b> On Daily, eligible visitors enter a 90% warm / 10% control experiment. PostHog EU measures GIF cache outcomes and decode timing. This measurement excludes chat prompts and answers.</p>
+        <p><b>Cache telemetry.</b> On Daily, eligible visitors enter a warm-cache / control experiment. PostHog EU measures GIF cache outcomes and decode timing. This measurement excludes chat prompts and answers.</p>
       </div>
     </details>
   </main>
   <script>
-    const still = document.querySelector('#race-still');
-    const motion = document.querySelector('#motion');
-    const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotionLabel = paused => {
-      motion.textContent = paused ? 'Play animation' : 'Pause animation';
-    };
-    let paused = preference.matches;
-    preference.addEventListener('change', event => {
-      paused = event.matches;
-      still.media = preference.media;
-      updateMotionLabel(paused);
-    });
-    motion.addEventListener('click', () => {
-      paused = !paused;
-      still.media = paused ? 'all' : 'not all';
-      updateMotionLabel(paused);
-    });
-    updateMotionLabel(paused);
-    motion.hidden = false;
-
     const command = document.querySelector('#command');
     const copy = document.querySelector('#copy');
     command.addEventListener('focus', () => command.select());
