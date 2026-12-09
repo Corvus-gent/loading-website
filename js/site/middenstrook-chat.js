@@ -1,0 +1,50 @@
+const form = document.querySelector('#chat');
+const question = document.querySelector('#question');
+const send = form.querySelector('button');
+const status = document.querySelector('#chat-status');
+const dialogue = document.querySelector('#dialogue');
+let history = [];
+
+function show(speaker, content) {
+  const turn = document.createElement('p');
+  const label = document.createElement('strong');
+  label.textContent = speaker + ' · ';
+  turn.append(label, document.createTextNode(content));
+  dialogue.append(turn);
+  dialogue.scrollTop = dialogue.scrollHeight;
+}
+
+send.disabled = false;
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const content = question.value.trim();
+  if (send.disabled || !content) return;
+  send.disabled = true;
+  question.readOnly = true;
+  status.textContent = 'Diogenes is thinking…';
+  const messages = [...history, {role:'user', content}].slice(-10);
+  try {
+    const response = await fetch('/api/diogenes', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({persona:'diogenes', messages}),
+      signal:AbortSignal.timeout(20000), cache:'no-store',
+    });
+    if (response.status === 429) {
+      status.textContent = 'Diogenes is resting. Try again later.';
+      return;
+    }
+    if (!response.ok) throw new Error('Chat unavailable');
+    const {reply, mode} = await response.json();
+    if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
+    show('You', content);
+    show(mode === 'fallback' ? 'Diogenes (scripted)' : 'Diogenes', reply);
+    history = [...messages, {role:'assistant', content:reply}].slice(-10);
+    status.textContent = '';
+    question.value = '';
+  } catch {
+    status.textContent = 'No reply received. Your question is ready to retry.';
+  } finally {
+    send.disabled = false;
+    question.readOnly = false;
+  }
+});
