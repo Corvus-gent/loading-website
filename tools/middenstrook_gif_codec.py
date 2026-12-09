@@ -1,65 +1,30 @@
 """GIF-compatible temporal compression for a fixed-color terminal canvas."""
 from math import lcm
-from struct import pack
+from pathlib import Path
+from struct import pack, unpack
+from subprocess import PIPE, Popen
 
 from PIL import Image, ImageChops
 
 
-def lzw(pixels, minimum_bits):
-    """Emit GIF LZW codes in least-significant-bit order."""
-    clear = 1 << minimum_bits
-    first = clear + 2
-    table = {}
-    next_code = first
-    bits = minimum_bits + 1
-    pending = 0
-    used = 0
-    output = bytearray()
-
-    def emit(code):
-        nonlocal pending, used
-        pending |= code << used
-        used += bits
-        while used >= 8:
-            output.append(pending & 255)
-            pending >>= 8
-            used -= 8
-
-    emit(clear)
-    prefix = pixels[0]
-    for pixel in pixels[1:]:
-        key = (prefix << 8) | pixel
-        match = table.get(key)
-        if match is not None:
-            prefix = match
-            continue
-        emit(prefix)
-        if next_code > (1 << bits) - 1 and bits < 12:
-            bits += 1
-        if next_code == 4096:
-            emit(clear)
-            table.clear()
-            next_code = first
-            bits = minimum_bits + 1
-        else:
-            table[key] = next_code
-            next_code += 1
-        prefix = pixel
-
-    emit(prefix)
-    if next_code > (1 << bits) - 1 and bits < 12:
-        bits += 1
-    emit(clear + 1)
-    if used:
-        output.append(pending)
-    return bytes([minimum_bits]) + b"".join(
-        bytes([len(block)]) + block for start in range(0, len(output), 255)
-        if (block := output[start:start + 255])
-    ) + b"\0"
-
-
 def encode_gif(frames, durations, *, palette, cell, scanline_period, margin):
-    """Try opaque and sparse temporal patches using the supplied CRT grid."""
+    manifest = Path(__file__).with_name("middenstrook-lzw") / "Cargo.toml"
+    with Popen(["cargo", "run", "--quiet", "--release", "--locked", "--manifest-path", str(manifest)],
+               stdin=PIPE, stdout=PIPE) as worker:
+        def lzw(pixels, minimum_bits):
+            worker.stdin.write(pack("<BI", minimum_bits, len(pixels)))
+            worker.stdin.write(pixels)
+            worker.stdin.flush()
+            size, = unpack("<I", worker.stdout.read(4))
+            block = worker.stdout.read(size)
+            if len(block) != size:
+                raise RuntimeError("Rust encoder returned a truncated patch")
+            return block
+
+        return encode_frames(frames, durations, palette, cell, scanline_period, margin, lzw)
+
+
+def encode_frames(frames, durations, palette, cell, scanline_period, margin, lzw):
     width, height = frames[0].size
     transparent = len(palette) // 3
     minimum_bits = max(2, transparent.bit_length())

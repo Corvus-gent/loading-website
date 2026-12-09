@@ -109,6 +109,8 @@ curl -sN https://corvus.gent/middenstrook
 
 With Vercel Dev running on port 3000, use `curl -sN localhost:3000/middenstrook`. Append `?nocolor` to skip color escapes while keeping cursor movement. Use HTTPS on production because the HTTP URL returns a 308 redirect.
 
-The GIF and stream use the same frames in `lib/middenstrook/frames.mjs`. To regenerate the GIF, install Python 3, Pillow, DejaVu Sans Mono and Noto Sans CJK Regular, then run `npm run build:middenstrook-gif`. Set `MIDDENSTROOK_MONO_FONT` and `MIDDENSTROOK_CJK_FONT` to the font paths if Pillow cannot find them.
+The GIF and stream use the same frames in `lib/middenstrook/frames.mjs`. To regenerate the GIF, install Rust with Cargo, Python 3, Pillow, DejaVu Sans Mono and Noto Sans CJK Regular, then run `npm run build:middenstrook-gif`. Set `MIDDENSTROOK_MONO_FONT` and `MIDDENSTROOK_CJK_FONT` to the font paths if Pillow cannot find them.
 
 The CRT GIF compressor uses the shared palette, character-cell dimensions and scanline period as inputs. It compares opaque and transparent frame deltas, preserves identical-frame holds, and keeps the smallest encoding. The GIF uses a 484×269 raster at 4 fps, rising to about 8 fps during the lane change. The terminal plays all 69 frames at 12 fps. The build verifies the sampled frames and their durations after decoding, with a 35,898-byte size cap.
+
+Node generates the frame data. Pillow draws it, and one Rust worker compresses all GIF patches using LZW and a direct lookup table sized for the CRT palette. Cargo caches the release binary between builds. On the same Linux machine, seven alternating rebuilds per version took a median of 0.842 s with Python LZW and 0.454 s with Rust LZW. The first Rust build including compilation took 1.260 s. Both produced the same 30,242-byte GIF.
