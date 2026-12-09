@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"bench":"node benchmark.mjs"},"dependencies":{"gpt-tokenizer":"3.4.0"}}

@@ -66,6 +66,7 @@
     <details id="diogenes">
       <summary>Diogenes × Gabe · Flyweight</summary>
       <p>One short answer per round. Flyweight inspiration: <a href="https://www.ufc.com/athlete/temetoriasu-shiyonson">Demetrious “Mighty Mouse” Johnson</a>.</p>
+      <p>Try <code>问 S</code> for speed, <code>问 L</code> for lane, <code>问 T</code> for duration, <code>问 C</code> for curl, <code>问 B</code> for budget or <code>问 H</code> for hosting. Add <code> nl</code> for Dutch.</p>
       <div id="dialogue" role="log" aria-label="Conversation"></div>
       <form id="chat">
         <input id="question" aria-label="Question for Diogenes" placeholder="Ask the philosopher…" maxlength="500" required autocomplete="off">
@@ -90,6 +91,7 @@
           <figcaption>Follow one question ↓</figcaption>
           <div class="node"><b>Browser → Vercel · Frankfurt</b><br>Opening the chat loads its JavaScript. Sending a question calls <code>POST /api/diogenes</code>. The Node.js function chooses the reply path.</div>
           <div class="paths">
+            <div class="node"><b>↳ Crow Code</b><br>Six known questions resolve directly on the server. <a href="/public/middenstrook-crow-benchmark.json">Benchmark results (JSON)</a></div>
             <div class="node"><b>↳ Scripted</b><br>JavaScript picks a built-in reply when the model configuration is missing. This path makes zero model calls.</div>
             <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a 15-second timeout. The provider runs the model on its own infrastructure.</div>
           </div>

@@ -1,3 +1,4 @@
+import {packQuestion} from './flyweight-crow.js';
 const form = document.querySelector('#chat');
 const question = document.querySelector('#question');
 const send = form.querySelector('button');
@@ -22,7 +23,7 @@ form.addEventListener('submit', async event => {
   send.disabled = true;
   question.readOnly = true;
   status.textContent = 'Diogenes is thinking…';
-  const messages = [...history, {role:'user', content}].slice(-4);
+  const messages = [...history, {role:'user', content:packQuestion(content)}].slice(-4);
   try {
     const response = await fetch('/api/diogenes', {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -37,7 +38,7 @@ form.addEventListener('submit', async event => {
     const {reply, mode} = await response.json();
     if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
     show('You', content);
-    show(mode === 'fallback' ? 'Flyweight · scripted' : 'Flyweight · LLM', reply);
+    show(mode === 'crow' ? 'Flyweight · Crow Code' : mode === 'fallback' ? 'Flyweight · scripted' : 'Flyweight · LLM', reply);
     history = [...messages, {role:'assistant', content:reply}].slice(-4);
     status.textContent = '';
     question.value = '';

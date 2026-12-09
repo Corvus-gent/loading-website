@@ -17,3 +17,9 @@ Start met `npm run build:middenstrook-gif` en `npm run test:diogenes`. Controlee
 Open `public/middenstrook.html#black-box`. De buitenkant is één gesloten terminalregel. Binnenin lees je eerst het budget, daarna de route van een vraag en tot slot de twee animatieroutes. Gebruik de cyaan hoofdlijn en magenta vertakkingen als legenda. Een mogelijke volgende stap is het pad van het laatste antwoord laten oplichten op basis van het ontvangen veld `mode`.
 
 Gebruik `api/diogenes.js` als bron voor limieten, `vercel.json` voor de regio en het GIF-bestand voor de byteclaim. Vermeld GPU, quantisatie of parameteraantal alleen wanneer het gekozen model die cijfers documenteert. Test het dossier met toetsenbord en op 320 px. Openen moet werken zonder een modelcall, extra diagramlibrary of meetevent.
+
+### Crow Code meten
+
+Flyweight v1 gebruikt het bestaande Crow Code-symbool 问 met zes lokale onderwerpen. De browser comprimeert exact herkende vragen, de server voert de bijbehorende opvraagtaak uit en geeft een antwoord in het Engels of Nederlands. Vrije tekst volgt de bestaande chatroute. De decoder staat in JavaScript en verbruikt geen modelcontext. Historische codes worden vóór een later modelverzoek weer uitgeschreven.
+
+Reproduceer met `cd tools/crow-bench && npm ci && npm run bench`. Het rapport staat in `public/middenstrook-crow-benchmark.json`. Vergelijk oude fallback, nieuwe dispatcher met gewone tekst en dezelfde dispatcher met Crow Code. Meet bij toekomstige LLM-tests ook provider-usage en antwoordkwaliteit op ongeziene vragen. De huidige benchmark gebruikt geen model.

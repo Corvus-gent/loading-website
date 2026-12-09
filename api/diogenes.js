@@ -1,5 +1,7 @@
 // Diogenes at the curtain: a short, public-facts-only chat. Nothing is stored.
 import {dailyIPHash, rateLimit} from './_privacy.js';
+import {answerCrow} from '../lib/diogenes/flyweight-crow.js';
+import {readQuestion} from '../js/site/flyweight-crow.js';
 import {PERSONAS, fallbackReply} from '../lib/diogenes/knowledge.js';
 
 const clean = (value, max) => typeof value === 'string' ? value.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, ' ').trim().slice(0, max) : '';
@@ -21,6 +23,14 @@ export function createHandler({send = fetch, limit = rateLimit, ip = dailyIPHash
       .filter(m => m.content);
     const last = messages.filter(m => m.role === 'user').at(-1);
     if (!last) return res.status(400).json({error: 'Say something first.'});
+    if (flyweight && messages.at(-1)?.role === 'user') {
+      const reply = answerCrow(last.content);
+      if (reply) return res.status(200).json({reply, mode: 'crow'});
+    }
+    // Ordinary follow-ups see the expanded meaning of earlier compact questions.
+    if (flyweight) for (const message of messages) {
+      if (message.role === 'user') message.content = readQuestion(message.content)?.phrase ?? message.content;
+    }
     const turn = messages.filter(m => m.role === 'user').length - 1;
     const selectedModel = flyweight ? process.env.DIOGENES_FLYWEIGHT_MODEL : model();
     const scripted = () => res.status(200).json({reply: fallbackReply(last.content, turn), mode: 'fallback'});
