@@ -22,11 +22,11 @@ form.addEventListener('submit', async event => {
   send.disabled = true;
   question.readOnly = true;
   status.textContent = 'Diogenes is thinking…';
-  const messages = [...history, {role:'user', content}].slice(-10);
+  const messages = [...history, {role:'user', content}].slice(-4);
   try {
     const response = await fetch('/api/diogenes', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({persona:'diogenes', messages}),
+      body:JSON.stringify({persona:'diogenes', tier:'flyweight', messages}),
       signal:AbortSignal.timeout(20000), cache:'no-store',
     });
     if (response.status === 429) {
@@ -37,8 +37,8 @@ form.addEventListener('submit', async event => {
     const {reply, mode} = await response.json();
     if (typeof reply !== 'string' || !reply.trim()) throw new Error('Empty reply');
     show('You', content);
-    show(mode === 'fallback' ? 'Diogenes (scripted)' : 'Diogenes', reply);
-    history = [...messages, {role:'assistant', content:reply}].slice(-10);
+    show(mode === 'fallback' ? 'Flyweight · scripted' : 'Flyweight · LLM', reply);
+    history = [...messages, {role:'assistant', content:reply}].slice(-4);
     status.textContent = '';
     question.value = '';
   } catch {
