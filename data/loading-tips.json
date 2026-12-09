@@ -1,0 +1,134 @@
+[
+  {
+    "id": "frames",
+    "group": "road",
+    "text": "The 69 Middenstrook frames feed both the GIF builder and the curl stream.",
+    "source": "https://github.com/Corvus-gent/loading-website/pull/238"
+  },
+  {
+    "id": "rust",
+    "group": "road",
+    "text": "With Rust already compiled, the median GIF rebuild fell from 0.842 s to 0.454 s. The output was byte-identical.",
+    "source": "https://github.com/Corvus-gent/loading-website/pull/238"
+  },
+  {
+    "id": "bytes",
+    "group": "road",
+    "text": "The Middenstrook GIF weighs 30,242 bytes, 66% smaller than the earlier 89,745-byte version.",
+    "source": "/middenstrook.gif"
+  },
+  {
+    "id": "speed",
+    "group": "road",
+    "text": "The car in Middenstrook does 139 km/h. Only in ASCII.",
+    "source": "/middenstrook"
+  },
+  {
+    "id": "origin",
+    "group": "road",
+    "text": "Gabe remembers table 14, a Friday at 11:46, and building Middenstrook from his phone on the Aalst–Gent train.",
+    "source": ""
+  },
+  {
+    "id": "eta",
+    "group": "road",
+    "text": "Gabe’s build note clocks the first run at 4′20″. His mid-build check-in was one word: “eta”.",
+    "source": ""
+  },
+  {
+    "id": "curl",
+    "group": "site",
+    "text": "Try curl https://corvus.gent. The homepage answers terminals too.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/middleware.js"
+  },
+  {
+    "id": "agents",
+    "group": "site",
+    "text": "The server recognises curl, wget, HTTPie, Python, Go, Node, Postman, Insomnia and PowerShell clients.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/middleware.js"
+  },
+  {
+    "id": "wasm-engine",
+    "group": "cube",
+    "text": "The 6 Cube has a Rust engine compiled to WebAssembly and a JavaScript implementation.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/engine/src/lib.rs"
+  },
+  {
+    "id": "wasm-count",
+    "group": "cube",
+    "text": "The site ships 7 WebAssembly modules.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/the6cube/engine.wasm"
+  },
+  {
+    "id": "prolog",
+    "group": "cube",
+    "text": "The 6 Cube oracle reasons in your browser using Tau Prolog.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/the6cube/oracle.pl"
+  },
+  {
+    "id": "wilson",
+    "group": "cube",
+    "text": "The 6 Cube gets its Wilson score intervals from C++ compiled to WebAssembly, without the standard library.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/stats-cpp/wilson.cpp"
+  },
+  {
+    "id": "bqn",
+    "group": "site",
+    "text": "Some Corvus statistics are double-checked in BQN, an array language in the APL family.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/bqn/stats.bqn"
+  },
+  {
+    "id": "region",
+    "group": "site",
+    "text": "The Vercel functions are configured for Frankfurt (fra1). Static files can come from the CDN.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/vercel.json"
+  },
+  {
+    "id": "privacy",
+    "group": "site",
+    "text": "PostHog counting uses EU ingestion and keeps analytics state in memory, without analytics cookies or localStorage.",
+    "source": "/privacy/"
+  },
+  {
+    "id": "budget",
+    "group": "road",
+    "text": "Diogenes × Gabe Flyweight allows four messages of context and 96 completion tokens per model call.",
+    "source": "/middenstrook#black-box"
+  },
+  {
+    "id": "calls",
+    "group": "road",
+    "text": "Redis caps Flyweight at 50 model attempts per 24-hour budget window.",
+    "source": "/middenstrook#black-box"
+  },
+  {
+    "id": "fallback",
+    "group": "road",
+    "text": "Diogenes can answer from a script. That reply uses zero model calls and incurs zero inference cost.",
+    "source": "/middenstrook#diogenes"
+  },
+  {
+    "id": "og",
+    "group": "site",
+    "text": "Satori and Sharp draw share images in code.",
+    "source": "https://github.com/Corvus-gent/loading-website/blob/342d67c/api/_og/render.js"
+  },
+  {
+    "id": "tests",
+    "group": "site",
+    "text": "At commit 342d67c, Corvus had 8 Playwright configs and 121 top-level entries in its tests folder.",
+    "source": "https://github.com/Corvus-gent/loading-website/tree/342d67c/tests"
+  },
+  {
+    "id": "files",
+    "group": "site",
+    "text": "At commit 342d67c, the repo held 2,105 files, including 223 HTML pages.",
+    "source": "https://github.com/Corvus-gent/loading-website/tree/342d67c"
+  },
+  {
+    "id": "nevermore",
+    "group": "site",
+    "text": "Visit /nevermore. Quoth the crow.",
+    "source": "/nevermore"
+  }
+]

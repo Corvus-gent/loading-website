@@ -60,3 +60,4 @@ output
 .env*
 .runtime/
 output/
+!tools/site/loading-tips.mjs
