@@ -7,10 +7,12 @@ import unicodedata
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageSequence
+
+from middenstrook_gif_codec import encode_gif
 
 CELL_W, CELL_H = 8, 15
-MARGIN = 12
+MARGIN, SCANLINE_PERIOD = 12, 3
 COLORS = [
     "#05070b", "#626888", "#ff466d", "#8dff8d", "#ffe587",
     "#6989ff", "#ff69e8", "#68f8ff", "#efffff",
@@ -27,7 +29,7 @@ def draw_frame(frame, columns, rows, glyphs):
     image = Image.new("P", size, 0)
     image.putpalette(PALETTE)
     draw = ImageDraw.Draw(image)
-    for y in range(1, size[1], 3):
+    for y in range(1, size[1], SCANLINE_PERIOD):
         draw.line((0, y, size[0] - 1, y), fill=len(RGB))
     for row, line in enumerate(frame.splitlines()):
         x = MARGIN
@@ -49,7 +51,7 @@ def draw_frame(frame, columns, rows, glyphs):
                         glyphs[char] = [(gx, gy) for gy in range(CELL_H) for gx in range(advance)
                                         if mask.getpixel((gx, gy))]
                     for gx, gy in glyphs[char]:
-                        shade = len(RGB) if (y + gy) % 3 == 1 else 0
+                        shade = len(RGB) if (y + gy) % SCANLINE_PERIOD == 1 else 0
                         image.putpixel((x + gx, y + gy), color + shade)
                 x += advance
         if x != MARGIN + columns * CELL_W:
@@ -68,7 +70,28 @@ def main():
     output = BytesIO()
     images[0].save(output, format="GIF", save_all=True, append_images=images[1:],
                    duration=durations, loop=0, optimize=True)
-    data = output.getvalue()
+    baseline = output.getvalue()
+    candidate = encode_gif(images, durations, palette=PALETTE, cell=(CELL_W, CELL_H),
+                           scanline_period=SCANLINE_PERIOD, margin=MARGIN)
+    data = min(baseline, candidate, key=len)
+
+    # Decode the chosen bytes and compare every timed source frame, including holds.
+    source_index = 0
+    with Image.open(BytesIO(data)) as decoded:
+        assert decoded.info["loop"] == 0
+        for frame in ImageSequence.Iterator(decoded):
+            remaining = frame.info["duration"]
+            pixels = frame.convert("RGB").tobytes()
+            while remaining > 0:
+                if pixels != images[source_index].convert("RGB").tobytes():
+                    raise ValueError(f"GIF changed the source image at frame {source_index}")
+                remaining -= durations[source_index]
+                source_index += 1
+            if remaining != 0:
+                raise ValueError("GIF frame timing differs from the source")
+    if source_index != len(durations):
+        raise ValueError("GIF omits source frames")
+    print(f"CRT codec: {len(candidate):,} bytes; Pillow baseline: {len(baseline):,} bytes")
     if len(data) >= 2_000_000:
         raise ValueError(f"GIF exceeds the 2 MB budget ({len(data)} bytes)")
     Path(sys.argv[1]).write_bytes(data)

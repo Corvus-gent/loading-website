@@ -4,6 +4,7 @@ import { columns, fps, frames, rows } from '../lib/middenstrook/frames.mjs';
 
 const root = new URL('../', import.meta.url);
 const result = spawnSync('python3', [
+  '-B',
   fileURLToPath(new URL('tools/render-middenstrook-gif.py', root)),
   fileURLToPath(new URL('public/middenstrook.gif', root)),
 ], {
