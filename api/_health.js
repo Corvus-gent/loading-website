@@ -80,7 +80,7 @@ export function checks({
     stats: () =>
       head(
         stats,
-        pages.map((p) => (p === 'overview' ? '/' : '/' + p))
+        pages.map((page) => ({ overview: '/', status: '/uptime' }[page] || '/' + page))
       ),
     snapshots: async () => {
       const day = brusselsDay(new Date(now()));
