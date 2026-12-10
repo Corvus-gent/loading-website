@@ -88,3 +88,14 @@ python crow/experiments/fidelity.py --inject-regression  # expected to exit 1
 All three tiers passed 72/72 generated public cases. The 10,000-resample R bootstrap produced [1.0000, 1.0000] on this all-success suite. The one-sided exact 95% lower bound was 0.9592. Injecting one changed action yielded 71/72 on L2, bootstrap [0.9583, 1.0000], and failed the gate. These observations measure the codec on the controlled fixture suite. They do not measure a model interpreting compressed prompts.
 
 `crow/cache.R` evaluates one possible refresh using an observed arrival rate and caller-supplied costs in the same units. For illustrative write/read/refresh costs of 1.25, 0.10 and 0.20, at 0.1 expected calls per window the estimated saving of 0.1094 is below the refresh price. At two expected calls the estimated saving is 0.9944 and the decision flips. The model assumes Poisson arrivals. No automatic refresh is scheduled.
+
+## Step 5 predictor prototype
+
+`python crow/experiments/predictor.py` compiles the bounded C order-3 escape/backoff predictor and trains it on 54 generated public messages. It scores 18 held-out messages. The 5,636-byte model uses up to four observations per hashed context and a smoothed unigram fallback. The script tests the input size limit and requires the held-out estimate to improve on order zero.
+
+| Holdout | Order 0, estimated bits/byte | Order 3, estimated bits/byte | Order 0 → 3, MB/CPU s |
+| --- | ---: | ---: | ---: |
+| Body, 479 bytes | 3.578 | 2.696 | 136.18 → 54.35 |
+| Full wire, 677 bytes | 3.958 | 2.182 | 131.64 → 56.16 |
+
+Keeping the prototype as an experiment costs under 6 KB of model state and improved the body estimate by 24.7% relative to order zero. The full-wire result also benefits from repeated headers. These are probability-derived code lengths, with no compressed stream or billed-token saving measured. No predictor is wired into messages. **E-W3 and E-W4 are open** for dropping measured tokens against real recipient models and comparing to a trained 10K-parameter Nano-micro on the same corpus. The arithmetic coder, OCaml handshake, audio demo, evolving codebook and own-model channels remain open.
