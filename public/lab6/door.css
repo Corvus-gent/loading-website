@@ -54,6 +54,7 @@ main, .door-header {
 [data-lab6-radio] {width:11rem}
 a {color:var(--gold);text-underline-offset:.18em}
 button {
+  font-family:system-ui,sans-serif;
   background:#27204e;
   color:var(--ink);
   border:1px solid var(--line);
