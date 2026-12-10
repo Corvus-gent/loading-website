@@ -23,7 +23,7 @@ let r = await researchGate(req(`/6/research/?code=${SHARED}`));
 let body = await r.text();
 assert.ok(body.includes(`value="${SHARED}"`) && body.includes('Your code is filled in'));
 assert.ok(body.includes('history.replaceState'));
-assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
+assert.equal(r.headers.get('referrer-policy'), 'same-origin');
 assert.equal(r.headers.get('cache-control'), 'private, no-store');
 for (const bad of ['nope', '"><script>alert(1)</script>']) {
   body = await (await researchGate(req('/6/research/?code=' + encodeURIComponent(bad)))).text();

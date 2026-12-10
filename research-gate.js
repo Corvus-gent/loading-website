@@ -21,7 +21,8 @@ const bytesToHex = bytes => Array.from(bytes, byte => byte.toString(16).padStart
 const privateHeaders = {
   'Cache-Control': 'private, no-store',
   'X-Robots-Tag': 'noindex, nofollow',
-  'Referrer-Policy': 'no-referrer',
+  // Keep the Origin header on local form submissions without sending a referrer off-site.
+  'Referrer-Policy': 'same-origin',
   'Vary': 'Cookie',
 };
 const html = (body, status = 200) => new Response(body, {
