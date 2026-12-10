@@ -3,6 +3,7 @@
 :- use_module(library(pairs)).
 :- use_module(library(apply)).
 :- use_module(library(dif)).
+:- use_module(library(lists)).
 
 msg(0, lossless, [json]).
 msg(12, done, [task, project, platform]).
@@ -12,6 +13,7 @@ msg(9, next, [task, project]).
 msg(7, risk, [level]).
 code_phrase(41, 'pull request merged, CI green').
 default(risk, none).
+template(12, '#12(task,project,platform)').
 
 project(w, 'Whitney').
 project(h, 'Harrie').
@@ -65,9 +67,65 @@ codec(encode, JSON, Lines) :-
     body(Message, Rows),
     maplist(atomic_list_concat_with_space, Rows, Lines).
 codec(decode, Lines, JSON) :-
-    maplist(atomic_list_concat_with_space, Rows, Lines),
+    maplist(plain_record, Lines, Plain),
+    maplist(atomic_list_concat_with_space, Rows, Plain),
     body(Message, Rows),
     record(Message, JSON).
+% Local code for template and reference handling.
+codec(template, JSON, [Template|Tail]) :-
+    codec(encode, JSON, [First|Tail]),
+    atomic_list_concat(['12'|Args], ' ', First),
+    atomic_list_concat(Args, ',', Parameters),
+    atomic_list_concat(['#12(', Parameters, ')'], Template).
+codec(delta, Input, Edits) :-
+    codec(encode, Input.base, Old),
+    codec(encode, Input.status, New),
+    row_edits(Old, New, Edits).
+codec(resolve, Input, JSON) :-
+    codec(encode, Input.base, Old),
+    maplist(edit, Input.edits, Changes),
+    edit_rows(Old, Changes, New),
+    codec(decode, New, JSON),
+    % A single canonical spelling rejects duplicates, reordering and no-op edits.
+    row_edits(Old, New, Input.edits).
+
+plain_record(Line, Plain) :-
+    atom_concat('#12(', Rest, Line), !,
+    atom_concat(Parameters, ')', Rest),
+    atomic_list_concat([A,B,C], ',', Parameters),
+    atomic_list_concat(['12',A,B,C], ' ', Plain).
+plain_record(Line, Line).
+
+row_edits([D0,C0,N0|R0], [D,C,N|R], Edits) :-
+    replacement(D0, D, DE), replacement(C0, C, CE), replacement(N0, N, NE),
+    risk_edit(R0, R, RE),
+    append([DE,CE,NE,RE], Edits).
+
+replacement(Old, New, Edits) :-
+    ( Old == New -> Edits = [] ; atom_concat('+', New, Edit), Edits = [Edit] ).
+risk_edit([], [], []).
+risk_edit([_], [], ['-7']).
+risk_edit(Old, [New], Edits) :- replacement(Old, New, Edits).
+
+edit('-7', risk-[]).
+edit(Edit, Group-Value) :-
+    atom_concat('+', Row, Edit),
+    atomic_list_concat([Id|_], ' ', Row),
+    edit_group(Id, Group, Row, Value).
+
+edit_group('12', done, Row, Row).
+edit_group('41', checks, Row, Row).
+edit_group('42', checks, Row, Row).
+edit_group('9', next, Row, Row).
+edit_group('7', risk, Row, [Row]).
+
+edit_rows([D0,C0,N0|R0], Changes, [D,C,N|R]) :-
+    edit_or_keep(done, Changes, D0, D),
+    edit_or_keep(checks, Changes, C0, C),
+    edit_or_keep(next, Changes, N0, N),
+    edit_or_keep(risk, Changes, R0, R).
+edit_or_keep(Group, Changes, Old, New) :-
+    ( memberchk(Group-New, Changes) -> true ; New = Old ).
 
 atomic_list_concat_with_space(Words, Line) :- atomic_list_concat(Words, ' ', Line).
 

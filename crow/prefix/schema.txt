@@ -7,3 +7,5 @@ Normal records in order: 12 is a completed task (number, project, platform), 41 
 The semantic record has precisely eight fields: task, project, platform, pr, ci, next_task, next_project, risk. Keep the current and next task distinct. Preserve PR and CI as separate facts. L0 record 0 carries a JSON string containing the exact validated source JSON, including whitespace. L1 permits wording changes with no change in facts. L2 permits phrasing changes with no change in the intended action. The current codec preserves all eight fields on both semantic tiers.
 
 Reject an unknown field, alias, unsupported receiver or extra line. A pending result stays pending. Present the accepted status and next action without inventing timestamps, owners or results.
+
+A template such as #12(7,w,u) is an alternative spelling for the completion record. A body starting with ^ and a numeric ID refers to a retained full message supplied by the session context. Subsequent lines prefixed with + replace the matching record type. The edit -7 resets risk to the default. Neither format supplies a missing reference context. Reject stale, duplicate or unrecognized references and edits.

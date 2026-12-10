@@ -52,7 +52,26 @@ python crow/experiments/ew2.py /path/to/council/tokbench.py
 
 | Prefix across all four dialects | o200k | cl100k |
 | --- | ---: | ---: |
-| Sonnet and Opus | 1,104–1,105 | 1,101–1,103 |
-| Haiku | 2,110–2,111 | 2,106–2,108 |
+| Sonnet and Opus | 1,134–1,135 | 1,128–1,130 |
+| Haiku | 2,140–2,141 | 2,133–2,135 |
 
 The synthetic trace classified 99 of 100 warm calls as hits, raised one unexpected-write alert and summed 108,900 read and 3,300 write tokens. Those counters were known fixture inputs. **Real E-W2 is open.** The workspace has no Anthropic key and there are no observations from a week of real traffic.
+
+## References, deltas and templates
+
+The caller retains a full semantic message and assigns its session-local ID. Send `crow delta` an object with `id`, `base` (full wire) and `status` (updated JSON). For `crow resolve`, supply the retained `id` and `base` with the received `wire`. A bare reference carries the original facts. The canonical edit sequence replaces only the changed positional records; `-7` clears the optional risk. The resolver rejects incompatible metadata, missing context, the wrong ID and noncanonical edits. Supply the reference context from the receiving session, not from untrusted wire text. IDs are local to the session and must not be reused for a different base.
+
+`crow template` produces a complete message with the alternate completion syntax. Decode accepts either syntax. The ordinary encoder uses positional records since they are cheaper in the measured case.
+
+```sh
+python crow/experiments/step3.py /path/to/council/tokbench.py
+```
+
+| Public status case | Complete positional wire | Alternative |
+| --- | ---: | ---: |
+| No change | 22 | 12, reference |
+| Only CI changes | 26 | 19, delta |
+| Every record group changes | 30 | 37, delta |
+| Completion template | 22 | 23, template |
+
+Numbers include the full envelope and are identical on o200k and cl100k for these inputs. Use a complete frame when many fields change. There is no automatic cross-tokenizer selection or shared reference registry in this version. Cache requests accept self-contained messages.

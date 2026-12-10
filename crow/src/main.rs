@@ -5,11 +5,12 @@ use std::path::PathBuf;
 use std::process::{Command, ExitCode, Stdio};
 
 mod cache;
+mod delta;
 
 type Result<T> = std::result::Result<T, &'static str>;
 const MAX_INPUT: usize = 16_384;
 const BOOK: &str = include_str!("../codebook.pl");
-const USAGE: &str = "usage: crow encode [--to cx|cl|gk|dn] [--fidelity L0|L1|L2] [--persona builder|reviewer] | crow decode";
+const USAGE: &str = "usage: crow encode|template [--to cx|cl|gk|dn] [--fidelity L0|L1|L2] [--persona builder|reviewer] | crow decode|delta|resolve";
 
 #[derive(Debug, PartialEq, Eq)]
 struct Header<'a> {
@@ -101,24 +102,35 @@ fn prolog(operation: &'static str, input: &[u8]) -> Result<Value> {
     serde_json::from_slice(&output.stdout).map_err(|_| "invalid Prolog result")
 }
 
-fn encode(input: &str, header: &Header<'_>) -> Result<String> {
+fn encode(input: &str, header: &Header<'_>, operation: &'static str) -> Result<String> {
     header.validate()?;
+    if operation == "template" && header.fidelity == "L0" {
+        return Err("templates require a semantic fidelity");
+    }
     // The JSON reader must consume the entire input before L0 may carry it verbatim.
     serde_json::from_str::<Value>(input).map_err(|_| "invalid status JSON")?;
-    let converted = prolog("encode", input.as_bytes())?;
+    let converted = prolog(operation, input.as_bytes())?;
     let body = if header.fidelity == "L0" {
         format!(
             "0 {}",
             serde_json::to_string(input).map_err(|_| "invalid lossless input")?
         )
     } else {
-        let lines = converted.as_array().ok_or("invalid Prolog rows")?;
-        lines
-            .iter()
-            .map(|line| line.as_str().ok_or("invalid Prolog row"))
-            .collect::<Result<Vec<_>>>()?
-            .join("\n")
+        rendered_rows(&converted)?
     };
+    wire_message(header, &body)
+}
+
+fn rendered_rows(rows: &Value) -> Result<String> {
+    rows.as_array()
+        .ok_or("invalid Prolog rows")?
+        .iter()
+        .map(|line| line.as_str().ok_or("invalid Prolog row"))
+        .collect::<Result<Vec<_>>>()
+        .map(|lines| lines.join("\n"))
+}
+
+fn wire_message(header: &Header<'_>, body: &str) -> Result<String> {
     let wire = format!("{}\n{body}\n", header.render());
     if wire.len() > MAX_INPUT {
         return Err("wire exceeds public input limit");
@@ -139,19 +151,27 @@ fn decode(input: &str, version: &str) -> Result<String> {
         prolog("encode", original.as_bytes())?;
         return Ok(original);
     }
+    if body.starts_with('^') {
+        return Err("reference requires the retained base message");
+    }
+    let rows = parse_rows(body, 3, 4)?;
+    let result = prolog(
+        "decode",
+        &serde_json::to_vec(&rows).map_err(|_| "invalid wire rows")?,
+    )?;
+    Ok(format!("{result}\n"))
+}
+
+fn parse_rows(body: &str, minimum: usize, maximum: usize) -> Result<Vec<&str>> {
     let rows: Vec<_> = body.split('\n').collect();
-    if !(3..=4).contains(&rows.len())
+    if !(minimum..=maximum).contains(&rows.len())
         || rows
             .iter()
             .any(|row| row.is_empty() || row.len() > 64 || !row.is_ascii())
     {
         return Err("invalid wire statements");
     }
-    let result = prolog(
-        "decode",
-        &serde_json::to_vec(&rows).map_err(|_| "invalid wire rows")?,
-    )?;
-    Ok(format!("{result}\n"))
+    Ok(rows)
 }
 
 fn encoder_header<'a>(version: &'a str, args: &'a [String]) -> Result<Header<'a>> {
@@ -194,9 +214,15 @@ fn run(args: &[String]) -> Result<String> {
     let version = &digest[..4];
     match args {
         [command, rest @ ..] if command == "encode" => {
-            encode(&read_input()?, &encoder_header(version, rest)?)
+            encode(&read_input()?, &encoder_header(version, rest)?, "encode")
+        }
+        [command, rest @ ..] if command == "template" => {
+            encode(&read_input()?, &encoder_header(version, rest)?, "template")
         }
         [command] if command == "decode" => decode(&read_input()?, version),
+        [command] if matches!(command.as_str(), "delta" | "resolve") => {
+            delta::run(command, &read_input()?, version)
+        }
         [command] if command == "version" => Ok(format!("{digest}\n")),
         [command, ..] if command == "prefix" => cache::run(args, None),
         [command, ..]

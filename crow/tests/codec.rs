@@ -100,3 +100,66 @@ fn requires_codebook_handshake_and_rejects_untrusted_data() {
         assert!(!cli(&["decode"], &malformed).status.success());
     }
 }
+
+#[test]
+fn template_reference_and_delta_preserve_facts() {
+    let source: Value = serde_json::from_str(SAMPLE).unwrap();
+    let base = successful(&["encode"], SAMPLE);
+    let template = successful(&["template"], SAMPLE);
+    assert!(template.contains("#12(7,w,u)"));
+    assert_eq!(
+        serde_json::from_str::<Value>(&successful(&["decode"], &template)).unwrap(),
+        source
+    );
+    assert!(!cli(&["template", "--fidelity", "L0"], SAMPLE)
+        .status
+        .success());
+
+    let mut changed = source.clone();
+    changed["task"] = serde_json::json!(17);
+    changed["ci"] = serde_json::json!("red");
+    changed["next_project"] = serde_json::json!("Whitney");
+    changed["risk"] = serde_json::json!("review");
+    let encode_delta = |target: &Value, retained: &str| {
+        let input = serde_json::json!({"id":41,"base":retained,"status":target});
+        successful(&["delta"], &input.to_string())
+    };
+    let resolve = |wire: &str, id: u64, retained: &str| {
+        cli(
+            &["resolve"],
+            &serde_json::json!({"id":id,"base":retained,"wire":wire}).to_string(),
+        )
+    };
+    let reference = encode_delta(&source, &base);
+    assert_eq!(reference.lines().nth(1), Some("^41"));
+    for (wire, expected) in [
+        (reference, &source),
+        (encode_delta(&changed, &base), &changed),
+    ] {
+        assert!(!cli(&["decode"], &wire).status.success());
+        let result = resolve(&wire, 41, &base);
+        assert!(result.status.success());
+        assert_eq!(
+            &serde_json::from_slice::<Value>(&result.stdout).unwrap(),
+            expected
+        );
+        assert!(!resolve(&wire, 42, &base).status.success());
+    }
+    let risky = successful(&["encode"], &changed.to_string());
+    let mut risk_cleared = changed.clone();
+    risk_cleared["risk"] = serde_json::json!("none");
+    let wire = encode_delta(&risk_cleared, &risky);
+    assert!(wire.contains("\n-7\n"));
+    assert!(!resolve(&(wire.clone() + "-7\n"), 41, &risky)
+        .status
+        .success());
+    assert!(!resolve(&wire.replace("|cx|", "|cl|"), 41, &risky)
+        .status
+        .success());
+    let result = resolve(&wire, 41, &risky);
+    assert!(result.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&result.stdout).unwrap(),
+        risk_cleared
+    );
+}

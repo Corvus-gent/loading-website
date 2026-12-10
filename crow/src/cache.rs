@@ -36,8 +36,12 @@ impl Prefix {
         };
         let supplement = if profile == "haiku" { WORKED_CASES } else { "" };
         let codebook = hash(BOOK);
+        let (dictionary, _) = BOOK
+            .split_once("\n% Local code for template and reference handling.")
+            .ok_or("receiver dictionary boundary missing")?;
         let text = format!(
-            "CODEBOOK\n{BOOK}\nSCHEMA\n{SCHEMA}\n{supplement}\nDIALECT\n{receiver}: use the canonical wire codes.\n\nPERSONA\n{persona}\n\nTOOLS\n[]\n"
+            "CODEBOOK\nWire version {}\n{dictionary}\n\nSCHEMA\n{SCHEMA}\n{supplement}\nDIALECT\n{receiver}: use the canonical wire codes.\n\nPERSONA\n{persona}\n\nTOOLS\n[]\n",
+            &codebook[..4]
         );
         let checksum = hash(&text);
         Ok(Self {
