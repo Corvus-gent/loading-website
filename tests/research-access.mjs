@@ -66,9 +66,9 @@ assert.equal(r.body.custom, false); assert.equal(r.body.events.length, 1, 'only 
 const origin = {origin: 'https://corvus.gent'};
 r = res(); await admin({method: 'POST', headers: origin, body: {action: 'save', rules: '@corvus.gent\nnonsense'}}, r); assert.equal(r.code, 400);
 r = res(); await admin({method: 'POST', headers: origin, body: {action: 'save', rules: '@corvus.gent\n!gabriel@corvus.gent'}}, r); assert.equal(r.code, 200);
-assert.equal(await client.get(RULES_KEY), '@corvus.gent\n!gabriel@corvus.gent');
+assert.match(await client.get(RULES_KEY), /^@corvus\.gent\n!sha256:[0-9a-f]{64}$/);
 r = res(); await admin({method: 'POST', headers: origin, body: {action: 'test', email: 'gabriel@corvus.gent'}}, r);
-assert.deepEqual(r.body, {allowed: false, rule: '!gabriel@corvus.gent'});
+assert.equal(r.body.allowed,false);assert.match(r.body.rule,/^!sha256:/);
 r = res(); await admin({method: 'POST', headers: {origin: 'https://evil.test'}, body: {action: 'test', email: 'a@b.c'}}, r); assert.equal(r.code, 403);
 assert.equal(await requestCode('ruben.verborgh@ugent.be', {store, send, now: Date.now() + 86400000 * 2}), false, 'saved rules replace the built-in list');
 console.log('research access: firewall rules, hashed built-in list, one-time codes (bound, single use, 5 tries, 5 mails/day), owner-only admin');

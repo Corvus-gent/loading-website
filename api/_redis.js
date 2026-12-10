@@ -1,10 +1,12 @@
 // One tiny helper: run a Redis command, via REST (Upstash) or REDIS_URL (TCP).
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createClient } from "redis";
 
 const envEnding = end => Object.entries(process.env).find(([k, v]) => k.endsWith(end) && !k.includes("READ_ONLY") && v)?.[1];
-const REST_URL = envEnding("_REST_API_URL") || envEnding("_REDIS_REST_URL");
+const preview = process.env.VERCEL_ENV === "preview";
+const REST_URL = !preview && (envEnding("_REST_API_URL") || envEnding("_REDIS_REST_URL"));
 const REST_TOKEN = envEnding("_REST_API_TOKEN") || envEnding("_REDIS_REST_TOKEN");
-const REDIS_URL = process.env.REDIS_TLS_URL || process.env.REDIS_URL || envEnding("_REDIS_URL") || envEnding("KV_URL");
+const REDIS_URL = preview ? process.env.PREVIEW_REDIS_TLS_URL : process.env.REDIS_TLS_URL || process.env.REDIS_URL || envEnding("_REDIS_URL") || envEnding("KV_URL");
 // An explicit migration target wins over old Marketplace REST variables. Keep
 // the previous REST preference when only an inferred/legacy TCP variable exists.
 const USE_REST = !process.env.REDIS_TLS_URL && !process.env.REDIS_URL && Boolean(REST_URL && REST_TOKEN);
@@ -106,6 +108,7 @@ export const connected = () => !maintenance() && Boolean(REDIS_URL || (REST_URL 
 
 // Vercel attaches the function route to runtime logs. Sample at the client
 // boundary, before transport, so failed attempts and pipeline sizes are visible.
+export const usageRoute = new AsyncLocalStorage();
 const knownGroups = new Set(['middenstrook','stats','lab6','health','privacy','counting','legion','diogenes']);
 function sampleUsage(commands) {
   if (process.env.VERCEL_ENV !== 'production' || Math.random() >= 0.01) return;
@@ -120,7 +123,7 @@ function sampleUsage(commands) {
     const label = group + '.' + kind;
     counts[label] = (counts[label] || 0) + 1;
   }
-  console.info(JSON.stringify({event:'redis_usage_sample', probability:0.01, counts}));
+  console.info(JSON.stringify({event:'redis_usage_sample', probability:0.01, route:usageRoute.getStore() ?? 'other', counts}));
 }
 
 export async function redis(cmd) {

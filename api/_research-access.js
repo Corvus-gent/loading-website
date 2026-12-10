@@ -129,10 +129,15 @@ export function createAdminHandler({store = redis, isOwner = authorized, logs = 
     }
     if (action === 'save') {
       if (typeof rules !== 'string' || rules.length > 8000 || rules.split('\n').length > 300) return res.status(400).json({error: 'Too many rules.'});
-      const {errors} = parseRules(rules);
+      const {rules: parsed, errors} = parseRules(rules);
       if (errors.length) return res.status(400).json({error: 'Rules I could not read', errors});
-      await store(['SET', RULES_KEY, rules]);
-      return res.status(200).json({ok: true, rules, custom: true});
+      const saved = parsed.map(r => {
+        const value = r.type === 'email' ? 'sha256:'+hashAddress(r.value) :
+          ({domain:'@', sub:'@*.', hash:'sha256:'}[r.type] + r.value);
+        return (r.deny ? '!' : '') + value;
+      }).join('\n');
+      await store(['SET', RULES_KEY, saved]);
+      return res.status(200).json({ok: true, rules: saved, custom: true});
     }
     return res.status(400).json({error: 'action'});
   };

@@ -1,3 +1,4 @@
+import {usageRoute} from './_redis.js';
 // Public stats per day (Brussels time). Past days cached a week, today five minutes.
 import sections from "./_stats-sections.js";
 import { redis, connected } from "./_redis.js";
@@ -67,4 +68,7 @@ async function handler(req, res) {
   }
 }
 
-export default async function guarded(req,res){try{return await handler(req,res);}catch{await (await import('./_function-errors.js')).recordError('stats','unhandled');return res.status(503).json({error:'service unavailable'});}}
+export default async function guarded(req,res){try{
+  const route=['health','snapJob','middenstrookVisits','healthMetrics','healthHistory'].find(key=>req.query?.[key]==='1') ?? 'stats';
+  return await usageRoute.run(route,()=>handler(req,res));
+}catch{await (await import('./_function-errors.js')).recordError('stats','unhandled');return res.status(503).json({error:'service unavailable'});}}
