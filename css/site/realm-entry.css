@@ -10,6 +10,7 @@ body.entry-page{color:var(--ivory);font:400 17px/1.5 var(--text);display:block;m
 
 /* Nothing that talks about trackers here. Language stays, but whispers. */
 .entry-page .privacy-notice{display:none!important}
+body.entry-page>footer[data-corvus-shenzhen]{display:none}
 .entry .location{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;font:11px/1.4 var(--mono);color:var(--muted);opacity:0;transition:opacity .4s;z-index:4}
 .entry .location.show{opacity:.7}
 
