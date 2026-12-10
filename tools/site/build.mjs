@@ -111,7 +111,7 @@ function dailySections(choices){
  const letters=newsletter().replace('class="site-button"','class="site-button secondary"');
  return `<section class="daily-group" aria-labelledby="daily-catch-up"><h2 id="daily-catch-up">Listen &amp; catch up</h2>${links(['/music','/languages'])}</section>
 <section class="daily-group"><h2>A new sketch each day</h2><p>Angels, fire and a philosopher with a lantern. Make a creative brief from Gabe’s inspiration book.</p><p><a href="/tattoo/#daily-brief">Open today’s art prompt</a></p></section>
-<details class="daily-group"><summary>More to play</summary>${links(['/games','/hack/play','/games/hub'])}</details>
+<details class="daily-group"><summary>More to play</summary>${links(['/games','/hack/play','/games/hub'])}<a href="/middenstrook" data-warm-middenstrook>Middenstrook · E40 Night Run</a></details>
 <section class="daily-group daily-note" aria-label="Between builds"><figure class="site-daily-photo"><img src="/public/live/gabe-surf.jpg" alt="Gabe with his surfboard beside the ocean" width="360" height="480" loading="lazy"><figcaption>between builds, there is an ocean.</figcaption></figure><p class="site-eyebrow">one line from gabe</p><p>one-man army. many editors. leave something better than you found it.</p><p class="site-fine">Your daily-game streak lives with today’s puzzle.</p></section>
 <details class="daily-group"><summary>Letters from the crow</summary>${letters}</details>`;
 }
@@ -168,7 +168,7 @@ async function gabeContent(){
  +group('vouch','People &amp; companies I vouch for',[['/support/companies/','companies','Ranked: Pidgy, Compound, Cardneto, Plethora.'],['/support/people/','people','The humans who shaped me.'],['/support/founders/','founders','Builders I’d follow into anything.'],['/hackathons/','hack squads','Who I built with at hackathons.'],['/support/books/','books','Pages that changed how I think.'],['/support/philosophists/','philosophists','Old minds, still loud.']])
  +group('elsewhere','Everywhere else',[['/cv/','CV','Work, builds, education.'],['/links/gabe','all my links','Every place to find Gabe.'],['/donate','support Corvus','Revolut or Buy Me a Coffee.'],['/tattoo/','tattoo · my inspiration book','Angels, fire, a philosopher with a lantern.'],['/sf/larp/','SF LARPing','Out in San Francisco.'],['/wiki/','the field notes','People, ideas and stories that shaped this place.'],['/realm/','the old realm','A little mystery is allowed.']])+`</div>`;
 }
-async function build(){
+export async function build(){
  const curiosityHero=await fs.readFile('public/worldcraft/hero.html','utf8');
  const photos=JSON.parse(await fs.readFile('sf/larp/photos.json','utf8'));
  await write('sf/larp/index.html',page('SF LARPing','Gabe out in San Francisco.',`<p class="site-eyebrow">gabe / san francisco</p><h1>SF LARPing</h1><div class="site-grid sf-photos">${photos.map(p=>`<figure><img${p.focus==='right'?' class="sf-focus-right"':''} src="/sf/larp/${escape(p.photo)}" alt="${escape(p.alt)}" loading="lazy"><figcaption><strong>${escape(p.place)}</strong><time datetime="${escape(p.date)}">${escape(p.date)}</time><p>${escape(p.line)}</p></figcaption></figure>`).join('')}</div>`));
@@ -193,7 +193,7 @@ async function build(){
   if(id==='daily'){
    const live=`<section class="daily-group" id="live" aria-labelledby="daily-live"><h2 id="daily-live">Live &amp; now</h2><p>Gabe streams builds, hackathons and interviews. When nothing is live, the latest cuts and the weekly focus are here.</p><ul class="daily-links"><li><a href="/live/">the live room</a><p>Streams, the latest cuts and how to join the edit.</p></li><li><a href="/now/">right now</a><p>What Gabe is focused on this week.</p></li><li><a href="https://stats.corvus.gent">public stats</a><p>Traffic and service health, in the open.</p></li></ul></section>`;
    const content=`<p class="site-eyebrow">corvus / daily</p><h1>${title}</h1><p class="site-lead">${description}</p><a class="site-button" href="/games/">Play today →</a>${live}${dailySections(choices)}`;
-   const html=page(title,description,content,{scripts:'<script type="module" src="/js/site/daily.js?v=20261112daily1"></script>'}).replace('<main class="site-page">','<main class="site-page daily-page">');
+   const html=page(title,description,content,{scripts:'<script type="module" src="/js/site/daily.js?v=20261209e40ab1"></script>'}).replace('<main class="site-page">','<main class="site-page daily-page">');
    await write('daily/index.html',html);
    continue;
   }

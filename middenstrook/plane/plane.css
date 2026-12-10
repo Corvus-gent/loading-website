@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1.5rem 1rem 3rem; background: #070914; color: #e2e8fa; font: 1rem/1.5 system-ui, sans-serif; }
+main { width: min(100%, 48rem); margin: auto; }
+a { color: #b6c8ff; }
+h1 { margin-bottom: .15em; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.05; }
+[data-plane-status] { color: #a5b1ca; }
+figure, section { margin: 1.5rem 0 0; border: 1px solid #37425d; border-radius: .75rem; background: #101629; padding: clamp(.65rem, 2vw, 1.5rem); }
+figcaption { color: #b6c8ff; font: .9rem monospace; }
+pre { margin: 1em 0; color: #aef8cc; font: min(1.7vw, .92rem)/1.1 monospace; }
+h2 { margin-top: 0; }
+button, select { font: inherit; color: inherit; background: #1b2846; border: 1px solid #697a9e; border-radius: .35rem; padding: .5rem .7rem; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { opacity: .6; }
+:focus-visible { outline: 2px solid #cbbbff; outline-offset: 3px; }
+fieldset { margin: 0 0 .75rem; }
+#camo-slots { display: flex; flex-wrap: wrap; gap: .75rem; }
+label, output { display: block; }
+output { margin-top: .5rem; }

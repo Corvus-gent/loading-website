@@ -22,8 +22,8 @@ try{
  r=res();await hit({...req({day,page:'/'}),headers:{origin:'https://evil.test'}},r);assert.equal(r.code,403);
  r=res();await hit({...req({day,page:'/'}),method:'GET'},r);assert.equal(r.code,405);
  await hit(req({day,page:'/private/'}),res());assert.equal((await visitorCounters(day,store)).unseen.day,2);
- const jobs=[];const snap=()=>JSON.stringify({state:'ready',updated:new Date(now-90000).toISOString()});const probe=checks({store:async()=>pages.map(snap),now:()=>now,refresh:()=>new Promise(()=>{}),enqueue:p=>jobs.push(p)});
- const start=performance.now();await probe.snapshots();assert.ok(performance.now()-start<100);assert.equal(jobs.length,1,'background work never blocks health');
+ const jobs=[];const snap=()=>JSON.stringify({state:'ready',updated:new Date(now-90000).toISOString()});const probe=checks({store:async args=>{assert.deepEqual(args,['HMGET','stats:health:'+day,...pages]);return pages.map(snap);},now:()=>now,refresh:()=>new Promise(()=>{}),enqueue:p=>jobs.push(p)});
+ const start=performance.now();await probe.snapshots();assert.ok(performance.now()-start<100);assert.equal(jobs.length,0,'health must never trigger a rebuild');
  const broken=checks({store:async()=>pages.map(()=>null),now:()=>now,refresh:async()=>{},enqueue:()=>{}});await assert.rejects(broken.snapshots(),/missing/);
  r=res();await report({method:'GET',headers:{},query:{}},r);assert.equal(r.code,401);
  await client.set('report:markdown:v1','# fixture',{EX:60});r=res();await report({method:'GET',headers:{'x-report-token':'test-report-token'},query:{}},r);assert.equal(r.code,200);assert.equal(r.body,'# fixture');assert.equal(r.headers['Cache-Control'],'private, no-store');

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Middenstrook · E40 Night Run</title>
+  <meta name="description" content="Gabriel, a BYD and one lane change on the E40. Watch the arcade loop or play it in a terminal.">
+  <link rel="canonical" href="https://corvus.gent/middenstrook">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Middenstrook · E40 Night Run">
+  <meta property="og:description" content="Affligem → Gent · GABE in the BYD">
+  <meta property="og:url" content="https://corvus.gent/middenstrook">
+  <meta property="og:image" content="https://corvus.gent/middenstrook.gif">
+  <meta property="og:image:type" content="image/gif">
+  <meta property="og:image:alt" content="Terminal arcade animation of Gabriel changing lanes on the E40">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Middenstrook · E40 Night Run">
+  <meta name="twitter:description" content="Affligem → Gent · GABE in the BYD">
+  <meta name="twitter:image" content="https://corvus.gent/middenstrook.gif">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 1rem; background: #05070b; color: #8dff8d; font: 1rem ui-monospace, monospace; }
+    main { width: min(100%, 50rem); }
+    img { display: block; width: 100%; height: auto; border: 1px solid #263948; }
+    .command { margin-top: 1rem; display: flex; flex-wrap: wrap; border: 1px solid #263948; }
+    input, button { font: inherit; color: inherit; background: transparent; padding: .8rem; }
+    input { flex: 1 1 19rem; min-width: 0; border: 0; font-size: clamp(.65rem, 3.2vw, 1rem); }
+    button { border: 1px solid #263948; cursor: pointer; margin: .2rem; }
+    details { margin-top: 1rem; border: 1px solid #263948; padding: .8rem; }
+    details a { color: #68f8ff; }
+    summary { cursor: pointer; color: #68f8ff; }
+    form { display: flex; flex-wrap: wrap; margin-top: .75rem; }
+    form input { border: 1px solid #263948; }
+    #dialogue { max-height: 15rem; overflow: auto; overflow-wrap: anywhere; }
+    #dialogue p { margin: .65rem 0; }
+    #chat-status { color: #c1cbd2; font-size: .85rem; }
+    .modes { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-bottom: .65rem; }
+    .modes small { color: #a4b9b1; }
+    .modes a, .research-link { display: inline-block; padding: .6rem .8rem; border: 1px solid #263948; color: #68f8ff; }
+    .research-link { margin: 0 0 .65rem .2rem; background: #102128; }
+    button:hover { color: #68f8ff; }
+    .eye { position: fixed; z-index: 20; right: 1rem; bottom: 1rem; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid #263948; border-radius: 50%; background: #05070bd9; color: #68f8ff; opacity: .4; transition: opacity .2s; }
+    .eye:hover, .eye:focus-visible, .eye[aria-expanded="true"] { opacity: 1; }
+    .eye svg { width: 1.3rem; height: 1.3rem; }
+    #eye-panel { position: fixed; z-index: 20; right: 1rem; bottom: 4.25rem; width: min(18rem, calc(100vw - 2rem)); padding: .9rem 1rem; background: #080d12; border: 1px solid #32505a; color: #c1cbd2; font-size: .85rem; line-height: 1.5; }
+    #eye-panel[hidden] { display: none; }
+    #eye-panel p { margin: .5rem 0 0; }
+    #eye-panel small { display: block; margin-top: .5rem; color: #6f8290; font-size: .75rem; }
+    .eye-big { display: block; color: #8dff8d; font-size: 1.8rem; line-height: 1.1; }
+    .eye-week { display: flex; align-items: flex-end; gap: .3rem; height: 2.6rem; margin-top: .7rem; }
+    .eye-week i { flex: 1; background: #68f8ff; opacity: .75; }
+    @media (prefers-reduced-motion: reduce) { .eye { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="research-link" id="black-box" data-research href="/6/research/?code=genghis6gabe" rel="nofollow">See my exclusive independent research</a>
+    <div class="modes">
+      <button id="train" type="button" aria-pressed="false">Train mode</button>
+      <a href="/middenstrook/plane">Plane mode</a>
+      <small data-plane-status role="status">Saving for offline use…</small>
+    </div>
+    <script type="module" src="/middenstrook/plane/prepare.js"></script>
+    <pre id="road-text" role="img" aria-label="Gabriel changes lanes on the E40" hidden style="font: min(1.86vw,10px)/1 monospace;color:#7fffa1;overflow:hidden"></pre>
+    <small id="train-footer" hidden>Built on a train. Works on a train.</small>
+    <a id="road-gif" href="/middenstrook.gif"><img data-src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></a>
+    <noscript><img src="/middenstrook.gif" alt="Middenstrook"></noscript>
+    <script type="module" src="/js/site/train-mode.js"></script>
+    <div class="command">
+      <input id="command" aria-label="Terminal command" readonly spellcheck="false" value="curl -sN https://corvus.gent/middenstrook">
+      <button id="copy" type="button" aria-live="polite">Copy</button>
+    </div>
+    <button id="race-button" type="button">Join race</button><pre id="race-road" aria-label="Live E40 racers"></pre>
+    <script type="module" src="/js/site/e40-race.js"></script>
+    <details id="diogenes">
+      <summary>Diogenes × Gabe · Flyweight</summary>
+      <p>Try <code>问 S</code> for speed or add <code>nl</code> for Dutch.</p>
+      <div id="dialogue" role="log" aria-label="Conversation"></div>
+      <form id="chat">
+        <input id="question" aria-label="Question for Diogenes" placeholder="Ask the philosopher…" maxlength="500" required autocomplete="off">
+        <button type="submit" disabled>Ask</button>
+      </form>
+      <span id="chat-status" role="status"></span>
+    </details>
+  </main>
+  <script>
+    const command = document.querySelector('#command');
+    const copy = document.querySelector('#copy');
+    command.addEventListener('focus', () => command.select());
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(command.value);
+        copy.textContent = 'Copied';
+      } catch {
+        command.focus();
+        copy.textContent = 'Copy selected text';
+      }
+    });
+  </script>
+  <script>
+    document.querySelector('#diogenes').addEventListener('toggle', async function openChat() {
+      if (!this.open) return;
+      try {
+        await import('/js/site/middenstrook-chat.js');
+        this.removeEventListener('toggle', openChat);
+      } catch {
+        document.querySelector('#chat-status').textContent = 'Chat could not load. Close and reopen to retry.';
+      }
+    });
+  </script>
+  <script type="module" src="/js/site/middenstrook-metrics.js"></script>
+  <button id="eye" class="eye" type="button" aria-label="Who has been here" aria-expanded="false" aria-controls="eye-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+  <div id="eye-panel" role="status" hidden></div>
+  <script type="module" src="/js/site/middenstrook-eye.js"></script>
+</body>
+</html>

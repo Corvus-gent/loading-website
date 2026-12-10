@@ -16,7 +16,8 @@ const posthog=new vm.SyntheticModule(['hogql','posthogReady','REAL'],function(){
     return [];
   });
 },{context});
-const storage=new vm.SyntheticModule(['redis','connected','pipeline'],function(){
+const storage=new vm.SyntheticModule(['redis','connected','pipeline','usageRoute'],function(){
+  this.setExport('usageRoute',{run:(_route,fn)=>fn()});
   this.setExport('pipeline',async cmds=>cmds.map(command=>command[0]==='HGETALL'?[]:null));this.setExport('connected',()=>true);this.setExport('redis',async command=>{commands.push(command);return command[0]==='HGETALL'?[]:null;});
 },{context});
 const sections=new vm.SyntheticModule(['default'],function(){this.setExport('default',()=>{});},{context});

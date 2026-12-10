@@ -72,8 +72,30 @@ jobs:
               - 'playwright.e2e.config.mjs'
               - 'package*.json'
 
-  basic:
+  build:
     needs: changes
+    if: contains(needs.changes.outputs.*, 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Build once and package generated files
+        run: |
+          touch "$RUNNER_TEMP/build-start"
+          node tools/site/build-all.mjs
+          find . -name node_modules -prune -o -name .git -prune -o -type f -newer "$RUNNER_TEMP/build-start" -print0 | tar --null -T - -cf "$RUNNER_TEMP/built-pages.tar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-pages
+          path: ${{ runner.temp }}/built-pages.tar
+          retention-days: 1
+
+  basic:
+    needs: [changes, build]
     if: needs.changes.outputs.basic == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -93,7 +115,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: node tools/site/build-all.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-pages
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/built-pages.tar"
       - name: Verify Corgi deployed source bytes
         run: |
           sha256sum -c tests/corgi.sha256
@@ -101,7 +127,7 @@ jobs:
       - run: node tools/site/test-basic.mjs
 
   legacy-browser:
-    needs: changes
+    needs: [changes, build]
     if: needs.changes.outputs.basic == 'true'
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -122,7 +148,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: node tools/site/build-all.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-pages
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/built-pages.tar"
       - run: npx playwright install --with-deps chromium
       - name: Run legacy browser and performance tests
         run: |
@@ -133,7 +163,7 @@ jobs:
           node tools/site/test-basic.mjs legacy
 
   e2e:
-    needs: changes
+    needs: [changes, build]
     if: needs.changes.outputs.e2e == 'true' || needs.changes.outputs.salesforce_only == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -145,7 +175,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node tools/site/build-all.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-pages
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/built-pages.tar"
       - name: Salesforce static-page browser smoke
         if: needs.changes.outputs.salesforce_only == 'true'
         run: npm run test:e2e -- salesforce
@@ -154,7 +188,7 @@ jobs:
         run: npm run test:e2e
 
   mobile-entry:
-    needs: changes
+    needs: [changes, build]
     if: needs.changes.outputs.mobile_entry == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -176,17 +210,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: node tools/site/build-all.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-pages
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/built-pages.tar"
       - run: npx playwright test -c playwright.mobile-entry.config.mjs --project="$MOBILE_PROJECT"
         env:
           MOBILE_PROJECT: ${{ matrix.project }}
 
   ci-ok:
     if: always()
-    needs: [changes, basic, e2e, mobile-entry]
+    needs: [changes, build, basic, e2e, mobile-entry]
     runs-on: ubuntu-latest
     env:
       CHANGES: ${{ needs.changes.result }}
+      BUILD: ${{ needs.build.result }}
       BASIC: ${{ needs.basic.result }}
       E2E: ${{ needs.e2e.result }}
       MOBILE: ${{ needs.mobile-entry.result }}
@@ -194,7 +233,7 @@ jobs:
       - name: Require successful or skipped tests
         run: |
           test "$CHANGES" = success
-          for result in "$BASIC" "$E2E" "$MOBILE"; do
+          for result in "$BUILD" "$BASIC" "$E2E" "$MOBILE"; do
             case "$result" in
               success|skipped) ;;
               *) exit 1 ;;

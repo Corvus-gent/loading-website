@@ -1,3 +1,4 @@
+import {usageRoute} from './_redis.js';
 // Public stats per day (Brussels time). Past days cached a week, today five minutes.
 import sections from "./_stats-sections.js";
 import { redis, connected } from "./_redis.js";
@@ -39,6 +40,8 @@ async function handler(req, res) {
   if(req.query.snapJob==="1")return (await import('./_stats-snap.js')).job(req,res);
   if(req.query.sf === "1") return (await import("./_sf.js")).default(req,res);
   if(req.query.hit === "1") return (await import("./_hit.js")).default(req,res);
+  if(req.query.middenstrookVisits === "1") return (await import("./_middenstrook-visits.js")).default(req,res);
+  if(req.query.researchAccess === "1") return (await import("./_research-access.js")).default(req,res);
   if(req.query.game === "1") return (await import("./_game.js")).default(req,res);
   if(["1", "beacon"].includes(req.query.observability)) return (await import("./_observability.js")).default(req,res);
   if(req.query.section === "coffee") return (await import("./_coffee.js")).default(req,res);
@@ -65,4 +68,7 @@ async function handler(req, res) {
   }
 }
 
-export default async function guarded(req,res){try{return await handler(req,res);}catch{await (await import('./_function-errors.js')).recordError('stats','unhandled');return res.status(503).json({error:'service unavailable'});}}
+export default async function guarded(req,res){try{
+  const route=['health','snapJob','middenstrookVisits','healthMetrics','healthHistory'].find(key=>req.query?.[key]==='1') ?? 'stats';
+  return await usageRoute.run(route,()=>handler(req,res));
+}catch{await (await import('./_function-errors.js')).recordError('stats','unhandled');return res.status(503).json({error:'service unavailable'});}}

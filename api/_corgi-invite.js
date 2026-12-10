@@ -1,3 +1,4 @@
+import {decoratePage} from '../lib/site/page.js';
 // Research page: after the code gate, a visitor asks for read access to the private corgi-os repo.
 // Flow: POST {code, login} -> code re-checked server-side (hash in CORGI_CODE_SHA256) -> one-time
 // approval link mailed to the owner (CORGI_APPROVER) -> GET ?approve=<token> invites the user read-only.
@@ -37,7 +38,7 @@ async function mail(subject, text) {
 
 function page(res, status, title, line) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  return res.status(status).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><body style="font:18px system-ui;background:#FFF6E9;color:#3B2416;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center"><div><div style="font-size:48px">🐾</div><h1 style="font-size:24px">${esc(title)}</h1><p>${esc(line)}</p></div>`);
+  return res.status(status).send(decoratePage(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><body style="font:18px system-ui;background:#FFF6E9;color:#3B2416;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center"><div><div style="font-size:48px">🐾</div><h1 style="font-size:24px">${esc(title)}</h1><p>${esc(line)}</p></div>`));
 }
 
 async function approve(req, res) {

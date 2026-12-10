@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#060509">
 <title>Lab 6 · Research · Corvus</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<!-- Everything stays inline: files with an extension under /6/research skip the password gate. -->
 <style>
 :root{--bg:#060509;--card:#0d0916;--line:#1f1631;--ink:#efe7d2;--mute:rgba(239,231,210,.58);--gold:#ffd76a;--violet:#a98bff}
 *{box-sizing:border-box}
@@ -27,15 +26,35 @@ article p{color:var(--mute);margin:0 0 14px;font-size:14px}
 .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 14px;font:13px ui-monospace,monospace}
 a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 footer{margin-top:56px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+.featured{border-color:rgba(169,139,255,.5)}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:32px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
-<p class="d">LAB · 6</p>
+<div class="top">
+  <p class="d">LAB · 6</p>
+  <form method="post" action="/6/research/logout"><button type="submit">Sign out</button></form>
+</div>
 <h1>The research room.</h1>
-<p class="lead">Everything Lab 6 is working on: papers, experiments and the parts that stay private for now. Code is public where it can be; the secret sauce lives here.</p>
+<p class="lead">Papers, experiments and engineering notes from Lab 6. Follow the evidence from the first prototype to the published result.</p>
+<nav aria-label="Research sections">
+  <a href="#latest">Latest study</a>
+  <a href="#projects">Projects</a>
+  <a href="#papers">Course papers</a>
+  <a href="/research">Public research ↗</a>
+</nav>
 
-<h2>/ papers &amp; experiments</h2>
+<h2 id="latest">Latest study</h2>
+<article class="featured">
+  <h3>From the E40 to airplane mode</h3>
+  <p>One ASCII scene drives the browser animation, curl and an offline page. The build compares GIF encoders, measures cache reuse and checks every CAMO input against two independent solvers.</p>
+  <div class="links"><a href="/research/middenstrook">Read the engineering notes ↗</a><a href="/research/middenstrook#flyweight">Flyweight and X-ray ↗</a><a href="/public/middenstrook-crow-benchmark.json">Crow benchmark (JSON) ↗</a></div>
+</article>
+
+<h2 id="projects">Projects and experiments</h2>
 <div class="grid">
   <article>
     <span><span class="tag">paper · in progress</span></span>
@@ -75,7 +94,7 @@ footer{margin-top:56px;color:var(--mute);font-size:13px;border-top:1px solid var
   </article>
 </div>
 
-<h2>/ course research</h2>
+<h2 id="papers">Course research</h2>
 <div class="grid">
   <article>
     <span><span class="tag">2025 · with A. Buzogany</span></span>

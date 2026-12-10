@@ -34,7 +34,7 @@ export async function appendPrivateLog(kind, email, at = new Date().toISOString(
 redis.call('ZREMRANGEBYSCORE',KEYS[2],'-inf',ARGV[5])
 redis.call('ZADD',KEYS[2],ARGV[3],ARGV[4]); redis.call('EXPIRE',KEYS[2],ARGV[6]); return 1`;
   await redis(['EVAL', script, '2', `privacy:log:${kind}:${id}`, `privacy:log-index:${kind}`,
-    JSON.stringify(topic ? { email: email.trim().toLowerCase(), at, topic } : { email: email.trim().toLowerCase(), at }), String(Math.min(remaining, LOG_RETENTION)), String(time), id,
+    JSON.stringify(topic?.startsWith('research') ? {at, topic} : topic ? { email: email.trim().toLowerCase(), at, topic } : { email: email.trim().toLowerCase(), at }), String(Math.min(remaining, LOG_RETENTION)), String(time), id,
     String(Date.now() - LOG_RETENTION * 1000), String(LOG_RETENTION)]);
 }
 

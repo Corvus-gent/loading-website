@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Plane mode · Middenstrook</title>
+  <link rel="stylesheet" href="/middenstrook/plane/plane.css">
+  <script type="module" src="/middenstrook/plane/plane.js"></script>
+</head>
+<body>
+  <main>
+    <a href="/middenstrook">← Middenstrook live</a>
+    <h1>Plane mode</h1>
+    <p role="status" data-plane-status>Saving this page for offline use…</p>
+    <noscript>Enable JavaScript once online to save this page.</noscript>
+    <figure>
+      <figcaption>E40 · Affligem → Gent</figcaption>
+      <pre id="plane-road" role="img" aria-label="Gabriel changes lanes on the E40">Corvus flight display</pre>
+      <button id="plane-play" type="button" disabled>Play animation</button>
+    </figure>
+    <section aria-labelledby="camo-title">
+      <h2 id="camo-title">CAMO · Eclipse</h2>
+      <p>Four beacons blink as the cabin goes dark. Find their order.</p>
+      <button id="camo-load" type="button" disabled>Save and open Prolog puzzle</button>
+      <p id="camo-status" role="status"></p>
+      <form id="camo-puzzle" hidden>
+        <ul>
+          <li>The Moon is neither first nor last.</li>
+          <li>The Cloud flashes immediately after the Sun.</li>
+          <li>The Crow flashes before the Moon.</li>
+        </ul>
+        <fieldset>
+          <legend>Beacon order</legend>
+          <div id="camo-slots"></div>
+        </fieldset>
+        <button type="submit">Check order</button>
+        <output id="camo-result" aria-live="polite"></output>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -16,7 +16,7 @@ http.createServer(async (req, res) => {
     const redirect = url.pathname === '/6' ? invite : channelInvite(url);
     if (redirect) { res.writeHead(307, {location:String(redirect)}).end(); return; }
     const path = paperRoutes.get(url.pathname) || url.pathname;
-    const publicAsset = ['/public/crow-code/','/public/cube/','/public/fonts/','/public/wing/'].some(prefix => path.startsWith(prefix));
+    const publicAsset = path === '/js/vendor/tau-prolog.js' || ['/public/crow-code/','/public/cube/','/public/fonts/','/public/wing/'].some(prefix => path.startsWith(prefix));
     if (!path.startsWith('/the6cube/') && !publicAsset && path !== '/favicon-32.png') { res.writeHead(404).end(); return; }
     const gate = await cubeGate(new Request(url, {headers:req.headers}));
     if (gate) {

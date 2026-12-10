@@ -1,0 +1,16 @@
+name: Public Redis health
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  public-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public Redis health from outside Vercel
+        run: |
+          set -o pipefail
+          curl --silent --show-error --fail --max-time 12 --retry 1 'https://corvus.gent/api/stats?health=1' |
+            jq -e '.checks.redis.ok == true and (.checked_at | sub("\\.[0-9]+Z$";"Z") | fromdateiso8601 | now - . < 120)'

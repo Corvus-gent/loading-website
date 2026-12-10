@@ -26,6 +26,7 @@ tools/plethora/*
 tools/site/*
 !tools/site/build.mjs
 !tools/site/build-all.mjs
+!tools/site/build-camo-lookup.mjs
 !tools/site/performance.mjs
 !tools/site/prepared-images.json
 !tools/site/generate-directory.mjs
@@ -60,3 +61,7 @@ output
 .env*
 .runtime/
 output/
+!tools/site/loading-tips.mjs
+
+services/corvus-ssh
+docs/batch-dec9
