@@ -1,6 +1,8 @@
 import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';
 if(process.env.REDIS_URL!=='redis://127.0.0.1:16380/4')throw Error('Use disposable local Redis DB 4 only.');
 Object.assign(process.env,{SESSION_SECRET:'site-local-tests-only',ARMY_NAMESPACE:'site:test:army:',LEGION_NAMESPACE:'site:test:legion:',ADMIN_PASSWORD:'site-admin-test',LEGION_TEST_MAIL:'1',LEGION_TEST_UPLOAD:'1',LEGION_TEST_ORIGIN:'http://127.0.0.1:4460',LEGION_PAYMENT_LINK_TEST:'https://buy.stripe.com/test_fixture',LEGION_PAYMENT_LINK_ID_TEST:'plink_fixture',LEGION_STRIPE_MODE:'TEST',COMPOUND_V2_PREFIX:'site:test:compound-v2',COMPOUND_KEY_PREFIX:'site:test:compound',COMPOUND_V2_ADMIN_PASSWORD:'site-v2-test',COMPOUND_ADMIN_PASSWORD:'site-v2-test',VERCEL_ENV:'preview'});
+// Preview handlers must use the same validated local Redis as the fixtures.
+process.env.PREVIEW_REDIS_TLS_URL=process.env.REDIS_URL;
 const port=Number(process.env.SITE_TEST_PORT||4460);
 process.env.LEGION_TEST_ORIGIN='http://127.0.0.1:'+port;
 const {tierPath}=await import('../../js/site/page-tiers.js');
