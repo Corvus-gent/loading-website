@@ -78,6 +78,16 @@ def atomic_write(path, data):
         Path(temp.name).unlink(missing_ok=True)
 
 
+def write_still(output_path, gif):
+    still = BytesIO()
+    with Image.open(BytesIO(gif)) as first_frame:
+        first_frame.save(still, format="PNG", optimize=True)
+    still_path = output_path.with_name(output_path.stem + "-still.png")
+    data = still.getvalue()
+    if not still_path.is_file() or still_path.read_bytes() != data:
+        atomic_write(still_path, data)
+
+
 def rust_worker(cache_dir, key, manifest, metrics):
     name = "middenstrook-lzw.exe" if os.name == "nt" else "middenstrook-lzw"
     worker = cache_dir / "workers" / key / name
@@ -161,6 +171,7 @@ def main():
         if hashlib.sha256(data).digest() == digest:
             if not output_path.is_file() or output_path.read_bytes() != data:
                 atomic_write(output_path, data)
+            write_still(output_path, data)
             print(f"GIF cache hit: {len(data):,} bytes")
             metrics["gif_cache"] = "hit"
             report_build(metrics, started, data)
@@ -242,6 +253,7 @@ def main():
     if len(data) > 35_898:
         raise ValueError(f"GIF exceeds 40% of the previous 89,745-byte GIF ({len(data)} bytes)")
     atomic_write(output_path, data)
+    write_still(output_path, data)
     atomic_write(entry, hashlib.sha256(data).digest() + data)
     print(f"middenstrook.gif: {len(data):,} bytes")
     metrics["encoder"] = winner

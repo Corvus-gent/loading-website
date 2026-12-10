@@ -29,7 +29,8 @@ const server = createServer(async (req, res) => {
     } catch {return res.writeHead(404).end();}
   }
   if (route.destination === '/api/middenstrook') return handler(req, res);
-  res.setHeader('Content-Type', path.endsWith('.gif') ? 'image/gif' : 'text/html');
+  res.setHeader('Content-Type', path.endsWith('.gif') ? 'image/gif' :
+    path.endsWith('.png') ? 'image/png' : 'text/html');
   const file = await readFile(new URL(route.destination.slice(1), root));
   res.end(path === '/middenstrook' ? decoratePage(file.toString()) : file);
 });
@@ -45,7 +46,9 @@ try {
       for (const [width, height] of [[320,568],[390,844],[844,390],[768,1024],[1440,900],[3840,2160]]) {
         const page = await browser.newPage({viewport: {width, height}});
         await page.goto(origin + '/middenstrook');
-        const image = page.locator('img');
+        const image = page.locator('#road-gif img');
+        await image.waitFor();
+        await page.waitForFunction(() => document.querySelector('#road-gif img').currentSrc !== '');
         await image.evaluate(el => el.decode());
         assert.deepEqual(await image.evaluate(el => [el.naturalWidth, el.naturalHeight]), [484,269]);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -57,6 +60,10 @@ try {
         await page.waitForFunction(() => document.querySelector('#copy').textContent !== 'Copy');
         assert(['Copied','Copy selected text'].includes(await feedback.textContent()));
         assert.equal(await page.locator('#command').inputValue(), 'curl -sN https://corvus.gent/middenstrook');
+        await page.getByRole('button', {name:'Pause animation'}).press('Enter');
+        await page.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook-still.png'));
+        await page.getByRole('button', {name:'Play animation'}).press('Enter');
+        await page.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook.gif'));
         console.log(name, width, height, 'passed');
         let imageRequests = 0;
         page.on('request', req => { if (req.url().endsWith('/middenstrook.gif')) imageRequests++; });
@@ -66,6 +73,23 @@ try {
         assert.equal(await page.locator('#train').getAttribute('aria-pressed'),'true');
         await page.close();
       }
+      const reduced = await browser.newPage({reducedMotion: 'reduce'});
+      const gifRequests = [];
+      reduced.on('request', request => {
+        if (request.url().endsWith('/middenstrook.gif')) gifRequests.push(request.url());
+      });
+      await reduced.goto(origin + '/middenstrook');
+      await reduced.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook-still.png'));
+      await reduced.locator('#road-gif img').evaluate(el => el.decode());
+      assert.equal(gifRequests.length, 0, 'reduced motion starts with only the still image');
+      await reduced.getByRole('button', {name:'Play animation'}).press('Enter');
+      await reduced.waitForFunction(() => document.querySelector('#road-gif img').currentSrc.endsWith('/middenstrook.gif'));
+      await reduced.goto(origin + '/middenstrook?train=1');
+      await reduced.locator('#road-text').waitFor();
+      assert.equal(await reduced.locator('#motion').isVisible(), false);
+      assert.equal(await reduced.locator('#train').getAttribute('aria-pressed'), 'true');
+      assert.equal(gifRequests.length, 1, 'Train mode does not request the GIF');
+      await reduced.close();
       if (name === 'chromium') {
         const context = await browser.newContext({viewport: {width: 320, height: 568}});
         try {

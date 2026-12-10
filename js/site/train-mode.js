@@ -27,4 +27,27 @@ if (train) {
     }
     requestAnimationFrame(draw);
   }
-} else gif.firstElementChild.src = gif.firstElementChild.dataset.src;
+} else {
+  const image = gif.querySelector('img');
+  const still = gif.querySelector('source');
+  const motion = document.querySelector('#motion');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = preference.matches;
+  function updateMotionLabel() {
+    motion.textContent = paused ? 'Play animation' : 'Pause animation';
+  }
+  preference.addEventListener('change', event => {
+    paused = event.matches;
+    still.media = preference.media;
+    updateMotionLabel();
+  });
+  motion.onclick = () => {
+    paused = !paused;
+    still.media = paused ? 'all' : 'not all';
+    updateMotionLabel();
+  };
+  updateMotionLabel();
+  motion.hidden = false;
+  still.srcset = still.dataset.srcset;
+  image.src = image.dataset.src;
+}

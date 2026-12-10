@@ -20,7 +20,8 @@ if (raceLink) {
     try { if (localStorage.getItem('corvus.train') === '1') return; } catch {}
     const network = navigator.connection;
     if (arm || document.hidden || network?.saveData ||
-        ['slow-2g', '2g'].includes(network?.effectiveType)) return;
+        ['slow-2g', '2g'].includes(network?.effectiveType) ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     arm = 'warm';
     if (analyticsAllowed()) {
       arm = Math.random() < 0.1 ? 'control' : 'warm';

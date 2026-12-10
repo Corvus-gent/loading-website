@@ -63,8 +63,9 @@
     <script type="module" src="/middenstrook/plane/prepare.js"></script>
     <pre id="road-text" role="img" aria-label="Gabriel changes lanes on the E40" hidden style="font: min(1.86vw,10px)/1 monospace;color:#7fffa1;overflow:hidden"></pre>
     <small id="train-footer" hidden>Built on a train. Works on a train.</small>
-    <a id="road-gif" href="/middenstrook.gif"><img data-src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></a>
-    <noscript><img src="/middenstrook.gif" alt="Middenstrook"></noscript>
+    <a id="road-gif" href="/middenstrook.gif"><picture><source id="race-still" media="(prefers-reduced-motion: reduce)" data-srcset="/middenstrook-still.png"><img data-src="/middenstrook.gif" width="484" height="269" alt="Gabriel drives his BYD on the E40 from Affligem toward Gent, changes from the right lane into the middle lane and gives a thumbs-up."></picture></a>
+    <button id="motion" type="button" hidden></button>
+    <noscript><img src="/middenstrook-still.png" alt="Middenstrook"></noscript>
     <script type="module" src="/js/site/train-mode.js"></script>
     <div class="command">
       <input id="command" aria-label="Terminal command" readonly spellcheck="false" value="curl -sN https://corvus.gent/middenstrook">
