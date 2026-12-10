@@ -1,32 +1,33 @@
 # Diogenes Nano
 
-The smallest Diogenes: an own language model trained from scratch, small enough to fit in a single email attachment many times over.
+Corvus' own language models, trained from scratch, one per language. No pretrained weights, no borrowed base model. Each language gets its own tokenizer, so each model stays tiny.
 
-| | Nano | v0 |
-|---|---|---|
-| Parameters | 106,816 | 2,164,416 |
-| File | 125 KB (8-bit, Q8_0) | 4.3 MB (f16) |
-| Layers / hidden size | 2 / 64 | 4 / 192 |
-| Tokenizer | own SentencePiece BPE, 384 tokens | own SentencePiece BPE, 1,024 tokens |
-| Training | 8,000 steps, 2 CPU cores, ~10 min, loss 0.05 | 3,000 steps, ~13 min, loss 0.10 |
+| Tag | Language | Parameters | File (Q8_0) | Tokenizer | Final loss |
+|---|---|---|---|---|---|
+| `en` | English | 106,816 | 125 KB | own BPE, 384 tokens | 0.06 |
+| `nl` | Nederlands | 106,816 | 125 KB | own BPE, 384 tokens | 0.06 |
+| `crow` | Crow code | 131,392 | 159 KB | own BPE, 768 tokens | 0.14 |
 
-For scale: Karpathy's smallest llama2.c demo model has 260K parameters. Nano has 107K.
+Architecture for all: Llama-style decoder, 2 layers, hidden size 64, 4 heads, tied embeddings, 256-token context. 8,000 training steps each on 2 CPU cores, 4 to 11 minutes per language.
 
-Trained on public corvus.gent facts only, with the exact token layout llama.cpp and Ollama produce from the chat template, so it answers the same in Ollama as in training.
+For scale: Karpathy's smallest llama2.c demo model has 260K parameters.
 
-## Run it
+**Crow code** is Corvus' compact agent language (see `/crow-code/`). Diogenes answers in its fields (知 known, 想 idea, 议 plan, 问 question, 疑 risk, 码 task) with a small codebook (鸦 Corvus, 盖 Gabe, 灯 Diogenes, 军 the Legion, 征 quest, 中 middenstrook…), defined in `../diogenes-v0/lang/crow.json`. Its answers are the shortest of the three: at most 93 tokens against 221 for English.
+
+Trained on public corvus.gent facts only, with the exact token layout llama.cpp and Ollama produce from the chat template. Questions close to the training set get exact answers; questions it never saw can drift. Diogenes Zero handles those as the first layer.
+
+## Run
 
 ```
-ollama create diogenes-nano -f Modelfile
-ollama run diogenes-nano "What are the ranks?"
+ollama create diogenes-nano:crow -f Modelfile.crow
+ollama run diogenes-nano:crow "问 鸦?"
 ```
+
+## Publish
+
+- English only, as Diogenes Flyweight v0: `OLLAMA_USER=<name> ./publish-flyweight.sh`
+- All languages as tags: `OLLAMA_USER=<name> ./publish.sh`
 
 ## Rebuild
 
-```
-cd ../diogenes-v0
-OUT=nano ARCH=64,128,2,4 TIE=1 python3 train.py 384 8000
-python3 "$LLAMA_CPP/convert_hf_to_gguf.py" nano --outfile nano-f16.gguf --outtype f16
-python3 fix_tokens.py nano-f16.gguf
-"$LLAMA_CPP/build/bin/llama-quantize" nano-f16.gguf ../diogenes-nano/diogenes-nano.gguf Q8_0
-```
+`cd ../diogenes-v0 && ./run_langs.sh` (needs llama.cpp built at the path in the script).
