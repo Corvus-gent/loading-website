@@ -40,6 +40,13 @@ async function handler(req, res) {
   if(req.query.sf === "1") return (await import("./_sf.js")).default(req,res);
   if(req.query.hit === "1") return (await import("./_hit.js")).default(req,res);
   if(req.query.middenstrookVisits === "1") return (await import("./_middenstrook-visits.js")).default(req,res);
+  if (req.query.lab6Health === "1") {
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30");
+    if (req.method !== "GET") return res.status(405).end();
+    const {redisHealth} = await import("./_redis.js");
+    const {ready} = await redisHealth();
+    return res.status(ready ? 200 : 503).json({ready});
+  }
   if(req.query.researchAccess === "1") return (await import("./_research-access.js")).default(req,res);
   if(req.query.game === "1") return (await import("./_game.js")).default(req,res);
   if(["1", "beacon"].includes(req.query.observability)) return (await import("./_observability.js")).default(req,res);

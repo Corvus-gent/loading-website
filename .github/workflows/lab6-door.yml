@@ -1,0 +1,44 @@
+name: Lab 6 door
+on:
+  pull_request:
+    paths:
+      - '6/lab6-door-sw.js'
+      - 'api/_redis.js'
+      - 'api/*lab6*.js'
+      - 'api/_research-access.js'
+      - 'js/site/lab6/**'
+      - 'public/lab6/**'
+      - 'public/research-admin/**'
+      - 'docs/lab6/**'
+      - 'research-gate.js'
+      - 'tests/*lab6*.mjs'
+      - 'tests/research-*.mjs'
+      - 'tools/site/lab6-*.mjs'
+      - '.github/workflows/lab6-door.yml'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 16380:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node tools/site/lab6-door.mjs
+      - run: node tests/lab6-upstash.mjs && node tests/lab6-lens.mjs && node tests/research-gate.mjs && node tests/research-access.mjs && node tests/eu-config.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/lab6-door-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab6-door-browser-proof
+          path: test-results/lab6

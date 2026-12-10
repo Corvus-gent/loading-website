@@ -22,7 +22,7 @@
       const r = await post({email});
       if (r.status === 429) return say('Too many requests. Try again in an hour.', true);
       if (!r.ok) throw new Error(String(r.status));
-      say(`If ${email} is on the guest list, a 6-digit pass is on its way. Otherwise Gabe gets your request.`);
+      say('If you’re on the list, check your mail for a pass.');
       codeForm.hidden = false;
       codeForm.elements.code.focus();
     } catch {

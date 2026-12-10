@@ -39,7 +39,7 @@ if (!process.argv.includes('--check')) {
   await writeFile(join(root,'js/site/loading-tip.generated.js'), '(' + loadingTip.toString() + ')(' + JSON.stringify(tips) + ',' + JSON.stringify(facts) + ');');
   for (const path of html) {
     const file = relative(root,path);
-    if (file === join('public','middenstrook-plane.html')) continue;
+    if (file === join('public','middenstrook-plane.html') || file === join('public','research-admin','index.html')) continue;
     const source = await readFile(path,'utf8');
     const specs = {...facts,fps,characters:flyweight.characters,ceiling:facts.tokens*facts.calls};
     const page = file === join('public','middenstrook-notes.html')
