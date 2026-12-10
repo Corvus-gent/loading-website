@@ -182,8 +182,8 @@ label.lbl{display:block;font:12px Silkscreen,ui-monospace,monospace;color:#ffd76
 <h1>Lab 6</h1>
 <p class="lead">Members only. The research room is behind this door. Say the word to the crow and step inside.</p>
 <div class="bubble ${note}" role="status">${CROW}<span><b>Crow at the door</b>${SAY[note] || SAY.ask}</span></div>
-<label class="lbl" for="word">The word</label>
-<form class="word" method="post" action="${PATH}"><input id="word" name="key" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="say the word"${code ? ` value="${code}"` : ' autofocus'} required maxlength="200"><button${code ? ' autofocus' : ''}>Enter</button></form>
+<label class="lbl" for="word">Password or code</label>
+<form class="word" method="post" action="${PATH}"><input id="word" name="key" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="say the word"${code ? ` value="${code}"` : ' autofocus'} required maxlength="200"><button${code ? ' autofocus' : ''}>Enter</button></form>
 <script>if(location.search)history.replaceState(null,'',location.pathname)</script>
 <div class="vip">
 <h2>On the guest list?</h2>
