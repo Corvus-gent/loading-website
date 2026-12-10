@@ -28,11 +28,11 @@ python crow/experiments/codec_latency.py
 | Paper Crow code zh | 19 | 27 |
 | Official TOON 4.4.0 | 36 | 36 |
 | Compact JSON | 38 | 38 |
-| Crow Wire L1, envelope and final newline included | 22 | 22 |
+| Crow Wire L1, envelope and final newline included | 23 | 23 |
 | Crow Wire L1, body only | 13 | 13 |
-| Crow Wire L0 | 49 | 49 |
+| Crow Wire L0 | 50 | 50 |
 
-English omits the next task's numeric ID in the paper. TOON, JSON and Crow Wire carry the same eight facts. On this fixture, one-letter aliases saved one worst-case body token versus full project and platform names. Omitting the codebook-defined default risk saved two tokens. The zh form is three tokens cheaper on o200k. Wire is five tokens cheaper on cl100k. On the two-tokenizer minimax criterion, Wire uses 22 versus zh's 27. L0 is intentionally larger because it keeps the original bytes.
+English omits the next task's numeric ID in the paper. TOON, JSON and Crow Wire carry the same eight facts. On this fixture, one-letter aliases saved one worst-case body token versus full project and platform names. Omitting the codebook-defined default risk saved two tokens. The zh form is four tokens cheaper on o200k. Wire is four tokens cheaper on cl100k. On the two-tokenizer minimax criterion, Wire uses 23 versus zh's 27, tying terse English. Step 1 measured 22 tokens. The final codebook digest costs one more token. L0 is intentionally larger because it keeps the original bytes.
 
 Local 25-run medians with Rust 1.100.1 and SWI-Prolog 9.2.9: Rust CLI version 1.344 ms, Prolog encode process 58.943 ms, wrapped encode 61.352 ms, decode 59.857 ms. Rust adds about 2.4 ms relative to this separate encoder baseline and rejects malformed envelopes before Prolog. Process startup is the dominant cost, so this is a CLI baseline rather than evidence for a high-throughput server.
 
@@ -52,8 +52,8 @@ python crow/experiments/ew2.py /path/to/council/tokbench.py
 
 | Prefix across all four dialects | o200k | cl100k |
 | --- | ---: | ---: |
-| Sonnet and Opus | 1,134–1,135 | 1,128–1,130 |
-| Haiku | 2,140–2,141 | 2,133–2,135 |
+| Sonnet and Opus | 1,135–1,136 | 1,129–1,131 |
+| Haiku | 2,141–2,142 | 2,134–2,136 |
 
 The synthetic trace classified 99 of 100 warm calls as hits, raised one unexpected-write alert and summed 108,900 read and 3,300 write tokens. Those counters were known fixture inputs. **Real E-W2 is open.** The workspace has no Anthropic key and there are no observations from a week of real traffic.
 
@@ -69,9 +69,22 @@ python crow/experiments/step3.py /path/to/council/tokbench.py
 
 | Public status case | Complete positional wire | Alternative |
 | --- | ---: | ---: |
-| No change | 22 | 12, reference |
-| Only CI changes | 26 | 19, delta |
-| Every record group changes | 30 | 37, delta |
-| Completion template | 22 | 23, template |
+| No change | 23 | 13, reference |
+| Only CI changes | 27 | 20, delta |
+| Every record group changes | 31 | 38, delta |
+| Completion template | 23 | 24, template |
 
 Numbers include the full envelope and are identical on o200k and cl100k for these inputs. Use a complete frame when many fields change. There is no automatic cross-tokenizer selection or shared reference registry in this version. Cache requests accept self-contained messages.
+
+## Fidelity gate and refresh model
+
+`crow facts` asks Prolog for the eight public facts and a deterministic next action. The action is to proceed, request review or hold, with the same next task and project. The local gate checks L0 bytes, L1 facts and L2 action separately. Run it before changing the codebook.
+
+```sh
+python crow/experiments/fidelity.py
+python crow/experiments/fidelity.py --inject-regression  # expected to exit 1
+```
+
+All three tiers passed 72/72 generated public cases. The 10,000-resample R bootstrap produced [1.0000, 1.0000] on this all-success suite. The one-sided exact 95% lower bound was 0.9592. Injecting one changed action yielded 71/72 on L2, bootstrap [0.9583, 1.0000], and failed the gate. These observations measure the codec on the controlled fixture suite. They do not measure a model interpreting compressed prompts.
+
+`crow/cache.R` evaluates one possible refresh using an observed arrival rate and caller-supplied costs in the same units. For illustrative write/read/refresh costs of 1.25, 0.10 and 0.20, at 0.1 expected calls per window the estimated saving of 0.1094 is below the refresh price. At two expected calls the estimated saving is 0.9944 and the decision flips. The model assumes Poisson arrivals. No automatic refresh is scheduled.

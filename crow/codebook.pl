@@ -88,6 +88,18 @@ codec(resolve, Input, JSON) :-
     codec(decode, New, JSON),
     % A single canonical spelling rejects duplicates, reordering and no-op edits.
     row_edits(Old, New, Input.edits).
+codec(facts, JSON, Report) :-
+    codec(encode, JSON, _),
+    record(message(Task, Project, Platform, PR, CI, NextTask, NextProject, Risk), JSON),
+    next_action(Risk, Action),
+    Report = _{
+        facts: [Task, Project, Platform, PR, CI, NextTask, NextProject, Risk],
+        action: [Action, NextTask, NextProject]
+    }.
+
+next_action(none, proceed).
+next_action(review, request_review).
+next_action(blocked, hold).
 
 plain_record(Line, Plain) :-
     atom_concat('#12(', Rest, Line), !,

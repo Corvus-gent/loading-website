@@ -220,6 +220,12 @@ fn run(args: &[String]) -> Result<String> {
             encode(&read_input()?, &encoder_header(version, rest)?, "template")
         }
         [command] if command == "decode" => decode(&read_input()?, version),
+        [command] if command == "facts" => {
+            let input = read_input()?;
+            serde_json::from_str::<Value>(&input).map_err(|_| "invalid status JSON")?;
+            let facts = prolog("facts", input.as_bytes())?;
+            Ok(format!("{facts}\n"))
+        }
         [command] if matches!(command.as_str(), "delta" | "resolve") => {
             delta::run(command, &read_input()?, version)
         }
