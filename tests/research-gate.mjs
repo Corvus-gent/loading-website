@@ -40,6 +40,11 @@ r = await as(cv, '/6/research/');
 assert.equal(r.status, 303);
 assert.equal(r.headers.get('location'), '/6/research/cv/');
 
+const previousPassword = process.env.RESEARCH_GATE_PASSWORD;
+process.env.RESEARCH_GATE_PASSWORD = SHARED;
+assert.equal((await researchGate(form(SHARED))).headers.get('location'), '/6/research/cv/');
+process.env.RESEARCH_GATE_PASSWORD = previousPassword;
+
 // Password → full (same cookie format as before, so live sessions survive); code never downgrades it.
 r = await researchGate(form('local-word'));
 assert.equal(r.headers.get('location'), '/6/research/');

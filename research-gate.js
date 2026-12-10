@@ -117,10 +117,10 @@ export async function researchGate(request) {
       try { input = (await request.formData()).get('key'); } catch { /* Invalid form data. */ }
     }
     if (typeof input === 'string' && input && input.length <= 200) {
-      if (env.password && await passwordMatches(input, env.password)) return go(PATH + '/', await mintSession('full', env, now));
       if (await isSharedCode(input, env.codeHash)) {
         return tier === 'full' ? go(PATH + '/') : go(CV_PATH + '/', await mintSession('cv', env, now));
       }
+      if (env.password && await passwordMatches(input, env.password)) return go(PATH + '/', await mintSession('full', env, now));
     }
     return html(page('wrong'), 401);
   }
