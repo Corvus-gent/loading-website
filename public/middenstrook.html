@@ -36,13 +36,14 @@
     #chat-status { color: #c1cbd2; font-size: .85rem; }
     .modes { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-bottom: .65rem; }
     .modes small { color: #a4b9b1; }
-    .modes a, .research-link { color: #68f8ff; }
-    .research-link { display: inline-block; margin-top: 1rem; }
+    .modes a, .research-link { display: inline-block; padding: .6rem .8rem; border: 1px solid #263948; color: #68f8ff; }
+    .research-link { margin: 0 0 .65rem .2rem; background: #102128; }
     button:hover { color: #68f8ff; }
   </style>
 </head>
 <body>
   <main>
+    <a class="research-link" id="black-box" href="/research">See my exclusive independent research</a>
     <div class="modes">
       <button id="train" type="button" aria-pressed="false">Train mode</button>
       <a href="/middenstrook/plane">Plane mode</a>
@@ -70,7 +71,6 @@
       </form>
       <span id="chat-status" role="status"></span>
     </details>
-    <a class="research-link" id="black-box" href="/research/middenstrook" lang="nl">Research · Hoe dit werkt ↗</a>
   </main>
   <script>
     const command = document.querySelector('#command');
