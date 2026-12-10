@@ -26,6 +26,8 @@ tools/plethora/*
 tools/site/*
 !tools/site/build.mjs
 !tools/site/build-all.mjs
+!tools/site/lab6-door.mjs
+!tools/site/lab6-poster.mjs
 !tools/site/build-camo-lookup.mjs
 !tools/site/performance.mjs
 !tools/site/prepared-images.json

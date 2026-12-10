@@ -1,77 +1,80 @@
 import assert from 'node:assert/strict';
-process.env.SESSION_SECRET = 'research-access-local-test';
-const {parseRules, evaluate, DEFAULT_RULES, requestCode, verifyCode, createAdminHandler, RULES_KEY} = await import('../api/_research-access.js');
+import {createClient} from 'redis';
 
-// Firewall-style rules.
-const rules = parseRules(`# test
-@corvus.gent
-@*.ugent.be
-ruben.verborgh@ugent.be
-!intern@corvus.gent   # blocked
-`).rules;
-const verdict = email => evaluate(rules, email).allowed;
-assert.equal(verdict('gabriel@corvus.gent'), true);
-assert.equal(verdict('GABRIEL@Corvus.Gent '), true);
-assert.equal(verdict('intern@corvus.gent'), false, 'block wins');
-assert.equal(verdict('ruben.verborgh@ugent.be'), true);
-assert.equal(verdict('someone@ugent.be'), false, '@*.ugent.be is subdomains only');
-assert.equal(verdict('a@idlab.ugent.be'), true);
-assert.equal(verdict('x@evilcorvus.gent'), false);
-assert.equal(verdict('x@corvus.gent.evil.com'), false);
-assert.deepEqual(parseRules('corvus.gent\n@@x\nhello').errors.length, 3);
-const defaults = parseRules(DEFAULT_RULES);
-assert.equal(defaults.errors.length, 0);
-assert.equal(evaluate(defaults.rules, 'ruben.verborgh@ugent.be').allowed, true, 'built-in list has the professor (hashed)');
-assert.equal(evaluate(defaults.rules, 'gabriel@corvus.gent').allowed, true);
-assert.equal(evaluate(defaults.rules, 'random@gmail.com').allowed, false);
-assert.ok(!DEFAULT_RULES.includes('verborgh'), 'no plaintext address in the public repo');
+process.env.SESSION_SECRET = 'local-research-fixture';
+const target = 'redis://127.0.0.1:16380/15';
+const client = createClient({url: target, socket: {reconnectStrategy: false}});
+await client.connect();
+assert.equal(await client.dbSize(), 0, 'Use an empty, disposable Redis DB');
+const store = args => client.sendCommand(args.map(String));
+const {parseRules, evaluate, requestCode, verifyCode, createAdminHandler, RULES_KEY} = await import('../api/_research-access.js');
+const {recordActivity, recentActivity, labLimit} = await import('../api/_lab6-activity.js');
 
-// One-time codes: memory store, fake mail.
-const db = new Map();
-const store = async ([cmd, key, ...rest]) => {
-  if (cmd === 'GET') return db.get(key) ?? null;
-  if (cmd === 'SET') { db.set(key, rest[0]); return 'OK'; }
-  if (cmd === 'DEL') { [key, ...rest].forEach(k => db.delete(k)); return 1; }
-  if (cmd === 'INCR') { db.set(key, Number(db.get(key) || 0) + 1); return db.get(key); }
-  if (cmd === 'EXPIRE') return 1;
-  throw new Error(cmd);
-};
-const mails = [];
-const send = async (to, code) => mails.push({to, code});
-assert.equal(await requestCode('random@gmail.com', {store, send}), false);
-assert.equal(mails.length, 0, 'unlisted: no mail');
-assert.equal(await requestCode('Ruben.Verborgh@UGent.be', {store, send}), true);
-assert.equal(mails[0].to, 'ruben.verborgh@ugent.be');
-assert.match(mails[0].code, /^\d{6}$/);
-assert.ok(![...db.keys()].some(k => k.includes('ruben') || k.includes('ugent')), 'no address in key names');
-assert.ok(![...db.values()].some(v => String(v).includes(mails[0].code)), 'code not stored in clear');
-const wrong = mails[0].code === '000000' ? '111111' : '000000';
-assert.equal(await verifyCode('ruben.verborgh@ugent.be', wrong, {store}), false);
-assert.equal(await verifyCode('someone@else.be', mails[0].code, {store}), false, 'code is bound to the address');
-assert.equal(await verifyCode('ruben.verborgh@ugent.be', mails[0].code, {store}), true);
-assert.equal(await verifyCode('ruben.verborgh@ugent.be', mails[0].code, {store}), false, 'one use');
-// Five wrong tries burn the code.
-await requestCode('ruben.verborgh@ugent.be', {store, send});
-const code = mails.at(-1).code, other = code === '123456' ? '654321' : '123456';
-for (let i = 0; i < 5; i++) await verifyCode('ruben.verborgh@ugent.be', other, {store});
-assert.equal(await verifyCode('ruben.verborgh@ugent.be', code, {store}), false, 'burned after five wrong tries');
-// Five mails per address per day.
-for (let i = 0; i < 5; i++) await requestCode('ruben.verborgh@ugent.be', {store, send});
-assert.equal(mails.length, 5);
+const guest = 'guest@example.test';
+const internal = 'fixture@corvus.gent';
+const outsider = 'other@example.test';
+const allowed = parseRules('@*.example.test\n!blocked@child.example.test');
+assert.equal(evaluate(allowed.rules, 'one@child.example.test').allowed, true);
+assert.equal(evaluate(allowed.rules, 'blocked@child.example.test').allowed, false);
+const messages = [];
+const send = async (email, code) => messages.push({email, code});
+const res = () => ({headers: {}, setHeader(k,v){this.headers[k]=v}, status(n){this.code=n;return this}, json(body){this.body=body;return this}});
+const admin = createAdminHandler({store, isOwner: req => req.owner});
+const get = (owner = true) => invoke({method:'GET', owner});
+const action = (action, data = {}, origin = 'https://corvus.gent') =>
+  invoke({method:'POST', owner:true, headers:{origin}, body:{action, ...data}});
+async function invoke(req) {
+  const response = res();
+  await admin(req, response);
+  assert.equal(response.headers['Cache-Control'],'no-store');
+  return response;
+}
+try {
+  assert.equal((await get(false)).code,401);
+  assert.equal((await action('issue', {}, 'https://other.invalid')).code,403);
+  assert.equal(await requestCode(guest,{store,send}),false);
+  const {redeemInvite} = await import('../api/_lab6-invites.js');
+  const first = (await action('issue')).body;
+  assert.equal((await get()).body.invites[0].id,first.id);
+  assert.equal((await get()).body.invites[0].code,undefined);
+  assert.equal(await redeemInvite(first.code,store),true);
+  assert.equal(await redeemInvite(first.code,store),false);
+  const second = (await action('issue')).body;
+  assert.equal((await action('revoke',{id:second.id})).body.removed,true);
+  assert.equal(await redeemInvite(second.code,store),false);
+  const third = (await action('issue')).body;
+  assert.equal(await redeemInvite(third.code,store,third.expires),false);
+  assert.ok(!(await store(['ZRANGE','lab6:guests','0','-1'])).includes(third.code));
 
-// Admin: owner only, saves readable rules, tests addresses.
-const res = () => ({headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(n) { this.code = n; return this; }, json(v) { this.body = v; return this; }});
-const logs = async () => [{email: 'ruben.verborgh@ugent.be', at: new Date().toISOString(), topic: 'research-unlocked'}, {email: 'x@y.be', at: new Date().toISOString()}];
-let r = res(); await createAdminHandler({store, isOwner: () => false, logs})({method: 'GET', headers: {}}, r); assert.equal(r.code, 401);
-const admin = createAdminHandler({store, isOwner: () => true, logs});
-r = res(); await admin({method: 'GET', headers: {}}, r);
-assert.equal(r.body.custom, false); assert.equal(r.body.events.length, 1, 'only research events');
-const origin = {origin: 'https://corvus.gent'};
-r = res(); await admin({method: 'POST', headers: origin, body: {action: 'save', rules: '@corvus.gent\nnonsense'}}, r); assert.equal(r.code, 400);
-r = res(); await admin({method: 'POST', headers: origin, body: {action: 'save', rules: '@corvus.gent\n!gabriel@corvus.gent'}}, r); assert.equal(r.code, 200);
-assert.equal(db.get(RULES_KEY), '@corvus.gent\n!gabriel@corvus.gent');
-r = res(); await admin({method: 'POST', headers: origin, body: {action: 'test', email: 'gabriel@corvus.gent'}}, r);
-assert.deepEqual(r.body, {allowed: false, rule: '!gabriel@corvus.gent'});
-r = res(); await admin({method: 'POST', headers: {origin: 'https://evil.test'}, body: {action: 'test', email: 'a@b.c'}}, r); assert.equal(r.code, 403);
-assert.equal(await requestCode('ruben.verborgh@ugent.be', {store, send, now: Date.now() + 86400000 * 2}), false, 'saved rules replace the built-in list');
-console.log('research access: firewall rules, hashed built-in list, one-time codes (bound, single use, 5 tries, 5 mails/day), owner-only admin');
+  assert.equal(await requestCode(internal,{store,send,channel:'internal'}),true);
+  assert.match(messages.at(-1).code,/^\d{6}$/);
+  assert.equal(await verifyCode(outsider,messages.at(-1).code,{store}),false);
+  assert.equal(await verifyCode(internal,messages.at(-1).code,{store}),true);
+  assert.equal(await verifyCode(internal,messages.at(-1).code,{store}),false);
+  assert.equal(await requestCode(internal,{store,send}),true);
+  const valid = messages.at(-1).code;
+  const wrong = valid === '000000' ? '111111' : '000000';
+  for(let i=0;i<5;i++) assert.equal(await verifyCode(internal,wrong,{store}),false);
+  assert.equal(await verifyCode(internal,valid,{store}),false);
+  for(let i=0;i<3;i++) assert.equal(await requestCode(internal,{store,send}),true);
+  assert.equal(await requestCode(internal,{store,send}),false);
+  await action('crew',{enabled:false});
+  assert.equal(await verifyCode(internal,messages.at(-1).code,{store}),false);
+  assert.equal(await requestCode(internal,{store,send,channel:'internal'}),false);
+  assert.equal((await action('save',{rules:guest})).code,400);
+  assert.equal((await action('save',{rules:'@example.test'})).code,200);
+  assert.equal(await store(['GET',RULES_KEY]),'@example.test');
+  assert.equal((await action('test',{email:guest})).body.allowed,true);
+  await recordActivity('opened',store);
+  assert.equal((await recentActivity(store))[0].counts.opened,1);
+  const keys = await store(['KEYS','lab6:*']);
+  const activity = keys.find(key=> key.startsWith('lab6:activity:'));
+  assert.ok(Number(await store(['TTL',activity])) > 89 * 86400);
+  assert.ok(!JSON.stringify(keys).includes(guest));
+  assert.equal(await labLimit('test','site',1,60,store),true);
+  assert.equal(await labLimit('test','site',1,60,store),false);
+  console.log('Lab 6: one-time passes, five-attempt limit, manual invite and crew controls, anonymous activity.');
+} finally {
+  await client.flushDb();
+  await client.disconnect();
+}

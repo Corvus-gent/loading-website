@@ -493,6 +493,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/lab6/:path*", "destination": "/public/lab6/:path*" },
     {"source": "/shenzhen", "destination": "/shenzhen/index.html"},
     {
       "source": "/middenstrook",
