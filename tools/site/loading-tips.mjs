@@ -40,7 +40,8 @@ if (!process.argv.includes('--check')) {
   await writeFile(join(root,'js/site/loading-tip.generated.js'), '(' + loadingTip.toString() + ')(' + JSON.stringify(tips) + ',' + JSON.stringify(facts) + ');');
   for (const path of html) {
     const file = relative(root,path).split('\\').join('/');
-    if (file === 'public/middenstrook-plane.html' || file === 'corgi/index.html' || (file.startsWith('cv/') && hasStandaloneChrome(file))) continue;
+    if (['public/middenstrook-plane.html', 'corgi/index.html', 'salesforce/index.html'].includes(file) ||
+        (file.startsWith('cv/') && hasStandaloneChrome(file))) continue;
     const source = await readFile(path,'utf8');
     const specs = {...facts,fps,characters:flyweight.characters,ceiling:facts.tokens*facts.calls};
     const page = file === 'public/middenstrook-notes.html'
