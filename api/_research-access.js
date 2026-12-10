@@ -73,19 +73,25 @@ export async function requestCode(email, {store = redis, send = mail, now = Date
   return true;
 }
 
-// One use: a right code is deleted at once; five wrong tries delete it too.
+const CONSUME_CODE = `
+  if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+  redis.call('DEL', KEYS[1], KEYS[2])
+  return 1
+`;
+
+// One use: grant access only when Redis consumes the code we verified.
 export async function verifyCode(email, code, {store = redis} = {}) {
   const address = normal(email), id = keyed('code', address);
   if (!/^\d{6}$/.test(String(code || ''))) return false;
-  const tries = Number(await store(['INCR', `lab6:otp:tries:${id}`]));
-  if (tries === 1) await store(['EXPIRE', `lab6:otp:tries:${id}`, String(CODE_TTL)]);
-  const stored = await store(['GET', `lab6:otp:${id}`]);
+  const otpKey = `lab6:otp:${id}`, triesKey = `lab6:otp:tries:${id}`;
+  const tries = Number(await store(['INCR', triesKey]));
+  if (tries === 1) await store(['EXPIRE', triesKey, String(CODE_TTL)]);
+  const stored = await store(['GET', otpKey]);
   if (!stored) return false;
-  if (tries > TRIES) { await store(['DEL', `lab6:otp:${id}`]); return false; }
+  if (tries > TRIES) { await store(['DEL', otpKey]); return false; }
   const expected = keyed('value:' + code, address);
   if (stored.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(stored), Buffer.from(expected))) return false;
-  await store(['DEL', `lab6:otp:${id}`, `lab6:otp:tries:${id}`]);
-  return true;
+  return Number(await store(['EVAL', CONSUME_CODE, '2', otpKey, triesKey, expected])) === 1;
 }
 
 async function mail(to, code) {
