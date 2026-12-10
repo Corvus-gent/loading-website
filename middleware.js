@@ -8,7 +8,7 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/cv/:path*", "/papers/:path*", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/cv/:path*", "/papers/:path*", "/the6cube/:path*", "/6/research/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -35,6 +35,9 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  if (/^\/6\/research(?:\/|$)/.test(url.pathname) && !url.searchParams.has('at')) {
+    return researchGate(request);
+  }
   if (url.searchParams.has('at')) {
     const dest=new URL('/api/time-travel',url.origin);
     dest.searchParams.set('sha',url.searchParams.get('at'));
@@ -68,9 +71,6 @@ export default function middleware(request) {
       if (request.headers.has(name)) upstream.set(name, request.headers.get(name));
     }
     return rewrite(new URL(route, origin), { headers, request: { headers: upstream } });
-  }
-  if (/^\/6\/research(?:\/|$)/.test(url.pathname)) {
-    return researchGate(request).then(gated => gated || routeRequest(request, url));
   }
   if (url.pathname === '/the6cube' || url.pathname.startsWith('/the6cube/')) {
     return cubeGate(request).then(gated => gated || routeRequest(request, url));
