@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lab 6 access · the crow’s desk</title>
+<!-- admin.corvus.gent/research → corvus.gent/admin/research. Owner only (recap login cookie).
+     Edits who may unlock /6/research with a one-time email code. API: /api/stats?researchAccess=1 -->
+<style>
+:root{color-scheme:dark;--bg:#060509;--card:#0d0916;--line:#241a38;--ink:#efe7d2;--mute:rgba(239,231,210,.6);--gold:#ffd76a;--ok:#9be29b;--bad:#ff8c8c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif;padding:40px max(16px,4vw) 80px}
+main{max-width:1000px;margin:0 auto}
+h1{font:italic 400 clamp(28px,4vw,40px)/1.1 Georgia,serif;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font:600 13px ui-monospace,monospace;color:var(--gold);margin:0 0 10px}
+textarea{width:100%;min-height:300px;background:#120d1d;border:1px solid #2c1f45;border-radius:10px;color:var(--ink);padding:12px;font:14px/1.6 ui-monospace,monospace;resize:vertical}
+input{width:100%;background:#120d1d;border:1px solid #2c1f45;border-radius:999px;color:var(--ink);padding:11px 16px;font:15px ui-monospace,monospace}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{min-height:44px;background:var(--gold);color:#1a1206;border:0;border-radius:999px;padding:0 20px;font-weight:600;cursor:pointer}
+button.g{background:transparent;color:var(--gold);border:1px solid #2c1f45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.msg{font:13px ui-monospace,monospace;min-height:1.2em;margin:8px 0 0}
+.help{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute)}
+.help code{color:var(--ink);background:#120d1d;padding:1px 6px;border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+td.t{white-space:nowrap;color:var(--mute)}
+td.e{overflow-wrap:anywhere}
+.tag{font:12px ui-monospace,monospace;padding:1px 8px;border-radius:10px;background:#ffffff10;white-space:nowrap}
+.tag.u{background:#9be29b22;color:var(--ok)}
+a{color:var(--gold)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Lab 6 · who gets in</h1>
+<p class="lead">Rules for the one-time email code that opens the full research room. Anyone else who asks lands in the list below.</p>
+
+<section class="card" id="login" hidden>
+  <h2>log in</h2>
+  <form id="login-form" class="row"><input name="secret" type="password" autocomplete="current-password" aria-label="admin secret" placeholder="admin secret" required style="flex:1 1 240px"><button>Log in</button></form>
+  <p class="msg" id="login-msg" role="status"></p>
+</section>
+
+<div class="grid" id="desk" hidden>
+  <section class="card">
+    <h2>rules</h2>
+    <textarea id="rules" spellcheck="false" aria-label="access rules, one per line"></textarea>
+    <ul class="help">
+      <li><code>@corvus.gent</code> everyone at that domain · <code>@*.ugent.be</code> its subdomains</li>
+      <li><code>name@lab.org</code> one address · <code>!name@corvus.gent</code> block (wins over allows)</li>
+      <li><code># comment</code> · <code>sha256:…</code> a hashed address</li>
+    </ul>
+    <div class="row"><button id="save">Save rules</button><span class="msg" id="save-msg" role="status"></span></div>
+  </section>
+  <div>
+    <section class="card">
+      <h2>test an address</h2>
+      <form id="test" class="row"><input name="email" type="email" placeholder="someone@ugent.be" aria-label="address to test" required style="flex:1 1 200px"><button class="g">Test</button></form>
+      <p class="msg" id="test-msg" role="status"></p>
+    </section>
+    <section class="card" style="margin-top:20px">
+      <h2>recent requests &amp; unlocks</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>when</th><th>email</th><th>what</th></tr></thead><tbody id="events"></tbody></table></div>
+      <p class="msg" id="events-empty" hidden>Nobody yet.</p>
+    </section>
+  </div>
+</div>
+<p style="margin-top:28px;font-size:13px"><a href="/admin/recap">recap admin</a> · <a href="/6/research/">research room</a></p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const api = '/api/stats?researchAccess=1';
+const say = (el, text, bad = false) => { el.textContent = text; el.style.color = bad ? 'var(--bad)' : 'var(--ok)'; };
+const call = (method, body) => fetch(api, { method, cache: 'no-store', credentials: 'same-origin', ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
+
+function show(data) {
+  $('login').hidden = true; $('desk').hidden = false;
+  $('rules').value = data.rules;
+  if (!data.custom) say($('save-msg'), 'Showing the built-in rules. Save once to make them yours.');
+  const rows = (data.events || []).map(e => {
+    const tr = document.createElement('tr');
+    const when = document.createElement('td'); when.className = 't';
+    when.textContent = new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const who = document.createElement('td'); who.className = 'e'; who.textContent = e.email;
+    const what = document.createElement('td'); const tag = document.createElement('span');
+    tag.className = 'tag' + (e.topic === 'research-unlocked' ? ' u' : ''); tag.textContent = e.topic === 'research-unlocked' ? 'unlocked' : 'asked for a code';
+    what.append(tag); tr.append(when, who, what); return tr;
+  });
+  $('events').replaceChildren(...rows);
+  $('events-empty').hidden = rows.length > 0;
+}
+
+async function load() {
+  const r = await call('GET');
+  if (r.status === 401) { $('desk').hidden = true; $('login').hidden = false; return; }
+  if (!r.ok) { $('login').hidden = false; say($('login-msg'), 'The desk could not load. Try again.', true); return; }
+  show(await r.json());
+}
+
+$('login-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const r = await fetch('/api/recap-auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret: event.currentTarget.elements.secret.value }) });
+  if (!r.ok) return say($('login-msg'), r.status === 429 ? 'Too many tries. Wait 15 minutes.' : 'Not this secret.', true);
+  event.currentTarget.reset(); load();
+});
+
+$('save').addEventListener('click', async () => {
+  const r = await call('POST', { action: 'save', rules: $('rules').value });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return say($('save-msg'), [data.error || 'Not saved.', ...(data.errors || [])].join(' · '), true);
+  say($('save-msg'), 'Saved. New requests follow these rules now.');
+});
+
+$('test').addEventListener('submit', async event => {
+  event.preventDefault();
+  const email = event.currentTarget.elements.email.value;
+  const r = await call('POST', { action: 'test', email });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) return say($('test-msg'), 'Could not test that.', true);
+  say($('test-msg'), data.allowed ? `Gets a code (rule: ${data.rule})` : data.rule ? `Blocked (rule: ${data.rule})` : 'Not on the list: only a request.', !data.allowed);
+});
+
+load();
+}
+</script>
+</body>
+</html>

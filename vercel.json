@@ -6,6 +6,8 @@
     {"source": "/middenweg", "destination": "/middenstrook", "permanent": true},
     {"source": "/middenweg/", "destination": "/middenstrook", "permanent": true},
     {"source": "/middenstrook/notes", "destination": "/research/middenstrook", "permanent": true},
+    {"source": "/research", "destination": "/6/research/", "permanent": false},
+    {"source": "/research/", "destination": "/6/research/", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
@@ -498,7 +500,7 @@
       "destination": "/api/middenstrook"
     },
     {"source": "/middenstrook", "destination": "/public/middenstrook.html"},
-    {"source": "/research", "destination": "/public/research-index.html"},
+    {"source": "/admin/research", "destination": "/public/research-admin/index.html"},
     {"source": "/research/middenstrook", "destination": "/public/middenstrook-notes.html"},
     {"source": "/middenstrook/plane", "destination": "/public/middenstrook-plane.html"},
     {"source": "/middenstrook/plane/", "destination": "/public/middenstrook-plane.html"},
