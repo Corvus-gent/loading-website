@@ -3,6 +3,8 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/middenweg", "destination": "/middenstrook", "permanent": true},
+    {"source": "/middenweg/", "destination": "/middenstrook", "permanent": true},
     {"source": "/middenstrook/notes", "destination": "/research/middenstrook", "permanent": true},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
