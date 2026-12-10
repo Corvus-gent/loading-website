@@ -34,33 +34,20 @@
     #dialogue { max-height: 15rem; overflow: auto; overflow-wrap: anywhere; }
     #dialogue p { margin: .65rem 0; }
     #chat-status { color: #c1cbd2; font-size: .85rem; }
-    .dossier { border-color: #32505a; padding: 0; background: #080d12; }
-    .dossier > summary { padding: 1rem; letter-spacing: .04em; }
-    .dossier > summary::marker { color: #ff69e8; }
-    .dossier-body { padding: 0 1rem 1rem; font-size: .88rem; line-height: 1.55; color: #c1cbd2; }
-    .dossier h2 { font-size: 1rem; color: #efffff; margin: 1.4rem 0 .45rem; }
-    .dossier p { margin: .4rem 0; }
-    .spec-grid, .paths { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .55rem; }
-    .spec-grid { margin: .8rem 0; }
-    .spec-grid div, .node { background: #0c151c; padding: .7rem .85rem; border-left: 2px solid #68f8ff; }
-    .spec-grid dt { font-size: .76rem; }
-    .spec-grid dd { color: #8dff8d; font-size: 1.2rem; margin: 0; }
-    .signal { margin: .9rem 0; }
-    .signal figcaption { color: #68f8ff; margin-bottom: .35rem; }
-    .node { display: block; }
-    .node b { color: #efffff; }
-    .paths { padding-top: .6rem; }
-    .paths .node { border-left-color: #ff69e8; }
-    .dossier code { overflow-wrap: anywhere; color: #b6f5f8; }
+    .modes { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-bottom: .65rem; }
+    .modes small { color: #a4b9b1; }
+    .modes a, .research-link { color: #68f8ff; }
+    .research-link { display: inline-block; margin-top: 1rem; }
     button:hover { color: #68f8ff; }
   </style>
 </head>
 <body>
   <main>
-    <button id="train" type="button" aria-pressed="false">Train mode</button>
-    <a href="/middenstrook/plane">Plane mode</a>
-    <a href="/middenstrook/notes" lang="nl">Hoe dit werkt</a>
-    <small data-plane-status role="status">Saving plane mode for offline use…</small>
+    <div class="modes">
+      <button id="train" type="button" aria-pressed="false">Train mode</button>
+      <a href="/middenstrook/plane">Plane mode</a>
+      <small data-plane-status role="status">Saving for offline use…</small>
+    </div>
     <script type="module" src="/middenstrook/plane/prepare.js"></script>
     <pre id="road-text" role="img" aria-label="Gabriel changes lanes on the E40" hidden style="font: min(1.86vw,10px)/1 monospace;color:#7fffa1;overflow:hidden"></pre>
     <small id="train-footer" hidden>Built on a train. Works on a train.</small>
@@ -75,8 +62,7 @@
     <script type="module" src="/js/site/e40-race.js"></script>
     <details id="diogenes">
       <summary>Diogenes × Gabe · Flyweight</summary>
-      <p>One short answer per round. Flyweight inspiration: <a href="https://www.ufc.com/athlete/temetoriasu-shiyonson">Demetrious “Mighty Mouse” Johnson</a>.</p>
-      <p>Try <code>问 S</code> for speed, <code>问 L</code> for lane, <code>问 T</code> for duration, <code>问 C</code> for curl, <code>问 B</code> for budget or <code>问 H</code> for hosting. Add <code> nl</code> for Dutch.</p>
+      <p>Try <code>问 S</code> for speed or add <code>nl</code> for Dutch.</p>
       <div id="dialogue" role="log" aria-label="Conversation"></div>
       <form id="chat">
         <input id="question" aria-label="Question for Diogenes" placeholder="Ask the philosopher…" maxlength="500" required autocomplete="off">
@@ -84,42 +70,7 @@
       </form>
       <span id="chat-status" role="status"></span>
     </details>
-    <details class="dossier" id="black-box">
-      <summary>Open the black box · Flyweight specs</summary>
-      <div class="dossier-body">
-        <h2>What makes this Flyweight?</h2>
-        <p>Flyweight is the chat’s weight class. It limits how much conversation reaches the model, how long one answer can run and how often the site can pay for inference.</p>
-        <dl class="spec-grid">
-          <div><dt>Conversation per model call</dt><dd>{{messages}} messages</dd></div>
-          <div><dt>Maximum per message</dt><dd>{{characters}} characters</dd></div>
-          <div><dt>Completion budget</dt><dd>{{tokens}} tokens / call</dd></div>
-          <div><dt>Site-wide Flyweight budget</dt><dd>{{calls}} calls / UTC day</dd></div>
-        </dl>
-        <p>The current question counts toward the {{messages}} messages. A short character prompt goes along with them. At full use the ceiling is {{ceiling}} completion tokens per UTC day. Input tokens also contribute to the provider bill.</p>
-        <h2>Where does the answer come from?</h2>
-        <figure class="signal">
-          <figcaption>Follow one question ↓</figcaption>
-          <div class="node"><b>Browser → Vercel · Frankfurt</b><br>Opening the chat loads its JavaScript. Sending a question calls <code>POST /api/diogenes</code>. The Node.js function chooses the reply path.</div>
-          <div class="paths">
-            <div class="node"><b>↳ Crow Code</b><br>Known questions resolve directly on the server. <a href="/public/middenstrook-crow-benchmark.json">Benchmark results (JSON)</a></div>
-            <div class="node"><b>↳ Scripted</b><br>JavaScript picks a built-in reply when the model configuration is missing. This path makes zero model calls.</div>
-            <div class="node"><b>↳ LLM</b><br>Redis checks the limits. The function calls the configured OpenAI model with a request timeout. The provider runs the model on its own infrastructure.</div>
-          </div>
-        </figure>
-        <p>The label beside each reply shows which path answered. If the provider fails, the function can return a scripted line. Per-visitor and site-wide rate limits can also ask you to try later.</p>
-        <p><b>Model internals.</b> The operator selects the provider model with <code>DIOGENES_FLYWEIGHT_MODEL</code>. Parameter count, weight precision, native context window and GPU memory depend on that model. The Corvus deployment supplies the character and the request budget. It hosts no model weights.</p>
-        <h2>How does the road reach your screen?</h2>
-        <figure class="signal">
-          <figcaption>One storyboard, multiple players ↓</figcaption>
-          <div class="node"><b>Node.js · {{frames}} ANSI frames</b><br>The same scene definitions drive both versions of the E40 run.</div>
-          <div class="paths">
-            <div class="node"><b>↳ Browser · GIF</b><br>Pillow draws sampled frames. Rust compresses them at build time, with Python available as a fallback. The browser receives a finished {{bytes}}-byte GIF.</div>
-            <div class="node"><b>↳ Terminal · curl</b><br>A Vercel function streams all {{frames}} frames at {{fps}} fps, twice. Each warm instance reuses encoded frames for color and monochrome.</div>
-          </div>
-        </figure>
-        <p><b>Cache telemetry.</b> On Daily, eligible visitors enter a warm-cache / control experiment. PostHog EU measures GIF cache outcomes and decode timing. This measurement excludes chat prompts and answers.</p>
-      </div>
-    </details>
+    <a class="research-link" id="black-box" href="/research/middenstrook" lang="nl">Research · Hoe dit werkt ↗</a>
   </main>
   <script>
     const command = document.querySelector('#command');

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Hoe één ASCII-storyboard uitgroeide tot Middenstrook, met Rust-compressie, vliegtuigmodus en een puzzel die Prolog en Haskell allebei kunnen bewijzen.">
-  <link rel="canonical" href="https://corvus.gent/middenstrook/notes">
+  <link rel="canonical" href="https://corvus.gent/research/middenstrook">
   <title>Van E40 tot vliegtuigstand · Corvus</title>
   <style>
     body { margin: 0; background: #070914; color: #e2e8fa; font: 1.075rem/1.65 system-ui, sans-serif; }
@@ -23,7 +23,7 @@
 </head>
 <body>
   <main>
-    <a href="/middenstrook">← Middenstrook</a>
+    <a href="/research">← Research</a>
     <article>
       <header>
         <h1>Van E40 tot vliegtuigstand</h1>
@@ -49,8 +49,14 @@
       <p>Met netwerk kunnen browsers samen racen terwijl curl meekijkt. Redis gebruikt Lua om de stuuractie en winnaar atomair vast te leggen. Diogenes gebruikt dezelfde Redis-verbinding voor zijn UTC-dagbudget. Een bekend Crow-antwoord gebruikt nul modeltokens en verbruikt geen plek in dat budget. Voor andere vragen kan de server een model aanroepen. X-ray toont de beschikbare metingen per antwoord.</p>
       <p>Het archief gebruikt Redis voor een tijdelijke koppeling van Git-SHA naar deployment. Het controleert of de historische HTML publiek bereikbaar is en past regels per pad en versie toe. Als Redis onbereikbaar is, kunnen de race en de dagteller uitvallen en verliest het archief zijn mappingcache. De GIF, de gewone terminalanimatie, treinmodus en een eerder opgeslagen vliegtuigmodus blijven zelfstandig werken.</p>
 
+      <h2 id="flyweight">Flyweight en X-ray</h2>
+      <p>De browser laadt de chatcode zodra je Diogenes opent. Elke vraag gaat naar een Node.js-functie in Frankfurt. Een modelaanroep krijgt maximaal {{messages}} gespreksberichten inclusief de laatste vraag, met {{characters}} tekens per bericht en maximaal {{tokens}} tokens voor het antwoord. De gedeelde limiet is {{calls}} modelaanroepen per UTC-dag. Volledig benut geeft dat een maximum van {{ceiling}} antwoordtokens per dag. Inputtokens tellen mee voor de providerfactuur.</p>
+      <p>De server kiest tussen een vast Crow-antwoord, een ingebouwde repliek en het geconfigureerde OpenAI-model. Crow begrijpt zes vaste vragen. Probeer <code>问 S</code> (snelheid), <code>问 L</code> (rijstrook), <code>问 T</code> (duur), <code>问 C</code> (curl), <code>问 B</code> (budget) of <code>问 H</code> (hosting). Voeg <code>nl</code> toe voor Nederlands.</p>
+      <p>De provider draait de modelgewichten en bepaalt de modelarchitectuur. Corvus levert het personage, de limieten en de tijdslimiet per aanvraag. X-ray rapporteert de tokenvelden die de provider terugstuurt en laat ontbrekende metingen open. <a href="/public/middenstrook-crow-benchmark.json">Bekijk de Crow-benchmark (JSON)</a>.</p>
+
       <h2>Meten per laag</h2>
       <p>De build kan cachehits, workerlooptijd en fallbacks naar PostHog EU sturen als de buildmeting is ingesteld. De site kan met analytics-toestemming afzonderlijk het opwarmen en decoderen van de GIF meten. Zo blijven een snellere build en een snellere paginalaadbeurt twee meetbare resultaten. Chatvragen en antwoorden horen in geen van beide metingen.</p>
+      <p>De GIF-tijden komen uit een lokale build. De Haskell-tijden meten herhaalde berekeningen in één native proces. Voor de puzzel kun je in een checkout met de Node-dependencies en GHC <code>node tests/middenstrook/eclipse.mjs</code> draaien. Die test vergelijkt de Prolog-regels, het vooraf berekende Prolog-feit en de Haskell-tabel per invoer.</p>
 
       <h2>De rest van de release</h2>
       <p>De laadtips verschijnen terwijl de site echt iets laadt. De <a href="/shenzhen">Shenzhen-afteller</a> loopt vanaf één gedeelde vertrektijd. De lokale SSH-proef van Corvus OS trekt de terminalkant door naar een gastenshell met vaste commando’s, waaronder <code>middenstrook</code> en <code>countdown</code>.</p>

@@ -38,10 +38,12 @@ if (facts.calls !== flyweight.daily || facts.messages !== flyweight.messages || 
 if (!process.argv.includes('--check')) {
   await writeFile(join(root,'js/site/loading-tip.generated.js'), '(' + loadingTip.toString() + ')(' + JSON.stringify(tips) + ',' + JSON.stringify(facts) + ');');
   for (const path of html) {
+    const file = relative(root,path);
+    if (file === join('public','middenstrook-plane.html')) continue;
     const source = await readFile(path,'utf8');
     const specs = {...facts,fps,characters:flyweight.characters,ceiling:facts.tokens*facts.calls};
-    const page = relative(root,path)==='public/middenstrook.html'
-      ? source.replace(/\{\{(\w+)\}\}/g,(token,key)=>Object.hasOwn(specs,key)?Number(specs[key]).toLocaleString('en-US'):token)
+    const page = file === join('public','middenstrook-notes.html')
+      ? source.replace(/\{\{(\w+)\}\}/g,(token,key)=>Object.hasOwn(specs,key)?Number(specs[key]).toLocaleString('nl-BE'):token)
       : source;
     const result = decoratePage(page);
     if (result !== source) await writeFile(path,result);
