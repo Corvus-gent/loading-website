@@ -4,6 +4,8 @@ use std::io::{self, Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, ExitCode, Stdio};
 
+mod cache;
+
 type Result<T> = std::result::Result<T, &'static str>;
 const MAX_INPUT: usize = 16_384;
 const BOOK: &str = include_str!("../codebook.pl");
@@ -20,10 +22,15 @@ struct Header<'a> {
 impl Header<'_> {
     fn validate(&self) -> Result<()> {
         if self.version.len() != 4
-            || !self.version.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || !self
+                .version
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             || !matches!(self.to, "cx" | "cl" | "gk" | "dn")
             || !matches!(self.fidelity, "L0" | "L1" | "L2")
-            || self.persona.is_some_and(|p| !matches!(p, "builder" | "reviewer"))
+            || self
+                .persona
+                .is_some_and(|p| !matches!(p, "builder" | "reviewer"))
         {
             return Err("invalid wire header");
         }
@@ -51,26 +58,43 @@ fn parse_wire(input: &str) -> Result<(Header<'_>, &str)> {
         [version, to, fidelity, persona] => (*version, *to, *fidelity, Some(*persona)),
         _ => return Err("invalid wire header"),
     };
-    let header = Header { version, to, fidelity, persona };
+    let header = Header {
+        version,
+        to,
+        fidelity,
+        persona,
+    };
     header.validate()?;
     Ok((header, body.strip_suffix('\n').unwrap_or(body)))
 }
 
 fn prolog(operation: &'static str, input: &[u8]) -> Result<Value> {
     let local = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("codebook.pl");
-    let book = std::env::var_os("CROW_CODEBOOK").map(PathBuf::from).unwrap_or(local);
+    let book = std::env::var_os("CROW_CODEBOOK")
+        .map(PathBuf::from)
+        .unwrap_or(local);
     if std::fs::read(&book).map_err(|_| "codebook file unavailable")? != BOOK.as_bytes() {
         return Err("codebook differs from the one pinned into this binary");
     }
     let engine = std::env::var_os("SWIPL").unwrap_or_else(|| "swipl".into());
     let mut child = Command::new(engine)
+        .env_remove("ANTHROPIC_API_KEY")
         .args(["-q", "-f", "none", "-s"])
         .arg(book)
         .args(["-g", "main", "-t", "halt", "--", operation])
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
-        .spawn().map_err(|_| "cannot start SWI-Prolog")?;
-    let written = child.stdin.take().ok_or("Prolog input pipe unavailable")?.write_all(input);
-    let output = child.wait_with_output().map_err(|_| "Prolog worker failed")?;
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| "cannot start SWI-Prolog")?;
+    let written = child
+        .stdin
+        .take()
+        .ok_or("Prolog input pipe unavailable")?
+        .write_all(input);
+    let output = child
+        .wait_with_output()
+        .map_err(|_| "Prolog worker failed")?;
     if written.is_err() || !output.status.success() {
         return Err("message is outside the public codebook");
     }
@@ -83,11 +107,17 @@ fn encode(input: &str, header: &Header<'_>) -> Result<String> {
     serde_json::from_str::<Value>(input).map_err(|_| "invalid status JSON")?;
     let converted = prolog("encode", input.as_bytes())?;
     let body = if header.fidelity == "L0" {
-        format!("0 {}", serde_json::to_string(input).map_err(|_| "invalid lossless input")?)
+        format!(
+            "0 {}",
+            serde_json::to_string(input).map_err(|_| "invalid lossless input")?
+        )
     } else {
         let lines = converted.as_array().ok_or("invalid Prolog rows")?;
-        lines.iter().map(|line| line.as_str().ok_or("invalid Prolog row"))
-            .collect::<Result<Vec<_>>>()?.join("\n")
+        lines
+            .iter()
+            .map(|line| line.as_str().ok_or("invalid Prolog row"))
+            .collect::<Result<Vec<_>>>()?
+            .join("\n")
     };
     let wire = format!("{}\n{body}\n", header.render());
     if wire.len() > MAX_INPUT {
@@ -103,21 +133,34 @@ fn decode(input: &str, version: &str) -> Result<String> {
     }
     if header.fidelity == "L0" {
         let wrapped = body.strip_prefix("0 ").ok_or("missing lossless record")?;
-        let original: String = serde_json::from_str(wrapped).map_err(|_| "invalid lossless record")?;
+        let original: String =
+            serde_json::from_str(wrapped).map_err(|_| "invalid lossless record")?;
         serde_json::from_str::<Value>(&original).map_err(|_| "invalid status JSON")?;
         prolog("encode", original.as_bytes())?;
         return Ok(original);
     }
     let rows: Vec<_> = body.split('\n').collect();
-    if !(3..=4).contains(&rows.len()) || rows.iter().any(|row| row.is_empty() || row.len() > 64 || !row.is_ascii()) {
+    if !(3..=4).contains(&rows.len())
+        || rows
+            .iter()
+            .any(|row| row.is_empty() || row.len() > 64 || !row.is_ascii())
+    {
         return Err("invalid wire statements");
     }
-    let result = prolog("decode", &serde_json::to_vec(&rows).map_err(|_| "invalid wire rows")?)?;
+    let result = prolog(
+        "decode",
+        &serde_json::to_vec(&rows).map_err(|_| "invalid wire rows")?,
+    )?;
     Ok(format!("{result}\n"))
 }
 
 fn encoder_header<'a>(version: &'a str, args: &'a [String]) -> Result<Header<'a>> {
-    let mut header = Header { version, to: "cx", fidelity: "L1", persona: None };
+    let mut header = Header {
+        version,
+        to: "cx",
+        fidelity: "L1",
+        persona: None,
+    };
     let mut options = args.chunks_exact(2);
     for pair in &mut options {
         match pair[0].as_str() {
@@ -127,14 +170,22 @@ fn encoder_header<'a>(version: &'a str, args: &'a [String]) -> Result<Header<'a>
             _ => return Err(USAGE),
         }
     }
-    if !options.remainder().is_empty() { return Err(USAGE); }
+    if !options.remainder().is_empty() {
+        return Err(USAGE);
+    }
     Ok(header)
 }
 
 fn read_input() -> Result<String> {
     let mut bytes = Vec::new();
-    io::stdin().lock().take((MAX_INPUT + 1) as u64).read_to_end(&mut bytes).map_err(|_| "could not read input")?;
-    if bytes.len() > MAX_INPUT { return Err("input exceeds public wire limit"); }
+    io::stdin()
+        .lock()
+        .take((MAX_INPUT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read input")?;
+    if bytes.len() > MAX_INPUT {
+        return Err("input exceeds public wire limit");
+    }
     String::from_utf8(bytes).map_err(|_| "input is not UTF-8")
 }
 
@@ -142,9 +193,20 @@ fn run(args: &[String]) -> Result<String> {
     let digest = hash(BOOK);
     let version = &digest[..4];
     match args {
-        [command, rest @ ..] if command == "encode" => encode(&read_input()?, &encoder_header(version, rest)?),
+        [command, rest @ ..] if command == "encode" => {
+            encode(&read_input()?, &encoder_header(version, rest)?)
+        }
         [command] if command == "decode" => decode(&read_input()?, version),
         [command] if command == "version" => Ok(format!("{digest}\n")),
+        [command, ..] if command == "prefix" => cache::run(args, None),
+        [command, ..]
+            if matches!(
+                command.as_str(),
+                "cache-request" | "cache-log" | "cache-call"
+            ) =>
+        {
+            cache::run(args, Some(&read_input()?))
+        }
         _ => Err(USAGE),
     }
 }
@@ -153,7 +215,13 @@ fn main() -> ExitCode {
     match run(&std::env::args().skip(1).collect::<Vec<_>>()) {
         Ok(output) if io::stdout().write_all(output.as_bytes()).is_ok() => ExitCode::SUCCESS,
         Ok(_) => ExitCode::FAILURE,
-        Err("?cb") => { println!("?cb"); ExitCode::from(2) }
-        Err(error) => { eprintln!("crow: {error}"); ExitCode::FAILURE }
+        Err("?cb") => {
+            println!("?cb");
+            ExitCode::from(2)
+        }
+        Err(error) => {
+            eprintln!("crow: {error}");
+            ExitCode::FAILURE
+        }
     }
 }

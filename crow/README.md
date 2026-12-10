@@ -35,3 +35,24 @@ python crow/experiments/codec_latency.py
 English omits the next task's numeric ID in the paper. TOON, JSON and Crow Wire carry the same eight facts. On this fixture, one-letter aliases saved one worst-case body token versus full project and platform names. Omitting the codebook-defined default risk saved two tokens. The zh form is three tokens cheaper on o200k. Wire is five tokens cheaper on cl100k. On the two-tokenizer minimax criterion, Wire uses 22 versus zh's 27. L0 is intentionally larger because it keeps the original bytes.
 
 Local 25-run medians with Rust 1.100.1 and SWI-Prolog 9.2.9: Rust CLI version 1.344 ms, Prolog encode process 58.943 ms, wrapped encode 61.352 ms, decode 59.857 ms. Rust adds about 2.4 ms relative to this separate encoder baseline and rejects malformed envelopes before Prolog. Process startup is the dominant cost, so this is a CLI baseline rather than evidence for a high-throughput server.
+
+## Prompt caching and E-W2
+
+`crow prefix sonnet cx` emits the frozen prefix, full prefix/codebook digests and the profile threshold. The prefix orders the static codebook, schema, dialect, persona and empty tool definitions. Daily or scheduled versions belong in separate sessions. In an open session keep the prefix digest pinned. Updating a codebook, schema or persona yields a new prefix digest.
+
+Count the exact static block with the target provider and record the measured count alongside its digest before sending requests. The local BPE results below are proxy measurements. Provider acceptance and its reported write count are the live check. The required measured count is at least 1,056 for Sonnet/Opus or 2,080 for Haiku, including a 32-token margin over the spec minimum.
+
+Send validated status messages with `crow cache-request PROFILE RECEIVER`. It reads `{"prefix_sha256":"…","observed_prefix_tokens":1100,"wire":"…"}` and puts the validated wire after the last Anthropic cache breakpoint. The default cache window is Anthropic's five-minute ephemeral cache. The operator supplies the provider count and keeps the model, hash and request shape fixed within a session.
+
+For direct Anthropic probes use `crow cache-call PROFILE RECEIVER MODEL PHASE` with that same JSON and `ANTHROPIC_API_KEY` in the environment. This sends a scoped public message and returns one NDJSON usage event on stdout. The client discards model-generated text and keeps authentication out of process arguments. To log an existing transport use `crow cache-log PROFILE RECEIVER PHASE` with `{"prefix_sha256":"…","usage":{"cache_read_input_tokens":1100,"cache_creation_input_tokens":0}}`. Set `PHASE` to `cold`, `version_change` or `warm` from the session schedule. Unknown usage stays null. Warm misses and partial hits alert, as do missing planned writes. Export only the resulting metric records. The CLI has no automatic warm refresh.
+
+```sh
+python crow/experiments/ew2.py /path/to/council/tokbench.py
+```
+
+| Prefix across all four dialects | o200k | cl100k |
+| --- | ---: | ---: |
+| Sonnet and Opus | 1,104–1,105 | 1,101–1,103 |
+| Haiku | 2,110–2,111 | 2,106–2,108 |
+
+The synthetic trace classified 99 of 100 warm calls as hits, raised one unexpected-write alert and summed 108,900 read and 3,300 write tokens. Those counters were known fixture inputs. **Real E-W2 is open.** The workspace has no Anthropic key and there are no observations from a week of real traffic.
