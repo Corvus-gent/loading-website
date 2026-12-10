@@ -1,0 +1,7 @@
+{
+  "name": "crow-wire-experiments",
+  "private": true,
+  "dependencies": {
+    "@toon-format/toon": "4.4.0"
+  }
+}
