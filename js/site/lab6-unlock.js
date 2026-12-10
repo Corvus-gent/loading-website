@@ -1,4 +1,4 @@
-// Lab 6 unlock: email → one-time code by mail → full research room.
+// Lab 6 unlock: email → one-time pass (6-digit code) by mail → full research room.
 // Used by the gate (research-gate.js) and /6/research/cv/. Server: api/access.js.
 {
   const mailForm = document.getElementById('unlock-email');
@@ -22,7 +22,7 @@
       const r = await post({email});
       if (r.status === 429) return say('Too many requests. Try again in an hour.', true);
       if (!r.ok) throw new Error(String(r.status));
-      say(`If ${email} is on the list, a 6-digit code is on its way. Otherwise Gabe gets your request.`);
+      say(`If ${email} is on the guest list, a 6-digit pass is on its way. Otherwise Gabe gets your request.`);
       codeForm.hidden = false;
       codeForm.elements.code.focus();
     } catch {
@@ -39,8 +39,8 @@
     try {
       const r = await post({email, code: codeForm.elements.code.value.trim(), step: 'verify'});
       if (r.status === 429) return say('Too many tries. Try again in an hour.', true);
-      if (!r.ok) return say('Wrong or expired code. Check the mail, or ask for a new one.', true);
-      say('Unlocked. Opening the full room…');
+      if (!r.ok) return say('Wrong or expired pass. Check the mail, or ask for a new one.', true);
+      say('You’re in. Opening the VIP room…');
       location.assign((await r.json()).next || '/6/research/');
     } catch {
       say('That did not go through. Try again.', true);
