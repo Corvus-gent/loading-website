@@ -32,6 +32,14 @@ const store = async ([cmd, key, ...rest]) => {
   if (cmd === 'GET') return db.get(key) ?? null;
   if (cmd === 'SET') { db.set(key, rest[0]); return 'OK'; }
   if (cmd === 'DEL') { [key, ...rest].forEach(k => db.delete(k)); return 1; }
+  if (cmd === 'EVAL') {
+    const [keyCount, otpKey, triesKey, expected] = rest;
+    assert.equal(keyCount, '2');
+    if (db.get(otpKey) !== expected) return 0;
+    db.delete(otpKey);
+    db.delete(triesKey);
+    return 1;
+  }
   if (cmd === 'INCR') { db.set(key, Number(db.get(key) || 0) + 1); return db.get(key); }
   if (cmd === 'EXPIRE') return 1;
   throw new Error(cmd);
@@ -75,3 +83,10 @@ assert.deepEqual(r.body, {allowed: false, rule: '!gabriel@corvus.gent'});
 r = res(); await admin({method: 'POST', headers: {origin: 'https://evil.test'}, body: {action: 'test', email: 'a@b.c'}}, r); assert.equal(r.code, 403);
 assert.equal(await requestCode('ruben.verborgh@ugent.be', {store, send, now: Date.now() + 86400000 * 2}), false, 'saved rules replace the built-in list');
 console.log('research access: firewall rules, hashed built-in list, one-time codes (bound, single use, 5 tries, 5 mails/day), owner-only admin');
+
+const testAddress = 'lab6@example.invalid';
+db.set(RULES_KEY, testAddress);
+assert.equal(await requestCode(testAddress, {store, send}), true);
+const expiredStore = async command => command[0] === 'EVAL' ? 0 : store(command);
+assert.equal(await verifyCode(testAddress, mails.at(-1).code, {store: expiredStore}), false,
+  'access requires a successful Redis consume');
