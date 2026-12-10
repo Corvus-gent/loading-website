@@ -1,3 +1,4 @@
+import {hasStandaloneChrome} from './chrome-policy.mjs';
 import {flyweight} from '../../js/site/flyweight-limits.js';
 import {decoratePage} from '../../lib/site/page.js';
 import {readdir, readFile, stat, writeFile} from 'node:fs/promises';
@@ -38,11 +39,11 @@ if (facts.calls !== flyweight.daily || facts.messages !== flyweight.messages || 
 if (!process.argv.includes('--check')) {
   await writeFile(join(root,'js/site/loading-tip.generated.js'), '(' + loadingTip.toString() + ')(' + JSON.stringify(tips) + ',' + JSON.stringify(facts) + ');');
   for (const path of html) {
-    const file = relative(root,path);
-    if (file === join('public','middenstrook-plane.html') || file === join('corgi','index.html')) continue;
+    const file = relative(root,path).split('\\').join('/');
+    if (file === 'public/middenstrook-plane.html' || file === 'corgi/index.html' || (file.startsWith('cv/') && hasStandaloneChrome(file))) continue;
     const source = await readFile(path,'utf8');
     const specs = {...facts,fps,characters:flyweight.characters,ceiling:facts.tokens*facts.calls};
-    const page = file === join('public','middenstrook-notes.html')
+    const page = file === 'public/middenstrook-notes.html'
       ? source.replace(/\{\{(\w+)\}\}/g,(token,key)=>Object.hasOwn(specs,key)?Number(specs[key]).toLocaleString('nl-BE'):token)
       : source;
     const result = decoratePage(page);
