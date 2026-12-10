@@ -20,3 +20,23 @@ for (const key of ['', 'private-test-key']) {
   assert.equal(r.h['Cache-Control'], 'no-store');
 }
 console.log('diogenes api: persona, fallback, origin, rate limit, model failure, role coercion, empty input passed');
+
+const previous = process.env.DIOGENES_FLYWEIGHT_MODEL;
+try {
+  delete process.env.DIOGENES_FLYWEIGHT_MODEL;
+  const fly = req({tier:'flyweight', messages:Array(8).fill({role:'user', content:'Why?'})});
+  const options = {send, count:async()=>3, limit:ok, ip:()=>'x', key:()=>'k'};
+  sent = null; r=res(); await createHandler(options)(fly,r);
+  assert.equal(r.b.xray.mode,'scripted'); assert.equal(r.b.xray.promptTokens,0); assert.equal(sent,null);
+  process.env.DIOGENES_FLYWEIGHT_MODEL='test-nano';
+  r=res(); await createHandler(options)(fly,r);
+  assert.equal(sent.model,'test-nano'); assert.equal(sent.max_completion_tokens,96);
+  assert.equal(sent.messages.length,5); assert.match(sent.messages[0].content,/Flyweight/);
+  assert.equal(r.b.xray.callsToday,3);
+  assert.equal(r.b.xray.promptTokens,null);
+  sent=null; r=res(); await createHandler({...options, count:async()=>-1})(fly,r);
+  assert.equal(r.b.mode,'fallback'); assert.equal(sent,null);
+} finally {
+  if(previous===undefined) delete process.env.DIOGENES_FLYWEIGHT_MODEL;
+  else process.env.DIOGENES_FLYWEIGHT_MODEL=previous;
+}

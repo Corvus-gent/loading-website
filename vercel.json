@@ -3,6 +3,11 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/middenweg", "destination": "/middenstrook", "permanent": true},
+    {"source": "/middenweg/", "destination": "/middenstrook", "permanent": true},
+    {"source": "/middenstrook/notes", "destination": "/research/middenstrook", "permanent": true},
+    {"source": "/research", "destination": "/6/research/", "permanent": false},
+    {"source": "/research/", "destination": "/6/research/", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
@@ -488,6 +493,18 @@
     }
   ],
   "rewrites": [
+    {"source": "/shenzhen", "destination": "/shenzhen/index.html"},
+    {
+      "source": "/middenstrook",
+      "has": [{"type": "header", "key": "user-agent", "value": ".*(?:[cC][uU][rR][lL]|[wW][gG][eE][tT]|[hH][tT][tT][pP][iI][eE]).*"}],
+      "destination": "/api/middenstrook"
+    },
+    {"source": "/middenstrook", "destination": "/public/middenstrook.html"},
+    {"source": "/admin/research", "destination": "/public/research-admin/index.html"},
+    {"source": "/research/middenstrook", "destination": "/public/middenstrook-notes.html"},
+    {"source": "/middenstrook/plane", "destination": "/public/middenstrook-plane.html"},
+    {"source": "/middenstrook/plane/", "destination": "/public/middenstrook-plane.html"},
+    {"source": "/middenstrook.gif", "destination": "/public/middenstrook.gif"},
     {
       "source": "/thecube",
       "destination": "https://thecut-corvus11.vercel.app/"
@@ -1250,6 +1267,7 @@
     }
   ],
   "functions": {
+    "api/middenstrook.js": {"maxDuration": 30},
     "api/hackersbay.js": {
       "includeFiles": "{HACKERSBAY_LOG.md,public/hackersbay/404.html}",
       "maxDuration": 30
@@ -1289,6 +1307,11 @@
     }
   },
   "headers": [
+    {"source": "/middenstrook.gif", "headers": [{"key": "Cache-Control", "value": "public, max-age=300, must-revalidate"}]},
+    {"source": "/middenstrook", "headers": [{"key": "Vary", "value": "User-Agent"}]},
+    {"source": "/middenstrook/plane/sw.js", "headers": [{"key": "Service-Worker-Allowed", "value": "/middenstrook"}, {"key": "Cache-Control", "value": "no-cache"}]},
+    {"source": "/middenstrook/plane/camo-lookup.pl", "headers": [{"key": "Content-Type", "value": "text/plain; charset=utf-8"}]},
+    {"source": "/middenstrook/plane/:path*", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/public/nevermore/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},

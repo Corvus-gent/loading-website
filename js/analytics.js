@@ -4,7 +4,7 @@
   const {inferredSource}=await import('/js/social-attribution.js?v=20261107social1');
   const inferred=inferredSource({search:arrivalSearch,userAgent:navigator.userAgent,referrer:document.referrer});
   const {setXCampaigns,xContext} = await import('./x-attribution.js');
-  const {privacyEvent, sourceCategory, pathCategory, safeURL} = await import('/js/analytics-policy.js?v=20261109ia1');
+  const {privacyEvent, sourceCategory, pathCategory, safeURL} = await import('/js/analytics-policy.js?v=20261209e40');
   import('/js/performance.js').catch(()=>{});
   import('/js/outbound.js').catch(()=>{});
   if (/^\/links(?:\/|$)/.test(location.pathname)) {
@@ -35,6 +35,15 @@
     if(questClient)questClient.capture(detail.event,detail.props);
     else if(pendingActions.length<12)pendingActions.push(detail);
   });
+  if (['/daily','/middenstrook'].includes(location.pathname.replace(/\/$/, ''))) {
+    window.corvusRaceMetric = props => {
+      if (!analyticsAllowed()) return;
+      if (questClient) questClient.capture('middenstrook_cache', props);
+      else if (pendingActions.length < 12) pendingActions.push({event:'middenstrook_cache', props});
+    };
+    for (const props of window.corvusRaceQueue || []) window.corvusRaceMetric(props);
+    delete window.corvusRaceQueue;
+  }
   function bareHit(){
     if(bareSent||pageviewSent)return;
     bareSent=true;

@@ -37,3 +37,5 @@ execFileSync("node", ["lib/hackersbay/build-landing.js"], {stdio:'inherit'});
 execFileSync("node", ["app/raygifts/build.mjs"], {stdio:'inherit'});
 
 execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});
+execFileSync('node', ['tools/site/loading-tips.mjs'], {stdio:'inherit'});
+execFileSync('node', ['tools/site/build-camo-lookup.mjs', '--check'], {stdio:'inherit'});

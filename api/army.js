@@ -1,3 +1,4 @@
+import {decoratePage} from '../lib/site/page.js';
 import {armyService} from './_army/_service.js';
 import {sameOrigin,validCode,validID,cookie,rateHash} from './_army/_security.js';
 import {getSession,safeEqual} from './_session.js';
@@ -18,7 +19,7 @@ export function createArmyHandler({service=armyService(),ready=connected,ownerSe
    if(q.unsubscribe!==undefined){
     if(!['GET','POST'].includes(req.method))return res.status(405).end();
     await service.auth.unsubscribe(q.unsubscribe);res.setHeader('Content-Type','text/html; charset=utf-8');
-    return res.status(200).send('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>the crow is quiet</title><body style="background:#000;color:#ddd;font:18px monospace;padding:10vw"><h1>the crow is quiet.</h1><p>you are unsubscribed. that subscription is deleted.</p><a style="color:#ffd76a" href="/games/">back to the games →</a></body></html>');
+    return res.status(200).send(decoratePage('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>the crow is quiet</title><body style="background:#000;color:#ddd;font:18px monospace;padding:10vw"><h1>the crow is quiet.</h1><p>you are unsubscribed. that subscription is deleted.</p><a style="color:#ffd76a" href="/games/">back to the games →</a></body></html>'));
    }
    if(q.ref!==undefined){
     if(req.method!=='GET'||!validCode(q.ref))return res.status(404).json({error:'missing'});
