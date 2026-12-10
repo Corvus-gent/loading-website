@@ -27,15 +27,12 @@ assert.equal(evaluate(defaults.rules, 'random@gmail.com').allowed, false);
 assert.ok(!DEFAULT_RULES.includes('verborgh'), 'no plaintext address in the public repo');
 
 // One-time codes: memory store, fake mail.
-const db = new Map();
-const store = async ([cmd, key, ...rest]) => {
-  if (cmd === 'GET') return db.get(key) ?? null;
-  if (cmd === 'SET') { db.set(key, rest[0]); return 'OK'; }
-  if (cmd === 'DEL') { [key, ...rest].forEach(k => db.delete(k)); return 1; }
-  if (cmd === 'INCR') { db.set(key, Number(db.get(key) || 0) + 1); return db.get(key); }
-  if (cmd === 'EXPIRE') return 1;
-  throw new Error(cmd);
-};
+const {createClient} = await import('redis');
+const client = createClient({url:'redis://127.0.0.1:16380/8', socket:{reconnectStrategy:false}});
+await client.connect();
+assert.equal(await client.dbSize(), 0, 'empty local test DB only');
+const store = args => client.sendCommand(args.map(String));
+try {
 const mails = [];
 const send = async (to, code) => mails.push({to, code});
 assert.equal(await requestCode('random@gmail.com', {store, send}), false);
@@ -43,12 +40,12 @@ assert.equal(mails.length, 0, 'unlisted: no mail');
 assert.equal(await requestCode('Ruben.Verborgh@UGent.be', {store, send}), true);
 assert.equal(mails[0].to, 'ruben.verborgh@ugent.be');
 assert.match(mails[0].code, /^\d{6}$/);
-assert.ok(![...db.keys()].some(k => k.includes('ruben') || k.includes('ugent')), 'no address in key names');
-assert.ok(![...db.values()].some(v => String(v).includes(mails[0].code)), 'code not stored in clear');
+assert.ok(!(await client.keys('*')).some(k => k.includes('ruben') || k.includes('ugent')), 'no address in key names');
+assert.ok(!(await client.mGet(await client.keys('*'))).some(v => String(v).includes(mails[0].code)), 'code not stored in clear');
 const wrong = mails[0].code === '000000' ? '111111' : '000000';
 assert.equal(await verifyCode('ruben.verborgh@ugent.be', wrong, {store}), false);
 assert.equal(await verifyCode('someone@else.be', mails[0].code, {store}), false, 'code is bound to the address');
-assert.equal(await verifyCode('ruben.verborgh@ugent.be', mails[0].code, {store}), true);
+assert.equal((await Promise.all(Array.from({length: 8}, () => verifyCode('ruben.verborgh@ugent.be', mails[0].code, {store})))).filter(Boolean).length, 1);
 assert.equal(await verifyCode('ruben.verborgh@ugent.be', mails[0].code, {store}), false, 'one use');
 // Five wrong tries burn the code.
 await requestCode('ruben.verborgh@ugent.be', {store, send});
@@ -69,9 +66,11 @@ assert.equal(r.body.custom, false); assert.equal(r.body.events.length, 1, 'only 
 const origin = {origin: 'https://corvus.gent'};
 r = res(); await admin({method: 'POST', headers: origin, body: {action: 'save', rules: '@corvus.gent\nnonsense'}}, r); assert.equal(r.code, 400);
 r = res(); await admin({method: 'POST', headers: origin, body: {action: 'save', rules: '@corvus.gent\n!gabriel@corvus.gent'}}, r); assert.equal(r.code, 200);
-assert.equal(db.get(RULES_KEY), '@corvus.gent\n!gabriel@corvus.gent');
+assert.equal(await client.get(RULES_KEY), '@corvus.gent\n!gabriel@corvus.gent');
 r = res(); await admin({method: 'POST', headers: origin, body: {action: 'test', email: 'gabriel@corvus.gent'}}, r);
 assert.deepEqual(r.body, {allowed: false, rule: '!gabriel@corvus.gent'});
 r = res(); await admin({method: 'POST', headers: {origin: 'https://evil.test'}, body: {action: 'test', email: 'a@b.c'}}, r); assert.equal(r.code, 403);
 assert.equal(await requestCode('ruben.verborgh@ugent.be', {store, send, now: Date.now() + 86400000 * 2}), false, 'saved rules replace the built-in list');
 console.log('research access: firewall rules, hashed built-in list, one-time codes (bound, single use, 5 tries, 5 mails/day), owner-only admin');
+
+} finally { await client.flushDb(); await client.disconnect(); }

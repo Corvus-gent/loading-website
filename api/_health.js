@@ -4,7 +4,7 @@ import { redis, pipeline, plaintextExceptionUntil } from './_redis.js';
 import { dailyIPHash, rateLimit } from './_privacy.js';
 import { hogql } from './_posthog.js';
 import { brusselsDay } from './_stats-daily.js';
-import { pages, ttl, bounded, build } from './_stats-snap.js';
+import { pages, ttl, bounded } from './_stats-snap.js';
 import { record, importLegacy, slowMs } from './_health-history.js';
 import { waitUntil } from '@vercel/functions';
 const site = 'https://corvus.gent',
@@ -30,9 +30,7 @@ export function checks({
   store = redis,
   batch = pipeline,
   query = hogql,
-  now = Date.now,
-  refresh = (page) => build(page, brusselsDay()),
-  enqueue = waitUntil
+  now = Date.now
 } = {}) {
   const optional = (enabled, run) => (enabled ? run : null);
   async function get(url, options = {}, statuses = [200]) {
@@ -84,17 +82,15 @@ export function checks({
       ),
     snapshots: async () => {
       const day = brusselsDay(new Date(now()));
-      const rows=await store(['MGET',...pages.map(p=>'stats:snap:'+p+':'+day)]);
-      const stale=[],broken=[];
+      const rows=await store(['HMGET','stats:health:'+day,...pages]);
+      const broken=[];
       pages.forEach((page,i)=>{
         let s;try{s=JSON.parse(rows[i]||'null');}catch{}
         const age=s?now()-Date.parse(s.updated):Infinity;
-        if(!s||s.state!=='ready'||age>ttl(page)*1000)stale.push(page);
         // TTL is a refresh target, not a 60-second outage alarm for quiet pages.
         // A missing/failed snapshot or >15 min stale data still fails honestly.
         if(!s||s.state!=='ready'||!Number.isFinite(age)||age>Math.max(900,ttl(page)*2)*1000)broken.push(page);
       });
-      if(stale.length)enqueue(Promise.allSettled(stale.map(refresh)));
       if(broken.length)throw new CheckError('stale or missing: '+broken.join(', '));
     },
     redis: async () => {

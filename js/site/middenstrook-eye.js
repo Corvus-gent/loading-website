@@ -13,7 +13,7 @@ const panel = document.getElementById('eye-panel');
 const fmt = n => new Intl.NumberFormat('en').format(n);
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
 const el = (tag, text, cls) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (cls) node.className = cls; return node; };
-let stats = null;
+let stats = null, measuredAt = 0, expiry;
 
 function render(s) {
   const top = Math.max(1, ...s.week.map(([, n]) => n));
@@ -29,18 +29,32 @@ function render(s) {
     el('span', s.people === 1 ? 'person has driven by' : 'people have driven by'),
     el('p', `${fmt(s.today)} today · ${plural(s.views, 'view', 'views')} · ${fmt(s.research.people)} opened the research room`),
     week,
-    el('small', 'Last 7 days · anonymous: no cookies, no IPs kept'),
+    el('small', 'Last 7 days · measured ' + new Date(measuredAt).toLocaleTimeString() + ' · anonymous'),
   );
 }
 
 function toggle(open = eye.getAttribute('aria-expanded') !== 'true') {
   eye.setAttribute('aria-expanded', String(open));
   panel.hidden = !open;
-  if (!open || stats) return;
+  if (!open || (stats && Date.now() - measuredAt < 60000)) return;
   panel.replaceChildren(el('span', 'counting…'));
   fetch(api, {credentials: 'omit'})
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(s => { stats = s; render(s); })
+    .then(r => {
+      if (!r.ok) throw Error(String(r.status));
+      measuredAt = Date.parse(r.headers.get('X-Snapshot-Time')) || Date.now();
+      return r.json();
+    })
+    .then(s => {
+      clearTimeout(expiry);
+      const remaining = measuredAt + 60000 - Date.now();
+      if (remaining <= 0) throw Error('expired');
+      stats = s;
+      render(s);
+      expiry = setTimeout(() => {
+        stats = null;
+        panel.replaceChildren(el('span', 'Count expired. Reopen the eye to refresh.'));
+      }, remaining);
+    })
     .catch(() => panel.replaceChildren(el('span', 'The eye is closed right now. Try again later.')));
 }
 

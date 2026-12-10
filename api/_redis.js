@@ -104,8 +104,28 @@ async function rest(commands, batch = false) {
 export const maintenance = () => process.env.REDIS_MAINTENANCE === '1';
 export const connected = () => !maintenance() && Boolean(REDIS_URL || (REST_URL && REST_TOKEN));
 
+// Vercel attaches the function route to runtime logs. Sample at the client
+// boundary, before transport, so failed attempts and pipeline sizes are visible.
+const knownGroups = new Set(['middenstrook','stats','lab6','health','privacy','counting','legion','diogenes']);
+function sampleUsage(commands) {
+  if (process.env.VERCEL_ENV !== 'production' || Math.random() >= 0.01) return;
+  const counts = {};
+  for (const command of commands) {
+    const op = String(command[0]).toUpperCase();
+    const key = command[op === 'EVAL' ? 3 : 1];
+    const prefix = String(key ?? '').split(':', 1)[0];
+    const group = knownGroups.has(prefix) ? prefix : 'other';
+    const kind = /^(GET|MGET|HGET|HMGET|HGETALL|PFCOUNT|EXISTS|TTL|ZRANGE|ZREVRANGE|SCARD|SMEMBERS|LRANGE)$/.test(op)
+      ? 'read' : op === 'EVAL' ? 'script' : /^(SET|DEL|EXPIRE|INCR|INCRBY|HSET|LPUSH|LTRIM|PFADD|SADD|ZADD)$/.test(op) ? 'write' : 'other';
+    const label = group + '.' + kind;
+    counts[label] = (counts[label] || 0) + 1;
+  }
+  console.info(JSON.stringify({event:'redis_usage_sample', probability:0.01, counts}));
+}
+
 export async function redis(cmd) {
   if (maintenance()) throw new Error('Redis temporarily paused');
+  sampleUsage([cmd]);
   if (USE_REST) return rest(cmd);
   return tcp(current => current.sendCommand(cmd.map(String)));
 }
@@ -113,6 +133,7 @@ export async function redis(cmd) {
 export async function pipeline(commands) {
   if (maintenance()) throw new Error('Redis temporarily paused');
   if (!commands.length) return [];
+  sampleUsage(commands);
   if (USE_REST) return rest(commands, true);
   return tcp(current => {
     const batch = current.multi();

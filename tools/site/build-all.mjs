@@ -11,31 +11,23 @@ const output = html.replace(optional, (placeholder, name) => {
 });
 if (output !== html) writeFileSync(stackPage, output);
 
-execFileSync("node", ["tools/site/build-hall-shader.mjs"], {stdio:"inherit"});
-execFileSync("node", ["tools/plethora/verify-routes.mjs"], {stdio:'inherit'});
-execFileSync("node", ["tools/build-gabinho-rolls.mjs"], {stdio:'inherit'});
-execFileSync("node", ["tools/build-battle.mjs"], {stdio:'inherit'});
-execFileSync("node", ["tools/build-hackathons.mjs"], {stdio:'inherit'});
-execFileSync("node", ["tools/build-plethora.mjs"], {stdio:'inherit'});
-execFileSync('node', ['tools/cv/build-bougie.mjs'], {stdio:'inherit'});
-execFileSync('node', ['tools/cv/build-hospitality.mjs'], {stdio:'inherit'});
-// Compile CV profiles before discovery scans the static routes.
-execFileSync("node", ["tools/cv/build.mjs"], {stdio:'inherit'});
-execFileSync("node", ["tools/site/build.mjs"], {stdio:'inherit'});
-execFileSync("python3", ["tools/build-search.py"], {stdio:'inherit'});
-
-// Render feedback forms after site chrome so the Sonar design stays isolated.
-execFileSync("node", ["tools/forms/build.mjs"], {stdio:'inherit'});
-
-// Localized CV output is compiled last, outside the general site chrome.
-execFileSync("node", ["tools/philosophy/build.mjs"], {stdio:'inherit'});
-
-// Inline Hackers Bay landing styles into its static deployment output.
-execFileSync("node", ["lib/hackersbay/build-landing.js"], {stdio:'inherit'});
-
-// Bundle the isolated Ray storefront interactions without changing site chrome.
-execFileSync("node", ["app/raygifts/build.mjs"], {stdio:'inherit'});
-
-execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});
-execFileSync('node', ['tools/site/loading-tips.mjs'], {stdio:'inherit'});
-execFileSync('node', ['tools/site/build-camo-lookup.mjs', '--check'], {stdio:'inherit'});
+// Keep the generator order: discovery and search read previously generated pages.
+// Import generators in one Node process to share startup and module initialization.
+await import('./build-hall-shader.mjs');
+await import('../plethora/verify-routes.mjs');
+await import('../build-gabinho-rolls.mjs');
+await import('../build-battle.mjs');
+await (await import('../build-hackathons.mjs')).build();
+await import('../build-plethora.mjs');
+await import('../cv/build-bougie.mjs');
+await import('../cv/build-hospitality.mjs');
+await import('../cv/build.mjs');
+await (await import('./build.mjs')).build();
+execFileSync('python3', ['tools/build-search.py'], {stdio:'inherit'});
+await import('../forms/build.mjs');
+await import('../philosophy/build.mjs');
+await import('../../lib/hackersbay/build-landing.js');
+await import('../../app/raygifts/build.mjs');
+await (await import('./performance.mjs')).optimizeImages();
+await import('./loading-tips.mjs');
+execFileSync(process.execPath, ['tools/site/build-camo-lookup.mjs', '--check'], {stdio:'inherit'});

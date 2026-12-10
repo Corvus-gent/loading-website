@@ -7,6 +7,9 @@ import {redis, connected} from './_redis.js';
 import {ORIGINS, dailyIPHash, serverSecret} from './_privacy.js';
 import {countDay} from './_visitor-counts.js';
 
+import {waitUntil} from '@vercel/functions';
+import {statsFromFields, weekDays, publishedSnapshot, publishSnapshot, blobEnabled} from './_eye-snapshot.js';
+
 const P = 'middenstrook:';
 const KEEP = String(400 * 86400);
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|whatsapp|telegram|discord/i;
@@ -28,32 +31,63 @@ const address = req => String(req.headers?.['x-forwarded-for'] || '').split(',')
 // Goes into a sketch only; never written anywhere it can be read back.
 const visitor = req => crypto.createHmac('sha256', serverSecret()).update('middenstrook:people:v1:' + address(req)).digest('hex');
 
-export async function visitStats(store = redis, at = Date.now()) {
-  const days = Array.from({length: 7}, (_, i) => countDay(at - (6 - i) * 86400000));
-  const [views, people, clicks, researchers, ...week] = await Promise.all([
-    store(['GET', P + 'views:all']), store(['PFCOUNT', P + 'people:all']),
-    store(['GET', P + 'research:clicks']), store(['PFCOUNT', P + 'research:people']),
-    ...days.map(day => store(['PFCOUNT', P + 'people:' + day])),
-  ]);
-  const n = v => Number(v || 0);
-  return {
-    people: n(people), today: n(week.at(-1)), views: n(views),
-    research: {people: n(researchers), clicks: n(clicks)},
-    week: days.map((day, i) => [day, n(week[i])]),
-  };
+// Redis serializes the cache check and the small aggregate read. Concurrent
+// instances receive the same result and only the first refreshes the window.
+const readWindow = `
+ local cached=redis.call('GET',KEYS[1])
+ if cached then return {0,cached} end
+ local values={ARGV[1]}
+ for i=2,#KEYS do
+   local command='PFCOUNT'
+   if i==2 or i==4 then command='GET' end
+   values[#values+1]=tostring(redis.call(command,KEYS[i]) or 0)
+ end
+ local packed=table.concat(values,',')
+ redis.call('SET',KEYS[1],packed,'EX',30)
+ return {1,packed}`;
+
+async function readStats(store, at) {
+  const days = weekDays(at);
+  const keys = [P + 'eye:v1:' + days[6], P+'views:all', P+'people:all',
+    P+'research:clicks', P+'research:people', ...days.map(day => P+'people:'+day)];
+  const [fresh, packed] = await store(['EVAL', readWindow, String(keys.length), ...keys, String(at)]);
+  return {fresh:Number(fresh) === 1, fields:packed.split(',').map(Number)};
 }
 
-export function createVisitsHandler({store = redis, ready = connected, now = Date.now} = {}) {
+export async function visitStats(store = redis, at = Date.now()) {
+  return statsFromFields((await readStats(store, at)).fields);
+}
+
+export function createVisitsHandler({store = redis, ready = connected, now = Date.now,
+  archive = blobEnabled, load = publishedSnapshot, save = publishSnapshot, enqueue = waitUntil} = {}) {
+  let pending, last;
+  async function snapshot() {
+    if (!ready()) throw Error('storage unavailable');
+    const result = await readStats(store, now());
+    last = result.fields;
+    if (result.fresh && archive()) enqueue(save(last).catch(() => console.warn('eye snapshot publish failed')));
+    return last;
+  }
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    if (!ready()) return res.status(503).json({error: 'count unavailable'});
     if (req.method === 'GET') {
+      let fields;
       try {
-        const stats = await visitStats(store, now());
-        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30');
-        return res.status(200).json(stats);
-      } catch { return res.status(503).json({error: 'count unavailable'}); }
+        pending ??= snapshot().finally(() => { pending = undefined; });
+        fields = await pending;
+      } catch {
+        fields = last;
+        if ((!fields || now()-fields[0] >= 60000) && archive()) {
+          fields = await load().then(result => result?.fields).catch(() => null);
+        }
+      }
+      const age = fields ? Math.max(0, Math.ceil((now()-fields[0])/1000)) : Infinity;
+      if (age >= 60) return res.status(503).json({error:'count unavailable'});
+      res.setHeader('X-Snapshot-Time', new Date(fields[0]).toISOString());
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage='+Math.min(30,60-age));
+      return res.status(200).json(statsFromFields(fields));
     }
+    if (!ready()) return res.status(503).json({error: 'count unavailable'});
     if (req.method !== 'POST') return res.status(405).json({error: 'method'});
     if (!ORIGINS.includes(req.headers.origin || '')) return res.status(403).json({error: 'origin'});
     const body = req.body;

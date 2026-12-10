@@ -30,8 +30,11 @@ jobs:
       - run: npm ci
       - name: Syntax and locale contracts
         run: |
-          git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check
-          node tools/check-locales.mjs
+          node tools/lint.mjs
+          node tests/research-gate.mjs
+          node tests/research-access.mjs
+          node tests/middenstrook-visits.mjs
+          node tests/counting.mjs
           node tests/realm-ritual.mjs
           node tests/routes.mjs
           node tests/uptime-integration.mjs

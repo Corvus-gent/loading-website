@@ -56,6 +56,7 @@ const publish = `
  redis.call('SET',KEYS[2],ARGV[2])
  if tonumber(ARGV[3])>0 then redis.call('EXPIRE',KEYS[2],ARGV[3]) end
  if ARGV[4]=='1' then redis.call('SET',KEYS[3],ARGV[2]);if tonumber(ARGV[5])>0 then redis.call('EXPIRE',KEYS[3],ARGV[5]) end end
+ redis.call('HSET',KEYS[4],ARGV[6],ARGV[7]); redis.call('EXPIRE',KEYS[4],172800)
  return 1`;
 const release = "if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end";
 export async function build(
@@ -103,15 +104,16 @@ export async function build(
         await store([
           'EVAL',
           publish,
-          '3',
+          '4',
           lock,
           k,
           key(page, 'last'),
+          'stats:health:' + day,
           token,
           JSON.stringify(snapshot),
           String(expiry),
           historic ? '0' : '1',
-          String(expiry)
+          String(expiry), page, JSON.stringify({state:snapshot.state, updated:snapshot.updated})
         ])
       ) {
         memo.set(page, snapshot);
@@ -321,6 +323,11 @@ export async function job(req, res) {
     const { rebuildDay } = await import('./_stats-rebuild.js');
     try { return res.status(200).json(await rebuildDay(req.query.day)); }
     catch (error) { return res.status(error.message === 'invalid day' ? 400 : 503).json({ error: error.message === 'invalid day' ? 'invalid day' : 'rebuild unavailable' }); }
+  }
+  if (req.query.refresh === '1') {
+    const shared = new Map(), day = brusselsDay();
+    enqueueJob(Promise.all(pages.map(page => build(page, day, {shared}))));
+    return res.status(202).json({queued:true});
   }
   const today = brusselsDay(),
     yesterday = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);

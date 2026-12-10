@@ -23,6 +23,28 @@ try {
   assert.deepEqual(r.body.week.at(-1), [day, 3]);
   assert.match(r.headers['Cache-Control'], /s-maxage=30/);
 
+  // Each handler represents a different cold instance sharing only Redis.
+  const codec = await import('../api/_eye-snapshot.js');
+  await client.del('middenstrook:eye:v1:' + day);
+  let sample, publishes = 0;
+  const cold = () => createVisitsHandler({store, ready:()=>true, now:()=>now, archive:()=>true,
+    save:async fields=>{ publishes++; sample=codec.encodeSnapshot(fields); }, enqueue:()=>{}});
+  const replies = await Promise.all(Array.from({length:20}, async () => {
+    const reply = res(); await cold()({method:'GET'}, reply); return reply;
+  }));
+  assert.equal(publishes,1);
+  for (const reply of replies) assert.deepEqual(reply.body,r.body);
+  const fields = codec.decodeSnapshot(sample);
+  assert.deepEqual(codec.statsFromFields(fields),r.body);
+  assert.throws(()=>codec.decodeSnapshot(sample.slice(0,-1)));
+  for (const age of [59000,60000]) {
+    const fallback = createVisitsHandler({ready:()=>false, now:()=>now+age,
+      archive:()=>true,load:async()=>({fields})});
+    const reply=res();await fallback({method:'GET'},reply);
+    assert.equal(reply.code,age===59000?200:503);
+    const write=res();await fallback(post('view','unknown'),write);assert.equal(write.code,503);
+  }
+  console.log('20 independent handlers, 1 aggregate refresh; snapshot bytes',sample.length,'public JSON bytes',Buffer.byteLength(JSON.stringify(r.body)));
   // Bots, other origins, extra fields and other methods count nothing.
   r = res(); await handle(post('view', '198.51.100.9', {'user-agent': 'Twitterbot/1.0'}), r); assert.equal(r.code, 204);
   r = res(); await handle({...post('view', '198.51.100.9'), headers: {origin: 'https://evil.test'}}, r); assert.equal(r.code, 403);

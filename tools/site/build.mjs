@@ -168,7 +168,7 @@ async function gabeContent(){
  +group('vouch','People &amp; companies I vouch for',[['/support/companies/','companies','Ranked: Pidgy, Compound, Cardneto, Plethora.'],['/support/people/','people','The humans who shaped me.'],['/support/founders/','founders','Builders I’d follow into anything.'],['/hackathons/','hack squads','Who I built with at hackathons.'],['/support/books/','books','Pages that changed how I think.'],['/support/philosophists/','philosophists','Old minds, still loud.']])
  +group('elsewhere','Everywhere else',[['/cv/','CV','Work, builds, education.'],['/links/gabe','all my links','Every place to find Gabe.'],['/donate','support Corvus','Revolut or Buy Me a Coffee.'],['/tattoo/','tattoo · my inspiration book','Angels, fire, a philosopher with a lantern.'],['/sf/larp/','SF LARPing','Out in San Francisco.'],['/wiki/','the field notes','People, ideas and stories that shaped this place.'],['/realm/','the old realm','A little mystery is allowed.']])+`</div>`;
 }
-async function build(){
+export async function build(){
  const curiosityHero=await fs.readFile('public/worldcraft/hero.html','utf8');
  const photos=JSON.parse(await fs.readFile('sf/larp/photos.json','utf8'));
  await write('sf/larp/index.html',page('SF LARPing','Gabe out in San Francisco.',`<p class="site-eyebrow">gabe / san francisco</p><h1>SF LARPing</h1><div class="site-grid sf-photos">${photos.map(p=>`<figure><img${p.focus==='right'?' class="sf-focus-right"':''} src="/sf/larp/${escape(p.photo)}" alt="${escape(p.alt)}" loading="lazy"><figcaption><strong>${escape(p.place)}</strong><time datetime="${escape(p.date)}">${escape(p.date)}</time><p>${escape(p.line)}</p></figcaption></figure>`).join('')}</div>`));

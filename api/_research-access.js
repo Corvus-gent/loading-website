@@ -67,25 +67,31 @@ export async function requestCode(email, {store = redis, send = mail, now = Date
   if (n === 1) await store(['EXPIRE', sends, '90000']);
   if (n > SENDS_PER_DAY) return false;
   const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-  await store(['SET', `lab6:otp:${keyed('code', address)}`, keyed('value:' + code, address), 'EX', String(CODE_TTL)]);
-  await store(['DEL', `lab6:otp:tries:${keyed('code', address)}`]);
+  const id = keyed('code', address);
+  await store(['EVAL', "redis.call('SET',KEYS[1],ARGV[1],'EX',ARGV[2]);return redis.call('DEL',KEYS[2])",
+    '2', 'lab6:otp:'+id, 'lab6:otp:tries:'+id, keyed('value:' + code, address), String(CODE_TTL)]);
   await send(address, code);
   return true;
 }
+
+const verifyOnce = `
+ local stored = redis.call('GET', KEYS[1])
+ if not stored then return 0 end
+ local tries = redis.call('INCR', KEYS[2])
+ if tries == 1 then redis.call('EXPIRE', KEYS[2], ARGV[3]) end
+ local valid = tries <= tonumber(ARGV[2]) and stored == ARGV[1]
+ if valid or tries >= tonumber(ARGV[2]) then redis.call('DEL', KEYS[1], KEYS[2]) end
+ if valid then return 1 end
+ return 0`;
 
 // One use: a right code is deleted at once; five wrong tries delete it too.
 export async function verifyCode(email, code, {store = redis} = {}) {
   const address = normal(email), id = keyed('code', address);
   if (!/^\d{6}$/.test(String(code || ''))) return false;
-  const tries = Number(await store(['INCR', `lab6:otp:tries:${id}`]));
-  if (tries === 1) await store(['EXPIRE', `lab6:otp:tries:${id}`, String(CODE_TTL)]);
-  const stored = await store(['GET', `lab6:otp:${id}`]);
-  if (!stored) return false;
-  if (tries > TRIES) { await store(['DEL', `lab6:otp:${id}`]); return false; }
-  const expected = keyed('value:' + code, address);
-  if (stored.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(stored), Buffer.from(expected))) return false;
-  await store(['DEL', `lab6:otp:${id}`, `lab6:otp:tries:${id}`]);
-  return true;
+  // Compare and consume inside Redis so concurrent requests share one decision.
+  const result = await store(['EVAL', verifyOnce, '2', 'lab6:otp:' + id,
+    'lab6:otp:tries:' + id, keyed('value:' + code, address), String(TRIES), String(CODE_TTL)]);
+  return Number(result) === 1;
 }
 
 async function mail(to, code) {
@@ -110,7 +116,7 @@ export function createAdminHandler({store = redis, isOwner = authorized, logs = 
     if (!isOwner(req)) return res.status(401).json({error: 'Owner login required.'});
     if (req.method === 'GET') {
       const {text, custom} = await loadRules(store);
-      const events = (await logs('access').catch(() => [])).filter(e => String(e.topic || '').startsWith('research'));
+      const events = (await logs('access').catch(() => [])).filter(e => String(e.topic || '').startsWith('research')).map(({at, topic}) => ({at, topic}));
       return res.status(200).json({rules: text, custom, events});
     }
     if (req.method !== 'POST') return res.status(405).json({error: 'method'});

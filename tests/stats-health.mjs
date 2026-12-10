@@ -235,7 +235,7 @@ try {
     query: async () => [[1]],
     batch: pipeline,
     store: async (cmd) =>
-      cmd[0] === 'MGET'
+      cmd[0] === 'HMGET'
         ? pages.map(() => JSON.stringify({ state: 'ready', updated: new Date(now).toISOString() }))
         : new Date(now).toISOString(),
     request: async (url) => {

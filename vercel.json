@@ -1726,6 +1726,7 @@
     }
   ],
   "crons": [
+    {"path": "/api/stats?snapJob=1&refresh=1", "schedule": "*/10 * * * *"},
     {
       "path": "/api/x-stats?cron=1",
       "schedule": "17 3 * * *"

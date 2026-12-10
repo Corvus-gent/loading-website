@@ -68,7 +68,7 @@ a{color:var(--gold)}
     </section>
     <section class="card" style="margin-top:20px">
       <h2>recent requests &amp; unlocks</h2>
-      <div style="overflow-x:auto"><table><thead><tr><th>when</th><th>email</th><th>what</th></tr></thead><tbody id="events"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>when</th><th>what</th></tr></thead><tbody id="events"></tbody></table></div>
       <p class="msg" id="events-empty" hidden>Nobody yet.</p>
     </section>
   </div>
@@ -90,10 +90,9 @@ function show(data) {
     const tr = document.createElement('tr');
     const when = document.createElement('td'); when.className = 't';
     when.textContent = new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const who = document.createElement('td'); who.className = 'e'; who.textContent = e.email;
     const what = document.createElement('td'); const tag = document.createElement('span');
     tag.className = 'tag' + (e.topic === 'research-unlocked' ? ' u' : ''); tag.textContent = e.topic === 'research-unlocked' ? 'unlocked' : 'asked for a code';
-    what.append(tag); tr.append(when, who, what); return tr;
+    what.append(tag); tr.append(when, what); return tr;
   });
   $('events').replaceChildren(...rows);
   $('events-empty').hidden = rows.length > 0;
