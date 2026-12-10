@@ -40,6 +40,7 @@ async function handler(req, res) {
   if(req.query.sf === "1") return (await import("./_sf.js")).default(req,res);
   if(req.query.hit === "1") return (await import("./_hit.js")).default(req,res);
   if(req.query.middenstrookVisits === "1") return (await import("./_middenstrook-visits.js")).default(req,res);
+  if(req.query.researchAccess === "1") return (await import("./_research-access.js")).default(req,res);
   if(req.query.game === "1") return (await import("./_game.js")).default(req,res);
   if(["1", "beacon"].includes(req.query.observability)) return (await import("./_observability.js")).default(req,res);
   if(req.query.section === "coffee") return (await import("./_coffee.js")).default(req,res);

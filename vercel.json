@@ -4,6 +4,8 @@
   ],
   "redirects": [
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
+    {"source": "/research", "destination": "/6/research/", "permanent": false},
+    {"source": "/research/", "destination": "/6/research/", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
     {"source": "/week/", "destination": "/recap/2026/w48", "permanent": true},
@@ -488,6 +490,7 @@
     }
   ],
   "rewrites": [
+    {"source": "/admin/research", "destination": "/public/research-admin/index.html"},
     {"source": "/shenzhen", "destination": "/shenzhen/index.html"},
     {
       "source": "/middenstrook",

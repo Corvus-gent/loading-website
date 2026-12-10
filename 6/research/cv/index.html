@@ -7,11 +7,12 @@
 <meta name="theme-color" content="#060509">
 <title>Lab 6 · Research overview · Corvus</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<!-- Limited tier (invite code from /middenstrook). Titles and one-liners only: no repos,
-     no PDFs, no build notes, nothing marked private. The full room is /6/research/. -->
+<!-- Overview tier (shared code, e.g. the /middenstrook button). Every project, a title and one
+     line, public GitHub repos only: no papers, PDFs, notes or stacks. The full room is /6/research/. -->
 <style>
 :root{--bg:#060509;--card:#0d0916;--line:#1f1631;--ink:#efe7d2;--mute:rgba(239,231,210,.58);--gold:#ffd76a;--violet:#a98bff}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
 body{margin:0;padding:56px 20px 80px}
 main{max-width:760px;margin:0 auto}
@@ -30,7 +31,8 @@ li p{grid-column:2;color:var(--mute);margin:0;font-size:14px}
 form{display:flex;gap:8px;flex-wrap:wrap}
 input{background:#120d1d;border:1px solid #2c1f45;border-radius:999px;color:var(--ink);padding:12px 18px;font:15px ui-monospace,monospace;min-width:0;flex:1 1 220px;outline:none}input:focus{border-color:var(--gold)}
 button{background:transparent;color:var(--gold);border:1px solid #2c1f45;border-radius:999px;padding:12px 20px;font-weight:600;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#ok{color:#9be29b;font:13px ui-monospace,monospace;min-height:1em;margin:12px 0 0}#ok a{color:inherit}
+#unlock-status{color:#9be29b;font:13px ui-monospace,monospace;min-height:1em;margin:12px 0 0}#unlock-code{margin-top:10px}
+li p.repo{font:12px ui-monospace,monospace}
 footer{margin-top:40px;color:var(--mute);font-size:13px}
 a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 @media(max-width:560px){li{grid-template-columns:minmax(0,1fr)}li p{grid-column:1}}
@@ -40,51 +42,33 @@ a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 <main>
 <p class="d">LAB · 6</p>
 <h1>Research, in short.</h1>
-<p class="lead">What Lab 6 works on, one line each. Papers, build notes and the tech behind them are in the full room.</p>
+<p class="lead">Everything Lab 6 is working on, in one line each. The papers, the notes on how each idea started and the full tech stacks are in the full room.</p>
 
 <h2>/ papers &amp; experiments</h2>
 <ol>
-  <li><span class="when">paper · in progress</span><h3>I tried to Ctrl-F the Bible without holding the index in RAM</h3><p>Retrieval quality, latency and cost under tight memory caps: lexical search, low-bit vectors and symbolic–neural hybrids.</p></li>
-  <li><span class="when">paper · draft</span><h3>The 6 Cube: exact neighbourhoods and an honest Monte Carlo</h3><p>The Rubik's cube as a group: an exact count around the solved state, and a Monte Carlo that says what it can and cannot claim.</p></li>
-  <li><span class="when">algorithm · WIP</span><h3>crowzip · the .crow format</h3><p>An adaptive compression format for AI agents.</p></li>
-  <li><span class="when">system · WIP</span><h3>Corvus Brain</h3><p>A shared brain of free AI models working as one.</p></li>
-  <li><span class="when">systems · WIP</span><h3>Corvus OS · corvus-noctis</h3><p>A bare-metal ARM64 operating system in Rust, built with AI agents.</p></li>
+  <li><span class="when">paper · in progress</span><h3>I tried to Ctrl-F the Bible without holding the index in RAM</h3><p>How small can a memory be and still find every word? Smaller than you think. The numbers are being checked.</p><p class="repo"><a href="https://github.com/gabe-maxxing/ctrl-f-bible">github · ctrl-f-bible</a></p></li>
+  <li><span class="when">paper · draft</span><h3>The 6 Cube: exact neighbourhoods and an honest Monte Carlo</h3><p>Counting what can be counted on a Rubik's cube, and being honest about the rest.</p></li>
+  <li><span class="when">algorithm · WIP</span><h3>crowzip · the .crow format</h3><p>A language for crows talking to crows. It gets shorter every week.</p><p class="repo"><a href="https://github.com/gabe-maxxing/crowzip">github · crowzip</a></p></li>
+  <li><span class="when">system · WIP</span><h3>Corvus Brain · Council of the East</h3><p>Many free minds, one memory.</p><p class="repo"><a href="https://github.com/gabe-maxxing/corvus-brain">github · corvus-brain</a> · <a href="https://github.com/gabe-maxxing/corvus-brain-mcp">corvus-brain-mcp</a></p></li>
+  <li><span class="when">lab · private</span><h3>Corvus Quant</h3><p>It watches markets. It does not talk about it yet.</p></li>
+  <li><span class="when">systems · WIP</span><h3>Corvus OS · corvus-noctis</h3><p>An operating system that boots on its own terms.</p><p class="repo"><a href="https://github.com/gabe-maxxing/corvus-noctis">github · corvus-noctis</a></p></li>
 </ol>
 
 <h2>/ course research</h2>
 <ol>
-  <li><span class="when">2025 · with A. Buzogany</span><h3>Mutual Manipulation Between LLMs and Humans</h3><p>Influence, agency and human–AI interaction.</p></li>
-  <li><span class="when">2025 · team of five</span><h3>Model-Based &amp; Physics-Informed Deep Learning in Medical Imaging</h3><p>Connecting computational models with domain constraints.</p></li>
+  <li><span class="when">2025 · with A. Buzogany</span><h3>Mutual Manipulation Between LLMs and Humans</h3><p>When a person talks to a model, who is steering whom?</p></li>
+  <li><span class="when">2025 · team of five</span><h3>Model-Based &amp; Physics-Informed Deep Learning in Medical Imaging</h3><p>Teaching networks the physics of what they are looking at.</p></li>
 </ol>
 
 <section class="more" aria-labelledby="more-title">
   <h2 id="more-title">/ full access</h2>
-  <p class="s">Full papers, the short notes on how each idea started, and the full tech stacks. If your address is on the list, a sign-in link arrives within a minute. If not, Gabe reads every request.</p>
-  <form id="req"><input name="email" type="email" autocomplete="email" aria-label="email" placeholder="you@lab.com" required><button>Send me a link</button></form>
-  <p id="ok" role="status"><span id="request-message"></span><span id="request-fallback" hidden> Email <a href="mailto:hello@corvus.gent?subject=Lab%206%20research%20access%20request">hello@corvus.gent</a> to request access.</span></p>
+  <p class="s">On the list? Enter your email and you get a one-time code to read everything.</p>
+  <form id="unlock-email"><input name="email" type="email" autocomplete="email" aria-label="email" placeholder="you@lab.com" required><button>Send me a code</button></form>
+  <form id="unlock-code" hidden><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-label="six-digit code" placeholder="6-digit code" required><button>Unlock</button></form>
+  <p id="unlock-status" role="status"></p>
 </section>
 <footer>Lab 6 is the research arm of <a href="/">Corvus</a>. <a href="/middenstrook">← back to the E40</a></footer>
 </main>
-<script>
-{
-const form = document.getElementById('req'), status = document.getElementById('ok');
-const message = document.getElementById('request-message'), fallback = document.getElementById('request-fallback'), button = form.querySelector('button');
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (button.disabled) return;
-  button.disabled = true; fallback.hidden = true; status.style.color = '';
-  message.textContent = 'Sending…';
-  try {
-    const response = await fetch('/api/access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: form.elements.email.value, topic: 'research' }) });
-    if (response.status === 429) { status.style.color = '#ff8c8c'; message.textContent = 'Too many requests. Try again later.'; return; }
-    if (!response.ok) throw new Error('Request failed');
-    message.textContent = 'Done. Check your inbox: if this address has full access, the link is there. Otherwise Gabe will reply.';
-    form.reset();
-  } catch {
-    status.style.color = '#ff8c8c'; message.textContent = 'The form could not send your request.'; fallback.hidden = false;
-  } finally { button.disabled = false; }
-});
-}
-</script>
+<script src="/js/site/lab6-unlock.js" defer></script>
 </body>
 </html>
