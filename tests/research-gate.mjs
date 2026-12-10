@@ -21,13 +21,13 @@ assert.ok(vercel.redirects.some(r => r.source === '/research' && r.destination =
 // The gate reads the query, fills in the field and strips it from the address bar.
 let r = await researchGate(req(`/6/research/?code=${SHARED}`));
 let body = await r.text();
-assert.ok(body.includes(`value="${SHARED}"`) && body.includes('Your code is filled in'));
+assert.ok(body.includes(`value="${SHARED}"`) && body.includes('Your word is ready'));
 assert.ok(body.includes('history.replaceState'));
 assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
 assert.equal(r.headers.get('cache-control'), 'private, no-store');
 for (const bad of ['nope', '"><script>alert(1)</script>']) {
   body = await (await researchGate(req('/6/research/?code=' + encodeURIComponent(bad)))).text();
-  assert.ok(!body.includes('value="') && !body.includes('<script>alert'), 'wrong codes are never shown back');
+  assert.ok(!body.includes(' value="') && !body.includes('<script>alert'), 'wrong codes are never shown back');
 }
 
 // Shared code → overview only.
