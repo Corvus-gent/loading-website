@@ -90,7 +90,7 @@ button{background:#ffd76a;color:#1a1206;border:0;border-radius:999px;padding:12p
 <script>if(location.search)history.replaceState(null,'',location.pathname)</script>
 <hr><p class="s">On the list? Get a one-time code by email to read everything.</p>
 <form id="unlock-email"><input name="email" type="email" autocomplete="email" aria-label="email" placeholder="you@lab.com" required><button class="g">Send me a code</button></form>
-<form id="unlock-code" hidden><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-label="six-digit code" placeholder="6-digit code" required><button class="g">Unlock</button></form>
+<form id="unlock-code" hidden><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-label="six-digit code" placeholder="6-digit code" required><button class="g">Verify code</button></form>
 <p id="unlock-status" role="status"></p>
 <script src="/js/site/lab6-unlock.js" defer></script>
 <p class="s" style="margin-top:30px;font-size:12px"><a href="/research/middenstrook">public research</a> · <a href="/">corvus.gent</a></p></main></html>`;
