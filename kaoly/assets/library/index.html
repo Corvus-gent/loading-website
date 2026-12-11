@@ -21,7 +21,10 @@ header{display:flex;align-items:center;gap:1ch;color:var(--red);padding:24px 0 1
 .intro{display:grid;grid-template-columns:1fr auto auto;align-items:end;gap:12px;margin:32px 0 24px}
 h1{height:1em;margin:0;color:var(--red);font:500 clamp(62px,10vw,112px)/1 var(--f-display);font-variation-settings:"opsz" 96;letter-spacing:-.055em;text-transform:none}
 @media(scripting:enabled){html:not(.branded) h1 span{display:none}html:not(.branded) h1{background:linear-gradient(var(--wall),var(--wall)) left 62%/2.5em .55em no-repeat}}
-.intro p{margin:0;color:var(--soft);font-size:11px}
+.buddy-guide{display:flex;align-items:center;gap:12px;min-width:0;align-self:center}
+.buddy-guide img{display:block;width:80px;height:auto;flex:none}
+#copy-help{position:relative;margin:0;padding:8px 12px;border:1px solid var(--ink);font:500 11px/1.5 var(--f-mono);text-wrap:balance}
+#copy-help:before{content:"";position:absolute;left:-5px;top:50%;width:7px;height:7px;background:var(--paper);border:solid var(--ink);border-width:0 0 1px 1px;transform:translateY(-50%) rotate(45deg)}
 section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-items:start;gap:32px 22px}
 .asset{position:relative}
 .save{position:absolute;right:0;bottom:0;display:grid;place-items:center;min-width:32px;min-height:32px;font-size:18px;color:var(--ink);text-decoration:none}
@@ -72,15 +75,18 @@ output{position:absolute;bottom:10px;left:10px;z-index:3;background:var(--ink);c
  .copy-icon{display:none}.copy-label{font:500 11px/1.5 var(--f-mono)}.copy-label:before{content:"Tap to "}
 }
 .tile .frame:has(output:not(:empty)) .hint{display:none}
-@media(max-width:680px){.intro{grid-template-columns:1fr auto}.intro p{grid-row:2;grid-column:1/-1}}
-@media(max-width:440px){header{font-size:10px}.intro{margin:20px 0;gap:8px}.intro p{font-size:10px}}
+@media(max-width:800px){.intro{grid-template-columns:1fr auto}.buddy-guide{grid-row:2;grid-column:1/-1;justify-self:start}}
+@media(max-width:440px){header{font-size:10px}.intro{margin:20px 0;gap:8px}.buddy-guide{gap:10px}.buddy-guide img{width:62px}#copy-help{font-size:10px}}
 .touch-help{display:none}
 @media(hover:none){.mouse-help{display:none}.touch-help{display:inline}}
 </style></head>
 <body><main>
 <header><span>KAOLY / ASSETS / 001</span> <span class="dots" aria-hidden="true"></span> <span>19.12.2026 · PARIS</span></header>
 <input id="file-info" type="checkbox" role="switch" aria-controls="asset-grid" autocomplete="off">
-<div class="intro"><h1 aria-label="Assets"><span>Assets</span></h1><p id="copy-help"><span class="mouse-help">Click to copy image · Double-click to download</span><span class="touch-help">Tap to copy image · Double-tap to download</span></p><label class="info-toggle" for="file-info">File info</label></div>
+<div class="intro"><h1 aria-label="Assets"><span>Assets</span></h1>
+<div class="buddy-guide"><img src="/kaoly/assets/library/kaoly-buddy.webp" width="192" height="164" alt="">
+<p id="copy-help"><span class="mouse-help">Click to copy image · Double-click to download</span><span class="touch-help">Tap to copy image · Double-tap to download</span></p></div>
+<label class="info-toggle" for="file-info">File info</label></div>
 <section id="asset-grid" aria-label="Media library">
 <!-- assets:start -->
 <div class="asset"><a class="tile" href="https://kaoly.corvus.gent/assets/hackathon-20-teams-selected.png" aria-describedby="copy-help"><span class="frame"><picture><source type="image/avif" width="1200" height="1500" srcset="/kaoly/assets/library/previews/5ab94278e95289636b7e.avif"><img src="/kaoly/assets/hackathon-20-teams-selected.png" width="1200" height="1500" loading="lazy" decoding="async" alt=""></picture><span class="hint" aria-hidden="true"><span class="copy-icon"></span><span class="copy-label">Copy image</span></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">hackathon-20-teams-selected.png<span class="file-meta"> · 1200×1500 · 122 KB</span></span></a><a class="save" href="/kaoly/assets/hackathon-20-teams-selected.png" download="hackathon-20-teams-selected.png" aria-label="Download hackathon-20-teams-selected.png" title="Download original">↓</a></div>

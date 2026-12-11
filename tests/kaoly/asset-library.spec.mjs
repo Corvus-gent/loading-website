@@ -77,6 +77,9 @@ test('one shared canvas covers the preview and reduced motion uses CSS', async (
   await page.goto(pagePath);
   const tile = page.locator('.tile').filter({hasText:name});
   const hint = tile.locator('.hint');
+  await expect(page.locator('#copy-help .mouse-help')).toBeVisible();
+  await expect(page.locator('#copy-help .touch-help')).toBeHidden();
+  await page.locator('.buddy-guide img').evaluate(image=>image.decode());
   await expect(hint).toBeHidden();
   await tile.hover();
   await expect(hint).toBeVisible();
@@ -176,6 +179,10 @@ test.describe('touch', () => {
     await context.grantPermissions(['clipboard-read','clipboard-write']);
     await page.goto(pagePath);
     const tile = page.locator('.tile').filter({hasText:name}), hint = tile.locator('.hint');
+    await expect(page.locator('#copy-help .touch-help')).toBeInViewport();
+    await expect(page.locator('#copy-help .mouse-help')).toBeHidden();
+    await expect(page.locator('.buddy-guide img')).toBeInViewport();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360);
     await expect(hint).toBeVisible();
     await expect(hint.locator('.copy-icon')).toBeHidden();
     await expect(hint.locator('.copy-label')).toHaveText('Copy image');
