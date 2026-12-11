@@ -21,13 +21,37 @@ function fit(){
   mountPostmark($("postmark"),{seed});
 }
 new ResizeObserver(fit).observe($("art"));document.fonts.ready.then(fit);
-$("download").hidden=false;
-$("download").addEventListener("click",async()=>{
-  $("download").disabled=true;
-  try {
-    const blob=await exportPNG({prenom,seed,side:0,rsvpConfirmed:true});
-    const url=URL.createObjectURL(blob), a=document.createElement("a");
-    a.href=url;a.download="kaoly-invitation.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  } catch { $("status").textContent="Le téléchargement a échoué. Réessaie."; }
-  finally { $("download").disabled=false; }
+
+async function makeGIF(){
+  const poster=await createImageBitmap(await exportPNG({prenom,seed,side:0,rsvpConfirmed:true}));
+  const worker=new Worker(new URL("./gif-worker.js",import.meta.url),{type:"module"});
+  return new Promise((resolve,reject)=>{
+    worker.onmessage=({data})=>{worker.terminate();data.error?reject(new Error(data.error)):resolve(new Blob([data],{type:"image/gif"}));};
+    worker.onerror=e=>{worker.terminate();reject(e);};
+    worker.postMessage({poster,seed,team},[poster]);
+  });
+}
+let gifFile;
+const tomAsset="/kaoly/invite/tom-kaoly.gif";
+async function prepare(){
+  let blob;
+  if(prenom==="Tom" && team==="kaoly"){
+    const response=await fetch(tomAsset);
+    if(response.ok && response.headers.get("content-type")?.includes("image/gif"))blob=await response.blob();
+  }
+  blob ||= await makeGIF();
+  gifFile=new File([blob],"kaoly-invitation.gif",{type:"image/gif"});
+  const url=URL.createObjectURL(gifFile);
+  $("animation").src=url;$("animation").hidden=false;
+  $("download").href=url;$("download").hidden=false;$("post").disabled=false;$("status").textContent="";
+}
+prepare().catch(()=>{$("status").textContent="Le GIF n’a pas pu être préparé. Recharge cette page pour réessayer.";});
+$("post").addEventListener("click",async()=>{
+  if(navigator.canShare?.({files:[gifFile]})){
+    try {await navigator.share({files:[gifFile],title:"KAOLY · Hackathon #001"});return;}
+    catch(e){if(e.name==="AbortError")return;}
+  }
+  $("download").click();
+  window.open("https://www.linkedin.com/feed/?shareActive=true","_blank","noopener,noreferrer");
+  $("status").textContent="Dans ta publication LinkedIn, ajoute le GIF téléchargé via Média, puis publie.";
 });
