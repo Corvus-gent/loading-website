@@ -1,6 +1,6 @@
 import {garmentSVG} from './art.js';
 const $=id=>document.getElementById(id),config=await fetch('config.json').then(r=>r.json());
-const api=new URL(config.apiBase,new URL(config.baseUrl,document.baseURI));
+const api=new URL(config.apiBase,location.origin);
 const form=$('reserve'),fields=form.elements;
 const copy={
  en:{lead:'Reserve your numbered Paris hack tee. Choose your size and how to receive it.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'Numbered 001–100 · white tee',stickers:'Six die-cut designs · one sheet',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},

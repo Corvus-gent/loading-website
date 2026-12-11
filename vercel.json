@@ -3,7 +3,6 @@
     "fra1"
   ],
   "redirects": [
-    {"source": "/kaoly", "destination": "/kaoly/merch", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
@@ -1311,6 +1310,17 @@
     },
     {"source": "/kaoly/invite/immutable/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source": "/kaoly/merch/prints/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
+    {
+      "source": "/:section(invite|preview)/:asset*",
+      "has":[{"type":"host","value":"kaoly.corvus.gent"}], "headers": [
+        {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self' 'sha256-llqzunr02MYzi0mmpkMBuQaX+yLOIxffk/ULe8hJhko='; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"},
+        {"key":"X-Content-Type-Options","value":"nosniff"},
+        {"key":"X-Frame-Options","value":"DENY"},
+        {"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}
+      ]
+    },
+    {"source": "/invite/immutable/:asset*", "has":[{"type":"host","value":"kaoly.corvus.gent"}], "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
+    {"source": "/merch/prints/:asset*", "has":[{"type":"host","value":"kaoly.corvus.gent"}], "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/public/nevermore/:path*","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},

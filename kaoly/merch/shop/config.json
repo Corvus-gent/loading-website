@@ -3,9 +3,9 @@
   "credit": "Kaoly × Corvus",
   "event": "KAOLY · PARIS 2026",
   "currency": "EUR",
-  "baseUrl": "./",
+  "baseUrl": "https://kaoly.corvus.gent/merch/shop",
   "apiBase": "/api/kaoly-merch",
-  "privacyUrl": "/privacy",
+  "privacyUrl": "https://corvus.gent/privacy",
   "logo": "mark.svg",
   "colors": {
     "bg": "#171719",

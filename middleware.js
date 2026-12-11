@@ -8,7 +8,7 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/kaoly/:path*", {source:"/:path*", has:[{type:"host", value:"kaoly\\.corvus\\.gent"}]}, "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -37,6 +37,29 @@ export default function middleware(request) {
   const url = new URL(request.url);
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
+  }
+  const kaolyHost = url.hostname === 'kaoly.corvus.gent';
+  if ((kaolyHost || ['corvus.gent', 'www.corvus.gent'].includes(url.hostname)) &&
+      /^\/kaoly(?:\/|$)/.test(url.pathname)) {
+    url.host = 'kaoly.corvus.gent';
+    url.pathname = url.pathname.slice('/kaoly'.length) || '/';
+    return Response.redirect(url, 308);
+  }
+  if (kaolyHost) {
+    if (url.pathname === '/') {
+      url.pathname = '/merch';
+      return Response.redirect(url, 307);
+    }
+    if (url.pathname === '/sitemap.xml') {
+      url.pathname = '/kaoly/sitemap.xml';
+      return rewrite(url);
+    }
+    if (/^\/api(?:\/|$)/.test(url.pathname)) return routeRequest(request, url);
+    if (/^\/(?:js|css|img|public|vendor)(?:\/|$)/.test(url.pathname) ||
+        /^\/[^/]+\.[^/]+$/.test(url.pathname)) return next();
+    const page = /^\/(?:merch(?:\/shop)?|preview|invite\/(?:approved|view))\/?$/.test(url.pathname);
+    url.pathname = '/kaoly' + (page ? url.pathname.replace(/\/$/, '') + '/index.html' : url.pathname);
+    return rewrite(url);
   }
   const invite = channelInvite(url);
   if (invite) return Response.redirect(invite, 307);

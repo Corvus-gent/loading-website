@@ -2,7 +2,7 @@ const controls=document.querySelector("#controls");
 document.querySelector("#ranking details").addEventListener("toggle",async function(){
   if(!this.open || controls.children.length)return;
   try {
-    const response=await fetch("/kaoly/preview/ranking.json");
+    const response=await fetch("/preview/ranking.json");
     if(!response.ok)return;
     const data=await response.json();
     for(const c of data.controls){

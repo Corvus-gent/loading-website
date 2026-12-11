@@ -2,9 +2,9 @@ const root = document.documentElement;
 const role = root.dataset.role;
 if (role) {
   const cards = {
-    organiser: {name:"Tom & Simon", label:"Co-founders · KAOLY", gif:"/kaoly/invite/organiser.gif"},
-    gtm: {name:"Gabe", label:"GTM · Just joined KAOLY", gif:"/kaoly/invite/gtm.gif"},
-    approved: {name:"Votre équipe", label:"Équipe sélectionnée · KAOLY", gif:"/kaoly/invite/approved.gif"}
+    organiser: {name:"Tom & Simon", label:"Co-founders · KAOLY", gif:"/invite/organiser.gif"},
+    gtm: {name:"Gabe", label:"GTM · Just joined KAOLY", gif:"/invite/gtm.gif"},
+    approved: {name:"Votre équipe", label:"Équipe sélectionnée · KAOLY", gif:"/invite/approved.gif"}
   };
   const card = cards[role];
   const get = id => document.getElementById(id);

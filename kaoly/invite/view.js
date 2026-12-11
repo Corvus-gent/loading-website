@@ -51,7 +51,7 @@ async function prepare(){
   setShareFile(url,blob);
 }
 function useSelectionCard() {
-  setShareFile("/kaoly/invite/approved.gif",null,"approved");
+  setShareFile("/invite/approved.gif",null,"approved");
   $("download").textContent="Télécharger le GIF de sélection ↓";
   $("status").textContent="Ta carte personnalisée est visible ici. Le GIF à partager est la carte de sélection KAOLY.";
 }

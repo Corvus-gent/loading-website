@@ -73,6 +73,6 @@ PARTIAL | Production throughput
 Render 40 real teams plus organisers in under 180 s on Nightfall. Record time, byte size and encoder per clip. Reproduce a failed clip without rebuilding the other 40.
 Organisers master took 103 s locally. The 40-team Nightfall batch is outstanding.
 
-Invite: https://corvus.gent/kaoly/invite/view?name=tom&team=kaoly
+Invite: https://kaoly.corvus.gent/invite/view?name=tom&team=kaoly
 
 RSVP: https://luma.com/2iwa7ioo
