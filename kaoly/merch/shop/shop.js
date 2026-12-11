@@ -8,7 +8,7 @@ const copy={
  en:{lead:'Small chest signature. Cobalt lettering across the back.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'White tee · cobalt print',stickers:'Six die-cut designs · one sheet',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},
  fr:{lead:'Une signature sur la poitrine. Un lettrage bleu cobalt dans le dos.',stockLabel:'Stock en direct',stockInfo:'',formTitle:'Réserve ton article',productLabel:'Article',sizeLabel:'Taille',nameLabel:'Nom',emailLabel:'E-mail',pickupLabel:'Livraison',gdpr:'Ces informations servent à gérer ta réservation et la livraison.',privacy:'Confidentialité',submit:'Réserver',paris:'Retrait au hack à Paris',eu:'Livraison dans l’UE',left:'restants',offline:'Stock indisponible. Réessaie bientôt.',done:'Réservation confirmée',full:'Épuisé',limit:'Trop de tentatives. Réessaie plus tard.',failed:'Réservation non confirmée. Réessaie avec les mêmes informations.',tee:'T-shirt blanc · imprimé cobalt',stickers:'Six motifs découpés · une planche',socks:'Rayures Wada Décembre · taille unique',cap:'Écusson brodé · taille unique',choose:'Choisir'}
 };
-let lang=navigator.language.toLowerCase().startsWith('fr')?'fr':'en',stock=null,busy=false;
+let lang='fr',stock=null,busy=false;
 const products=config.products.filter(p=>config.flags[p.id]!==false);
 const cookie=k=>document.cookie.split('; ').find(x=>x.startsWith(k+'='))?.slice(k.length+1);
 const persist=(k,v)=>{document.cookie=k+'='+v+'; Max-Age=2592000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');return v};
@@ -32,6 +32,10 @@ function selectProduct(){
  updateStock();
 }
 function render(){
+ $('ladderLink').href=lang==='fr'?'/merch/ladder/':'/merch/ladder/en.html';
+ $('ladderLink').textContent=lang==='fr'?'Variantes':'Variants';
+ $('eventReview').href='/merch/ab/ab4'+(lang==='fr'?'':'-en')+'.html';
+ $('eventReview').textContent=lang==='fr'?'Comparer les deux dos du sweat':'Compare the hoodie back prints';
  document.documentElement.lang=lang;
  const t=copy[lang],selected=fields.product.value,mode=fields.pickup.value;
  for(const id of ['lead','stockLabel','formTitle','productLabel','sizeLabel','nameLabel','emailLabel','pickupLabel','gdpr','privacy','submit'])$(id).textContent=t[id];
@@ -39,14 +43,27 @@ function render(){
  fields.product.replaceChildren(...products.map(p=>new Option(p.name[lang],p.id)));
  if(selected)fields.product.value=selected;
  fields.pickup.replaceChildren(new Option(t.paris,'paris'),new Option(t.eu,'eu'));if(mode)fields.pickup.value=mode;
- $('products').replaceChildren(...products.map(p=>{
+ function card(p){
    const el=document.createElement('article'),well=document.createElement('div');well.className='well';
-   if(p.id==='tee'){const img=new Image();img.src=library.url('designs/long-way-back.webp');img.alt=p.name[lang];well.append(img)}
+   if(p.id==='tee'){
+     for(const side of ['back','front']){
+       const figure=document.createElement('figure'),image=new Image(),caption=document.createElement('figcaption');
+       caption.textContent=side==='back'?(lang==='fr'?'Dos':'Back'):(lang==='fr'?'Devant':'Front');
+       image.src=library.url('designs/long-way-'+side+'.webp');image.alt=p.name[lang]+' · '+caption.textContent;
+       figure.className='tee-'+side;figure.append(image,caption);well.append(figure);
+     }
+   }
    else if(p.asset){const img=new Image();img.src=library.url('shop/'+p.asset);img.alt=p.name[lang];well.append(img)}
    const h=document.createElement('h3'),desc=document.createElement('p'),btn=document.createElement('button');h.textContent=p.name[lang];desc.textContent=t[p.id];btn.textContent=t.choose+' · '+p.name[lang];
    btn.onclick=()=>{fields.product.value=p.id;selectProduct();form.scrollIntoView();fields.product.focus()};
    el.append(well,h,desc,btn);return el;
- }));selectProduct();
+ }
+ const hoodie=document.createElement('article'),well=document.createElement('div'),image=new Image(),link=document.createElement('a');
+ well.className='well';image.src=library.url('shop/hoodie.webp');image.alt=lang==='fr'?'Sweat vierge marine':'Blank navy hoodie';
+ well.append(image);link.href='/merch/review/h0/'+(lang==='fr'?'':'en.html');link.textContent=image.alt;hoodie.append(well,link);
+ $('products').replaceChildren(...products.filter(p=>p.id!=='stickers').map(card),hoodie);
+ $('hackProducts').replaceChildren(...products.filter(p=>p.id==='stickers').map(card));
+ selectProduct();
 }
 async function refresh(){try{const r=await fetch(api);if(!r.ok)throw Error();stock=(await r.json()).stock}catch{stock=null}updateStock()}
 $('en').onclick=()=>{lang='en';render()};$('fr').onclick=()=>{lang='fr';render()};fields.product.onchange=selectProduct;
@@ -55,4 +72,9 @@ form.onsubmit=async e=>{
  try{const r=await post({event:'reserve',...Object.fromEntries(new FormData(form))}),data=await r.json();$('message').textContent=r.ok?copy[lang].done:copy[lang][r.status===409?'full':r.status===429?'limit':'failed'];if(r.ok)form.reset()}catch{$('message').textContent=copy[lang].failed}
  busy=false;selectProduct();await refresh();
 };
-render();post({event:'view'}).catch(()=>{});await refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
+async function edition(){
+ try{const response=await fetch('/api/kaoly-ballot?test=ab4');if(!response.ok)return;
+ const result=await response.json();$('editionLabel').hidden=!(result.winner==='B'&&result.awaiting.length===0);
+ }catch{/* The paper comparison is always available. */}
+}
+render();edition();post({event:'view'}).catch(()=>{});await refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
