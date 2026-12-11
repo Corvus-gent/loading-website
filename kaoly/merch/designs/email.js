@@ -1,5 +1,34 @@
+import {assets} from '../assets.js';
+const library = await assets();
+for (const link of document.querySelectorAll('a[download]')) {
+  const path = new URL(link.href).pathname;
+  link.download = path.split('/').pop();
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const download = document.createElement('a');
+    download.href = library.url(path.slice('/merch/'.length));
+    download.download = link.download;
+    download.click();
+  });
+}
+for (const section of document.querySelectorAll('section:has(button[data-file])')) {
+  const artwork = section.querySelector('a[download]');
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = 'Copy artwork link';
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(artwork.href);
+      copy.textContent = 'Link copied';
+    } catch {
+      window.prompt('Copy artwork link', artwork.href);
+    }
+  };
+  section.append(copy);
+}
 async function attachment(url,name,type) {
-  const res=await fetch(url);
+  const res=await fetch(library.url(url.slice('/merch/'.length)));
   if(!res.ok) throw Error('Download failed');
   const bytes=new Uint8Array(await res.arrayBuffer());
   let raw='';

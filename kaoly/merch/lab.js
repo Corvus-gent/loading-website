@@ -1,14 +1,16 @@
+import {assets} from './assets.js';
 import {analyze,angle,slerp,scale,norm,distance,posterior} from './math.js';
 import {createSpace,colors} from './space.js';
 import {garmentSVG,contrast} from './shop/art.js';
 import {prints} from './prints.js';
 const $=id=>document.getElementById(id);
-const data=await fetch('data.json').then(r=>r.json()),result=analyze(data);
+const library=await assets();
+const data=await library.json('data.json'),result=analyze(data);
 const designs=[...data.clusters,...data.merges],find=id=>designs.find(d=>d.id===id);
 const pins=d=>d.pins.map(q=>'<a href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q)+'">'+q+' ↗</a>').join(' · ');
 const tee=(d,v,side,g,alpha)=>garmentSVG(d.id,data.palettes[d[v]],side,g,alpha);
 function whiteBack(d,v,lazy=false){
-  return '<img src="prints/'+prints[d.id][v]+'" alt="Back of '+d.name+', palette '+v+'" width="400" height="450" style="height:auto" decoding="async"'+(lazy?' loading="lazy"':'')+'>';
+  return '<img src="'+library.url('prints/'+prints[d.id][v])+'" alt="Back of '+d.name+', palette '+v+'" width="400" height="450" style="height:auto" decoding="async"'+(lazy?' loading="lazy"':'')+'>';
 }
 const well=(svg,name)=>'<figure class="well">'+svg+'<figcaption>'+name+'</figcaption></figure>';
 const fmt=v=>v.toFixed(3);
@@ -87,6 +89,6 @@ for(const d of designs){
 }
 summary();
 $('lineup').innerHTML=[['100 white tees','Participants · numbered 001–100','white-tee'],['20 black long sleeves','Organisers · sleeve print, crew issue only','black-ls']].map(([n,s,g])=>'<article>'+well(tee(find('drop'),'A','front',g),s)+'<h3>'+n+'</h3></article>').join('')+'<article><h3>Accessories</h3><p>150 sticker sheets · one for every participant.</p><p>50 pairs of one-size socks · December stripes and the Kaoly mark.</p><p>Cap under consideration · embroidered Hack Club patch.</p></article>';
-$('stickers').innerHTML=['Kaoly pixel mark','Ink koala','Need money for tokens','Hack Club','1 bit at a time','Ça va, les tokens ?'].map((s,i)=>'<a class="well" href="stickers/'+(i+1)+'.svg"><img loading="lazy" alt="'+s+'" src="stickers/'+(i+1)+'.svg">'+s+'</a>').join('');
+$('stickers').innerHTML=['Kaoly pixel mark','Ink koala','Need money for tokens','Hack Club','1 bit at a time','Ça va, les tokens ?'].map((s,i)=>'<a class="well" href="stickers/'+(i+1)+'.svg"><img loading="lazy" alt="'+s+'" src="'+library.url('stickers/'+(i+1)+'.svg')+'">'+s+'</a>').join('');
 // Keep in-page navigation on the currently loaded clean URL.
 for(const anchor of document.querySelectorAll('a[href^="#"]'))anchor.href=location.pathname+location.search+anchor.hash;

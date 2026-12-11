@@ -1,5 +1,7 @@
+import {assets} from '../assets.js';
+const library=await assets();
 
-const $=id=>document.getElementById(id),config=await fetch('config.json').then(r=>r.json());
+const $=id=>document.getElementById(id),config=await library.json('shop/config.json');
 const api=new URL(config.apiBase,location.origin);
 const form=$('reserve'),fields=form.elements;
 const copy={
@@ -14,7 +16,7 @@ const variant=/^[AB]$/.test(cookie('km_ab'))?cookie('km_ab'):persist('km_ab',cry
 const visitor=/^[a-f0-9-]{36}$/.test(cookie('km_vid'))?cookie('km_vid'):persist('km_vid',crypto.randomUUID());
 const post=body=>fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,variant,visitor})});
 for(const [k,v] of Object.entries(config.colors))document.documentElement.style.setProperty('--'+k,v);
-$('logo').src=config.logo;$('credit').textContent=config.credit;$('event').textContent=config.event;
+$('logo').src=library.url('shop/'+config.logo);$('credit').textContent=config.credit;$('event').textContent=config.event;
 function updateStock(){
  const product=products.find(p=>p.id===fields.product.value),left=stock?.[product.id];
  $('stock').textContent=(left==null?'—':String(left).padStart(3,'0'))+'/'+product.stock+' '+copy[lang].left;
@@ -39,8 +41,8 @@ function render(){
  fields.pickup.replaceChildren(new Option(t.paris,'paris'),new Option(t.eu,'eu'));if(mode)fields.pickup.value=mode;
  $('products').replaceChildren(...products.map(p=>{
    const el=document.createElement('article'),well=document.createElement('div');well.className='well';
-   if(p.id==='tee'){const img=new Image();img.src='/merch/designs/long-way-back.webp';img.alt=p.name[lang];well.append(img)}
-   else if(p.asset){const img=new Image();img.src=p.asset;img.alt=p.name[lang];well.append(img)}
+   if(p.id==='tee'){const img=new Image();img.src=library.url('designs/long-way-back.webp');img.alt=p.name[lang];well.append(img)}
+   else if(p.asset){const img=new Image();img.src=library.url('shop/'+p.asset);img.alt=p.name[lang];well.append(img)}
    const h=document.createElement('h3'),desc=document.createElement('p'),btn=document.createElement('button');h.textContent=p.name[lang];desc.textContent=t[p.id];btn.textContent=t.choose+' · '+p.name[lang];
    btn.onclick=()=>{fields.product.value=p.id;selectProduct();form.scrollIntoView();fields.product.focus()};
    el.append(well,h,desc,btn);return el;
