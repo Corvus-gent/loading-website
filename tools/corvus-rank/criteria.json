@@ -1,0 +1,22 @@
+[
+ ["first-paint","Cold start","First readable content within 1 s at 40 ms RTT and 10 Mbps, with zero layout shift. Publish device, route and conditions."],
+ ["payload","Delivery budget","Under 30 KB compressed JavaScript for the first visit. Load the renderer and encoders only when needed."],
+ ["cache","Warm cache","Repeat navigation transfers zero bytes for versioned assets. Prove a CDN hit on a shared asset."],
+ ["regions","Global delivery","Measure request and byte hit rates by region over seven days. Target 99% for warmed immutable assets; report cold misses separately."],
+ ["travel","Train, ferry and aeroplane","Download an offline kit, disable networking, reopen it and complete the local viewing task. Test interrupted downloads and reconnection."],
+ ["render","Rendering correctness","Compare CPU and GPU bytes across three seeds, both halves and three lights. Verify a working CPU fallback on context loss."],
+ ["frames","Motion and battery","Measure p99 frame time on iPhone 12, Pixel 6 and iPad. Fit the actual 60/120 Hz budget, stop work at rest and honour reduced motion."],
+ ["compute","Adaptive compute","Offer a plain CPU view. Before starting the optional high-power renderer show cost and a stop control. Scale quality from observed frame time, bandwidth and user preference."],
+ ["journey","Core journey","Open a personalized invite, download a valid animated GIF, hand it to LinkedIn and return to a working Luma link. Test the fallback path."],
+ ["clarity","Can people find the next step?","At least 9 of 10 first-time participants finish unaided. Offer a dismissible Court-style creature guide. Compare task time and recovery with and without help."],
+ ["analytics","PostHog friction analysis","Measure invite viewed → share started → handoff and RSVP opened. Review drop-off, repeated clicks and help use by device and language. Verify attendance separately with Luma."],
+ ["security","Code and supply chain","Show reviewed SAST, dependency and secret-scan results on the release commit, an SBOM, and ownership of unresolved findings. Use Aikido or equivalent defensive tools."],
+ ["trust","Data and release security","Test access boundaries and token handling, review cache isolation, analytics redaction, workflow permissions and rollback. Record a named reviewer and date."],
+ ["devices","Browser and OS coverage","Run Chromium, Firefox and WebKit CI plus real Safari/iOS, iPadOS, Android, Windows/Edge and macOS. Cover touch, rotation and a low-memory device."],
+ ["access","Accessible input","Complete the flow with keyboard, arrows, configurable letter keys, gamepad, VoiceOver and TalkBack. Test visible focus, contrast, zoom and no keyboard traps."],
+ ["text","Terminal and game clients","Provide text and JSON contracts usable via curl. Exercise a Doom terminal adapter through the same public links. For Minecraft, test application submission and a receipt before enabling admission."],
+ ["locales","Seven-language coverage","Exercise EN, NL, FR, DE, ES, PT and ZH through all states, including errors and offline mode. Test long labels and missing strings. Next candidates are Arabic for RTL and Japanese for CJK layout."],
+ ["ci","GitHub Actions","On every relevant PR validate the ranking, run reproducible userflow checks, reject a proven regression and retain the evidence for the tested commit."],
+ ["exports","Deliverable quality","First frame readable. GIF ≤2 MB, H.264 MP4 ≤5 MB. Verify dimensions, duration and frame count against the approved master."],
+ ["batch","Production throughput","Render 40 real teams plus organisers in under 180 s on Nightfall. Record time, byte size and encoder per clip. Reproduce a failed clip without rebuilding the other 40."]
+]
