@@ -5,10 +5,10 @@ const $=id=>document.getElementById(id),config=await library.json('shop/config.j
 const api=new URL(config.apiBase,location.origin);
 const form=$('reserve'),fields=form.elements;
 const copy={
- en:{lead:'Small chest signature. Cobalt lettering across the back.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'White tee · cobalt print',stickers:'Six die-cut designs · one sheet',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},
- fr:{lead:'Une signature sur la poitrine. Un lettrage bleu cobalt dans le dos.',stockLabel:'Stock en direct',stockInfo:'',formTitle:'Réserve ton article',productLabel:'Article',sizeLabel:'Taille',nameLabel:'Nom',emailLabel:'E-mail',pickupLabel:'Livraison',gdpr:'Ces informations servent à gérer ta réservation et la livraison.',privacy:'Confidentialité',submit:'Réserver',paris:'Retrait au hack à Paris',eu:'Livraison dans l’UE',left:'restants',offline:'Stock indisponible. Réessaie bientôt.',done:'Réservation confirmée',full:'Épuisé',limit:'Trop de tentatives. Réessaie plus tard.',failed:'Réservation non confirmée. Réessaie avec les mêmes informations.',tee:'T-shirt blanc · imprimé cobalt',stickers:'Six motifs découpés · une planche',socks:'Rayures Wada Décembre · taille unique',cap:'Écusson brodé · taille unique',choose:'Choisir'}
+ en:{lead:'Small chest signature. Cobalt lettering across the back.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'White tee · cobalt print',stickers:'Koala and ÇA VA · six die-cut stickers',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},
+ fr:{lead:'Une signature sur la poitrine. Un lettrage bleu cobalt dans le dos.',stockLabel:'Stock en direct',stockInfo:'',formTitle:'Réserve ton article',productLabel:'Article',sizeLabel:'Taille',nameLabel:'Nom',emailLabel:'E-mail',pickupLabel:'Livraison',gdpr:'Ces informations servent à gérer ta réservation et la livraison.',privacy:'Confidentialité',submit:'Réserver',paris:'Retrait au hack à Paris',eu:'Livraison dans l’UE',left:'restants',offline:'Stock indisponible. Réessaie bientôt.',done:'Réservation confirmée',full:'Épuisé',limit:'Trop de tentatives. Réessaie plus tard.',failed:'Réservation non confirmée. Réessaie avec les mêmes informations.',tee:'T-shirt blanc · imprimé cobalt',stickers:'Koala et ÇA VA · six stickers découpés',socks:'Rayures Wada Décembre · taille unique',cap:'Écusson brodé · taille unique',choose:'Choisir'}
 };
-let lang='fr',stock=null,busy=false;
+let lang='fr',stock=null,busy=false,eventApproved=false;
 const products=config.products.filter(p=>config.flags[p.id]!==false);
 const cookie=k=>document.cookie.split('; ').find(x=>x.startsWith(k+'='))?.slice(k.length+1);
 const persist=(k,v)=>{document.cookie=k+'='+v+'; Max-Age=2592000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');return v};
@@ -30,6 +30,17 @@ function selectProduct(){
  if(product.sizes.includes(previous))fields.size.value=previous;
  $('sizeField').hidden=!product.sizes.length;fields.size.disabled=!product.sizes.length;
  updateStock();
+}
+function renderEvent(){
+   const edition=document.getElementById('editionLabel');
+   document.getElementById('eventHoodie')?.remove();
+   edition.hidden=!eventApproved;
+   if(!eventApproved)return;
+   const card=document.createElement('article'),well=document.createElement('div'),image=new Image(),link=document.createElement('a');
+   card.id='eventHoodie';well.className='well';image.src=library.url('shop/event-hoodie.webp');
+   image.alt=lang==='fr'?'Sweat événement, dos imprimé':'Event hoodie, full back print';
+   link.href='/merch/review/h4/'+(lang==='fr'?'':'en.html');link.textContent=image.alt;
+   well.append(image);card.append(well,link);$('hackProducts').append(card);
 }
 function render(){
  $('ladderLink').href=lang==='fr'?'/merch/ladder/':'/merch/ladder/en.html';
@@ -63,7 +74,7 @@ function render(){
  well.append(image);link.href='/merch/review/h0/'+(lang==='fr'?'':'en.html');link.textContent=image.alt;hoodie.append(well,link);
  $('products').replaceChildren(...products.filter(p=>p.id!=='stickers').map(card),hoodie);
  $('hackProducts').replaceChildren(...products.filter(p=>p.id==='stickers').map(card));
- selectProduct();
+ renderEvent();selectProduct();
 }
 async function refresh(){try{const r=await fetch(api);if(!r.ok)throw Error();stock=(await r.json()).stock}catch{stock=null}updateStock()}
 $('en').onclick=()=>{lang='en';render()};$('fr').onclick=()=>{lang='fr';render()};fields.product.onchange=selectProduct;
@@ -74,7 +85,7 @@ form.onsubmit=async e=>{
 };
 async function edition(){
  try{const response=await fetch('/api/kaoly-ballot?test=ab4');if(!response.ok)return;
- const result=await response.json();$('editionLabel').hidden=!(result.winner==='B'&&result.awaiting.length===0);
+ const result=await response.json();eventApproved=result.winner==='B'&&result.awaiting.length===0;renderEvent();
  }catch{/* The paper comparison is always available. */}
 }
 render();edition();post({event:'view'}).catch(()=>{});await refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
