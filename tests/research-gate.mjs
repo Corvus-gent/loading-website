@@ -5,16 +5,18 @@ process.env.RESEARCH_GATE_PASSWORD = 'local-word';
 process.env.RESEARCH_GATE_SESSION_SECRET = 'research-gate-local-test';
 delete process.env.RESEARCH_CODE_HASH;
 const {researchGate, mintSession, isSharedCode} = await import('../research-gate.js');
-const SHARED = 'genghis6gabe';
+const SHARED = 'harbour-test-code';
+process.env.RESEARCH_CODE_HASH = createHash('sha256').update('lab6code:' + SHARED).digest('hex');
 const req = (path, init = {}) => new Request('https://corvus.gent' + path, init);
 const form = (key, cookie) => req('/6/research', {method: 'POST', body: new URLSearchParams({key}), headers: {'content-type': 'application/x-www-form-urlencoded', 'content-length': '40', ...(cookie ? {cookie: 'lab6_research=' + cookie} : {})}});
 const cookieOf = r => r.headers.get('set-cookie')?.match(/lab6_research=([^;]+)/)?.[1];
 const as = (cookie, path) => researchGate(req(path, {headers: {cookie: 'lab6_research=' + cookie}}));
 const served = r => r.headers.get('x-middleware-next') === '1';
 
-// The /middenstrook button carries the code in its URL; /research leads to the gate.
+// Public links open the gate without passing a live credential.
 const page = readFileSync(new URL('../public/middenstrook.html', import.meta.url), 'utf8');
-assert.ok(page.includes(`href="/6/research/?code=${SHARED}"`));
+assert.ok(page.includes('href="/6/research/"'));
+assert.ok(!page.includes('href="/6/research/?code='));
 const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 assert.ok(vercel.redirects.some(r => r.source === '/research' && r.destination === '/6/research/'));
 
@@ -22,12 +24,13 @@ assert.ok(vercel.redirects.some(r => r.source === '/research' && r.destination =
 let r = await researchGate(req(`/6/research/?code=${SHARED}`));
 let body = await r.text();
 assert.ok(body.includes(`value="${SHARED}"`) && body.includes('Your word is ready'));
-assert.ok(body.includes('history.replaceState'));
-assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
+assert.match(body, /name="key" type="password"/);
+assert.match(r.headers.get('content-security-policy'), /script-src 'nonce-[A-Za-z0-9+/]+' 'strict-dynamic'/);
+assert.equal(r.headers.get('referrer-policy'), 'strict-origin');
 assert.equal(r.headers.get('cache-control'), 'private, no-store');
 for (const bad of ['nope', '"><script>alert(1)</script>']) {
   body = await (await researchGate(req('/6/research/?code=' + encodeURIComponent(bad)))).text();
-  assert.ok(!body.includes(' value="') && !body.includes('<script>alert'), 'wrong codes are never shown back');
+  assert.ok(!/<input id="word"[^>]* value=/.test(body) && !body.includes('<script>alert'), 'wrong codes are never shown back');
 }
 
 // Shared code → overview only.
@@ -51,8 +54,8 @@ assert.equal(r.headers.get('location'), '/6/research/');
 assert.equal(r.headers.get('set-cookie'), null);
 assert.equal((await researchGate(form('wrong-word'))).status, 401);
 assert.equal((await researchGate(req('/6/research', {method: 'POST', body: 'key=local-word', headers: {'content-type': 'application/x-www-form-urlencoded', 'content-length': '14', origin: 'https://evil.test'}}))).status, 403);
-assert.equal(await isSharedCode(' genghis6gabe '), true);
-assert.equal(await isSharedCode('Genghis6gabe'), false);
+assert.equal(await isSharedCode(' ' + SHARED + ' '), true);
+assert.equal(await isSharedCode(SHARED.toUpperCase()), false);
 
 // The cookie the email-code API sets opens the full room.
 const api = (await mintSession('full')).match(/lab6_research=([^;]+)/)[1];
@@ -73,6 +76,7 @@ process.env.RESEARCH_CODE_HASH = createHash('sha256').update('lab6code:another')
 assert.equal((await as(cv, '/6/research/cv/')).status, 200);
 assert.ok(served(await as(full, '/6/research/')));
 delete process.env.RESEARCH_CODE_HASH;
+assert.equal((await researchGate(form(SHARED))).status, 401);
 process.env.RESEARCH_GATE_SESSION_SECRET = 'rotated';
 assert.equal((await as(full, '/6/research/')).status, 200);
 delete process.env.RESEARCH_GATE_SESSION_SECRET; delete process.env.REDIS_IDENTITY_SEED;

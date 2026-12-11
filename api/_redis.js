@@ -1,13 +1,33 @@
 // One tiny helper: run a Redis command, via REST (Upstash) or REDIS_URL (TCP).
+import { Redis as Upstash } from "@upstash/redis";
 import { createClient } from "redis";
 
-const envEnding = end => Object.entries(process.env).find(([k, v]) => k.endsWith(end) && !k.includes("READ_ONLY") && v)?.[1];
-const REST_URL = envEnding("_REST_API_URL") || envEnding("_REDIS_REST_URL");
-const REST_TOKEN = envEnding("_REST_API_TOKEN") || envEnding("_REDIS_REST_TOKEN");
-const REDIS_URL = process.env.REDIS_TLS_URL || process.env.REDIS_URL || envEnding("_REDIS_URL") || envEnding("KV_URL");
-// An explicit migration target wins over old Marketplace REST variables. Keep
-// the previous REST preference when only an inferred/legacy TCP variable exists.
-const USE_REST = !process.env.REDIS_TLS_URL && !process.env.REDIS_URL && Boolean(REST_URL && REST_TOKEN);
+const env = process.env;
+const preview = env.VERCEL_ENV === "preview";
+const envEnding = end => Object.entries(env).find(([key, value]) => key.endsWith(end) &&
+  !key.includes("READ_ONLY") && !key.startsWith("RESEARCH_PREVIEW_") && value)?.[1];
+const credentials = (url, token) => url && token ? {url, token} : null;
+const marketplace = credentials(env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN) ||
+  credentials(env.KV_REST_API_URL, env.KV_REST_API_TOKEN);
+const legacyREST = () => {
+  for (const [key, url] of Object.entries(env)) {
+    if (key.includes("READ_ONLY") || key.startsWith("RESEARCH_PREVIEW_")) continue;
+    const match = key.match(/^(.*)_(REST_API|REDIS_REST)_URL$/);
+    if (!match) continue;
+    const pair = credentials(url, env[match[1] + "_" + match[2] + "_TOKEN"]);
+    if (pair) return pair;
+  }
+  return null;
+};
+const restCredentials = preview ? credentials(env.RESEARCH_PREVIEW_KV_REST_API_URL, env.RESEARCH_PREVIEW_KV_REST_API_TOKEN) :
+  marketplace || legacyREST();
+const {url: REST_URL, token: REST_TOKEN} = restCredentials || {};
+const explicitTCP = preview ? env.PREVIEW_REDIS_TLS_URL : env.REDIS_TLS_URL || env.REDIS_URL;
+const REDIS_URL = preview ? explicitTCP || env.RESEARCH_PREVIEW_REDIS_URL :
+  explicitTCP || envEnding("_REDIS_URL") || env.KV_URL;
+const dedicatedREST = preview || Boolean(marketplace);
+const preferMarketplace = env.VERCEL_ENV === "production" && dedicatedREST;
+const USE_REST = Boolean(REST_URL && REST_TOKEN && (!explicitTCP || preferMarketplace));
 
 // Personal records must not travel in clear text to a remote storage service.
 export function secureEndpoint(raw, rest = false) {
@@ -86,6 +106,31 @@ async function tcp(run) {
   const current = await connection();
   return deadline(Promise.resolve().then(() => run(current)), IO_TIMEOUT, () => discard(current));
 }
+let upstashClient;
+export function upstash() {
+  if (!USE_REST || !dedicatedREST || maintenance()) return null;
+  upstashClient ??= new Upstash({
+    url: secureEndpoint(REST_URL, true),
+    token: REST_TOKEN,
+    automaticDeserialization: false,
+    responseEncoding: false,
+    readYourWrites: false,
+    enableTelemetry: false,
+    retry: false,
+    signal: () => AbortSignal.timeout(IO_TIMEOUT),
+  });
+  return upstashClient;
+}
+
+export async function redisHealth(store = redis) {
+  try {
+    if (!connected()) return {ready: false};
+    return {ready: await store(["PING"]) === "PONG", transport: USE_REST ? "rest" : "tcp"};
+  } catch {
+    return {ready: false};
+  }
+}
+
 async function rest(commands, batch = false) {
   const controller = new AbortController();
   return deadline((async () => {
@@ -106,7 +151,7 @@ export const connected = () => !maintenance() && Boolean(REDIS_URL || (REST_URL 
 
 export async function redis(cmd) {
   if (maintenance()) throw new Error('Redis temporarily paused');
-  if (USE_REST) return rest(cmd);
+  if (USE_REST) return upstash()?.exec(cmd) ?? rest(cmd);
   return tcp(current => current.sendCommand(cmd.map(String)));
 }
 

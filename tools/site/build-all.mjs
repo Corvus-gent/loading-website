@@ -39,3 +39,5 @@ execFileSync("node", ["app/raygifts/build.mjs"], {stdio:'inherit'});
 execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});
 execFileSync('node', ['tools/site/loading-tips.mjs'], {stdio:'inherit'});
 execFileSync('node', ['tools/site/build-camo-lookup.mjs', '--check'], {stdio:'inherit'});
+
+await (await import('./lab6-door.mjs')).buildDoor();
