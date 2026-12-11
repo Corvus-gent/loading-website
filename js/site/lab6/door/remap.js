@@ -1,4 +1,4 @@
-import wasm from './remap.wasm';
+import wasm from '../../../../tools/site/lab6/remap.wasm';
 
 export async function makeRasterizer(sourceBytes) {
   try {

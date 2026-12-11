@@ -17,7 +17,7 @@ node tools/site/lab6-motion.mjs
 runghc tools/site/lab6/Views.hs views > js/site/lab6/door/views.generated.js
 runghc tools/site/lab6/Views.hs goldens > tests/lab6-lens-golden.json
 rustc +1.85.1 --target wasm32-unknown-unknown --crate-type cdylib \
-  -C opt-level=3 -C panic=abort -C strip=symbols -o js/site/lab6/door/remap.wasm tools/site/lab6/remap.rs
+  -C opt-level=3 -C panic=abort -C strip=symbols -o tools/site/lab6/remap.wasm tools/site/lab6/remap.rs
 node tools/site/lab6-door.mjs
 node tests/lab6-remap.mjs --bench
 ```
