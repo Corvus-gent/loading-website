@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assets · KAOLY</title>
+<link rel="preload" href="/kaoly/invite/assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kaoly/invite/assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link id="brand" rel="stylesheet" href="/kaoly/invite/assets/tokens.css" media="print" fetchpriority="high" onload="this.media='all'" onerror="this.media='all'">
+<noscript><style>.dots{--fill:100%}</style><link rel="stylesheet" href="/kaoly/invite/assets/tokens.css"></noscript>
+<style>
+@font-face{font-family:"Bodoni Moda";src:url("/kaoly/invite/assets/fonts/bodoni-moda-latin-opsz-normal.woff2") format("woff2");font-weight:400 900;font-display:block}
+:where(:root){--paper:#ebe6e7;--ink:#1a1214;--red:#dc0c07;--wall:#cdc5c8;--line:#b6acb0;--soft:#5b4f53;--f-mono:"IBM Plex Mono",monospace;--f-display:"Bodoni Moda",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 12px/1.5 var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+main{width:min(100% - 40px,72rem);margin:auto}
+header{display:flex;align-items:center;gap:1ch;color:var(--red);padding:24px 0 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dots{position:relative;flex:1 0 32px;height:12px;color:var(--line)}
+.dots,.dots:after{background:radial-gradient(circle at 2px 65%,currentColor 1.4px,transparent 1.6px) left center/7px 100% repeat-x}
+.dots:after{content:"";position:absolute;inset:0;color:var(--red);clip-path:inset(0 calc(100% - var(--fill,4px)) 0 0)}
+@media(max-width:325px){main{width:calc(100% - 24px)}header{gap:4px}}
+.intro{display:grid;grid-template-columns:1fr auto auto;align-items:end;gap:12px;margin:32px 0 24px}
+h1{height:1em;margin:0;color:var(--red);font:500 clamp(62px,10vw,112px)/1 var(--f-display);font-variation-settings:"opsz" 96;letter-spacing:-.055em;text-transform:none}
+@media(scripting:enabled){html:not(.branded) h1 span{display:none}html:not(.branded) h1{background:linear-gradient(var(--wall),var(--wall)) left 62%/2.5em .55em no-repeat}}
+.buddy-guide{display:flex;align-items:center;gap:12px;min-width:0;align-self:center}
+.buddy-guide img{display:block;width:80px;height:auto;flex:none}
+#copy-help{position:relative;margin:0;padding:8px 12px;border:1px solid var(--ink);font:500 11px/1.5 var(--f-mono);text-wrap:balance}
+#copy-help:before{content:"";position:absolute;left:-5px;top:50%;width:7px;height:7px;background:var(--paper);border:solid var(--ink);border-width:0 0 1px 1px;transform:translateY(-50%) rotate(45deg)}
+section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-items:start;gap:32px 22px}
+.asset{position:relative}
+.save{position:absolute;right:0;bottom:0;display:grid;place-items:center;min-width:32px;min-height:32px;font-size:18px;color:var(--ink);text-decoration:none}
+.save:hover,.save:focus-visible{background:var(--ink);color:var(--paper)}
+.tile{touch-action:manipulation;user-select:none;display:block;color:inherit;text-decoration:none;min-width:0}
+.frame{display:block;position:relative;background:var(--wall)}
+.frame.pending:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(var(--line),var(--line)) 8% 10%/26% 3px no-repeat,
+ linear-gradient(var(--line),var(--line)) 10% 85%/54% 6px no-repeat,
+ radial-gradient(circle,var(--line) .7px,transparent 1px) center/6px 6px,var(--paper);box-shadow:inset 0 0 0 1px var(--wall)}
+.frame.failed:after{content:"Preview unavailable";position:absolute;inset:0;display:grid;place-items:center;background:var(--wall);pointer-events:none}
+.frame img,.frame video{width:100%;height:auto;display:block}
+.file{display:grid;place-items:center;min-height:110px}
+canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+[hidden]{display:none}
+#file-info{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.info-toggle{grid-row:1;grid-column:-2;display:inline-flex;align-items:center;gap:8px;align-self:end;min-height:44px;cursor:pointer;font-size:11px}
+.info-toggle:after{content:"";width:24px;height:14px;box-sizing:border-box;border:1px solid var(--ink);background:linear-gradient(var(--ink),var(--ink)) left 2px center/8px 8px no-repeat}
+#file-info:focus-visible~.intro .info-toggle{outline:2px solid var(--red);outline-offset:3px}
+#file-info:checked~.intro .info-toggle:after{background:linear-gradient(var(--paper),var(--paper)) right 2px center/8px 8px no-repeat var(--ink)}
+@media(forced-colors:active){.info-toggle:after{background:ButtonFace;border:2px solid ButtonText}#file-info:checked~.intro .info-toggle:after{background:Highlight;forced-color-adjust:none}}
+.file-meta{display:none}
+#file-info:checked~section .file-meta{display:inline}
+.caption{display:block;padding:10px 36px 4px 0;overflow-wrap:anywhere;line-height:20px}
+.handles{position:absolute;inset:0;outline:1px solid var(--soft);z-index:2;pointer-events:none;visibility:hidden}
+.tile:is(:hover,:focus-visible) .handles{visibility:visible}
+.tile:focus-visible{outline:2px solid var(--red);outline-offset:6px}
+.handles i{position:absolute;inset:0 0 auto;height:0}.handles i+i{top:100%}
+.handles i:before,.handles i:after{content:"";position:absolute;background:var(--paper);border:1px solid var(--ink);width:5px;height:5px;transform:translate(-50%,-50%)}.handles i:after{left:100%}
+.lowfx img,.lowfx video{image-rendering:pixelated}
+.lowfx:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,#1a121435 0 1px,transparent 1px 3px);animation:wipe .18s steps(6,end) both}
+@keyframes wipe{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.lowfx:before{animation:none}}
+footer{margin:44px 0 20px;border-top:1px solid var(--line);padding-top:12px}footer:after{content:"";display:block;width:4px;height:4px;background:#bfe6f2}
+output{position:absolute;bottom:10px;left:10px;z-index:3;background:var(--ink);color:var(--paper);padding:5px 9px;border:1px solid var(--paper);font:500 11px/1.5 var(--f-mono);white-space:nowrap;pointer-events:none}
+.hint,output:empty{display:none}
+.hint{position:absolute;inset:0;z-index:3;container-type:size;place-content:center;justify-items:center;gap:10px;pointer-events:none;background:rgb(26 18 20 / 68%);color:var(--paper)}
+.copy-icon{position:relative;width:min(24cqmin,82px);aspect-ratio:1}
+.copy-icon:before,.copy-icon:after{content:"";position:absolute;box-sizing:border-box;width:72%;height:78%;border:clamp(2px,1.2cqmin,4px) solid currentColor}
+.copy-icon:before{top:0;left:0}.copy-icon:after{bottom:0;right:0;background:var(--ink)}
+.copy-label{font:500 min(9cqw,17cqh,34px)/1.1 var(--f-mono);letter-spacing:.04em}
+@media(scripting:enabled){
+ .tile{cursor:copy}
+ .tile:is(:hover,:focus-visible) .hint{display:grid}
+}
+@media(scripting:enabled) and (hover:none){
+ .tile .hint{display:block;inset:auto auto 10px 10px;container-type:normal;background:var(--ink);padding:5px 9px;border:1px solid var(--paper)}
+ .copy-icon{display:none}.copy-label{font:500 11px/1.5 var(--f-mono)}.copy-label:before{content:"Tap to "}
+}
+.tile .frame:has(output:not(:empty)) .hint{display:none}
+@media(max-width:800px){.intro{grid-template-columns:1fr auto}.buddy-guide{grid-row:2;grid-column:1/-1;justify-self:start}}
+@media(max-width:440px){header{font-size:10px}.intro{margin:20px 0;gap:8px}.buddy-guide{gap:10px}.buddy-guide img{width:62px}#copy-help{font-size:10px}}
+.touch-help{display:none}
+@media(hover:none){.mouse-help{display:none}.touch-help{display:inline}}
+</style></head>
+<body><main>
+<header><span>KAOLY / ASSETS / 001</span> <span class="dots" aria-hidden="true"></span> <span>19.12.2026 · PARIS</span></header>
+<input id="file-info" type="checkbox" role="switch" aria-controls="asset-grid" autocomplete="off">
+<div class="intro"><h1 aria-label="Assets"><span>Assets</span></h1>
+<div class="buddy-guide"><img src="/kaoly/assets/library/kaoly-buddy.webp" width="192" height="164" alt="">
+<p id="copy-help"><span class="mouse-help">Click to copy image · Double-click to download</span><span class="touch-help">Tap to copy image · Double-tap to download</span></p></div>
+<label class="info-toggle" for="file-info">File info</label></div>
+<section id="asset-grid" aria-label="Media library">
+<!-- assets:start -->
+<div class="asset"><a class="tile" href="https://kaoly.corvus.gent/assets/hackathon-20-teams-selected.png" aria-describedby="copy-help"><span class="frame"><picture><source type="image/avif" width="1200" height="1500" srcset="/kaoly/assets/library/previews/5ab94278e95289636b7e.avif"><img src="/kaoly/assets/hackathon-20-teams-selected.png" width="1200" height="1500" loading="lazy" decoding="async" alt=""></picture><span class="hint" aria-hidden="true"><span class="copy-icon"></span><span class="copy-label">Copy image</span></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">hackathon-20-teams-selected.png<span class="file-meta"> · 1200×1500 · 122 KB</span></span></a><a class="save" href="/kaoly/assets/hackathon-20-teams-selected.png" download="hackathon-20-teams-selected.png" aria-label="Download hackathon-20-teams-selected.png" title="Download original">↓</a></div>
+<!-- assets:end -->
+</section><footer aria-hidden="true"></footer></main>
+<canvas id="effect" role="presentation" hidden></canvas><output role="status" aria-live="polite"></output>
+<script id="bayer" type="x-shader/x-fragment">
+precision mediump float;
+    uniform sampler2D tex; uniform vec2 size; uniform float wipe;
+    float b2(vec2 p){vec2 b=mod(floor(p),2.);return 2.*b.x+3.*b.y-4.*b.x*b.y;}
+    void main(){
+      vec2 cell=floor(gl_FragCoord.xy/3.);
+      if(floor((size.y-gl_FragCoord.y)/3.)*3.>=size.y*wipe)discard;
+      vec4 s=texture2D(tex, (cell+.5)*3./size);
+      vec3 ink=vec3(26.,18.,20.)/255., red=vec3(220.,12.,7.)/255., paper=vec3(235.,230.,231.)/255.;
+      vec3 rgb=mix(paper,s.rgb,s.a);
+      float threshold=(4.*b2(cell)+b2(floor(cell/2.))+.5)/16.;
+      vec2 r=red.rg-ink.rg, w=paper.rg-ink.rg, v=rgb.rg-ink.rg;
+      float det=r.x*w.y-r.y*w.x;
+      float scarlet=clamp((v.x*w.y-v.y*w.x)/det,0.,1.);
+      float white=clamp((r.x*v.y-r.y*v.x)/det,0.,1.-scarlet);
+      gl_FragColor=vec4(threshold<scarlet?red:threshold<scarlet+white?paper:ink,1.);
+    }
+</script>
+<script>
+const grid = document.querySelector('section');
+const canvas = document.querySelector('#effect');
+const notice = document.querySelector('output');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let current, frameId, draw, timer;
+
+const bar = document.querySelector('.dots'), brand = document.querySelector('#brand');
+const previews = [...grid.querySelectorAll('img,video')];
+const visible = new Set(previews.filter(el => {
+  const box = el.getBoundingClientRect();
+  return box.top < innerHeight && box.bottom > 0;
+}));
+const total = visible.size + 2;
+let done = 0;
+function advance() {
+  const percent = Math.round(++done / total * 100);
+  bar.style.setProperty('--fill', percent + '%');
+  bar.setAttribute('aria-valuenow', percent);
+}
+bar.removeAttribute('aria-hidden');
+bar.setAttribute('role','progressbar');
+bar.setAttribute('aria-label','Loading the first view');
+advance();
+function applyBrand() {
+  brand.onload = brand.onerror = null;
+  brand.media = 'all';
+  document.fonts.load('500 62px "Bodoni Moda"').catch(() => {}).then(() => {document.documentElement.classList.add('branded'); advance();});
+}
+if (brand.media === 'all') applyBrand();
+else brand.onload = brand.onerror = applyBrand;
+
+for (const el of previews) {
+  const frame = el.closest('.frame'), image = el.tagName === 'IMG';
+  frame.classList.add('pending');
+  async function settle() {
+    if (image && visible.has(el) && el.naturalWidth) await el.decode?.().catch(() => {});
+    frame.classList.toggle('failed', image ? !el.naturalWidth : !!el.error);
+    frame.classList.remove('pending');
+    if (visible.delete(el)) advance();
+  }
+  if (image ? el.complete : el.readyState || el.error) settle();
+  else {
+    el.addEventListener(image ? 'load' : 'loadedmetadata', settle, {once:true});
+    el.addEventListener('error', settle, {once:true});
+  }
+}
+
+function copied(tile, text) {
+  tile.querySelector('.frame').append(notice);
+  notice.textContent = text;
+  clearTimeout(timer);
+  timer = setTimeout(() => notice.textContent = '', 2000);
+}
+
+async function png(tile) {
+  const img = new Image();
+  img.src = tile.querySelector('img').src;
+  await img.decode();
+  const bitmap = document.createElement('canvas');
+  bitmap.width = img.naturalWidth;
+  bitmap.height = img.naturalHeight;
+  bitmap.getContext('2d').drawImage(img, 0, 0);
+  return new Promise((ok, fail) => bitmap.toBlob(blob => blob ? ok(blob) : fail(), 'image/png'));
+}
+
+let pending;
+grid.addEventListener('click', async event => {
+  const tile = event.target.closest('.tile');
+  if (!tile || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  const double = event.detail === 2 || (event.detail > 0 && pending?.tile === tile);
+  pending?.cancel();
+  if (double) {
+    tile.parentElement.querySelector('.save').click();
+    return;
+  }
+
+  // Request clipboard access during the gesture; settle the payload after double-click detection.
+  const ready = new Promise(resolve => {
+    if (!event.detail) {resolve(true); return;}
+    const timeout = setTimeout(() => {pending = null; resolve(true);}, 450);
+    pending = {tile, cancel() {clearTimeout(timeout); pending = null; resolve(false);}};
+  });
+  if (tile.querySelector('img') && window.ClipboardItem && navigator.clipboard?.write) {
+    const data = ready.then(copy => {
+      if (!copy) throw new Error('Download selected');
+      return png(tile);
+    });
+    data.catch(() => {}); // The browser may reject the write before reading its payload.
+    try {
+      await navigator.clipboard.write([new ClipboardItem({'image/png':data})]);
+      copied(tile,'[ COPIED ]');
+      return;
+    } catch {}
+  }
+  if (!await ready) return;
+  try {
+    await navigator.clipboard.writeText(tile.href);
+    copied(tile,'[ LINK COPIED ]');
+  } catch {
+    window.prompt('Copy asset URL', tile.href);
+  }
+});
+
+function renderer() {
+  const gl = canvas.getContext('webgl', {alpha:true, antialias:false, depth:false, stencil:false});
+  if (!gl) return null;
+  const program = gl.createProgram();
+  function attach(kind, code) {
+    const shader = gl.createShader(kind);
+    gl.shaderSource(shader, code); gl.compileShader(shader);
+    gl.attachShader(program, shader); gl.deleteShader(shader);
+  }
+  attach(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+  attach(gl.FRAGMENT_SHADER, document.querySelector('#bayer').textContent);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const p = gl.getAttribLocation(program, 'p');
+  gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+  for (const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,filter,gl.NEAREST);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  const size=gl.getUniformLocation(program,'size'), wipe=gl.getUniformLocation(program,'wipe');
+  return (media,progress,upload) => {
+    if (upload) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,media);
+    gl.viewport(0,0,canvas.width,canvas.height); gl.uniform2f(size,canvas.width,canvas.height);
+    gl.uniform1f(wipe,progress); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+}
+
+function stop() {
+  cancelAnimationFrame(frameId);
+  current?.querySelector('video')?.pause();
+  current?.classList.remove('lowfx');
+  canvas.hidden = true; current = null;
+}
+function hover(tile) {
+  stop();
+  current = tile.querySelector('.frame');
+  const media = current.querySelector('img,video');
+  if (!media) return;
+  if (!motion.matches && media.tagName === 'VIDEO') media.play().catch(() => {});
+  if (!motion.matches && draw === undefined) draw = renderer();
+  if (!draw || motion.matches) {current.classList.add('lowfx');return;}
+  current.append(canvas);
+  let start, uploaded=false;
+  function paint(now) {
+    const video = media.tagName === 'VIDEO';
+    if (video ? media.readyState >= 2 : media.complete && media.naturalWidth) {
+      start ??= now;
+      const progress = Math.min(1,(now-start)/180);
+      if (canvas.width !== media.clientWidth) canvas.width=media.clientWidth;
+      if (canvas.height !== media.clientHeight) canvas.height=media.clientHeight;
+      try { draw(media,progress,video || !uploaded); }
+      catch {current.classList.add('lowfx');canvas.hidden=true;return;}
+      canvas.hidden=false; uploaded=true;
+      if (progress === 1 && !video) return;
+    }
+    if (!media.error) frameId=requestAnimationFrame(paint);
+  }
+  frameId=requestAnimationFrame(paint);
+}
+for (const tile of grid.querySelectorAll('.tile')) {
+  tile.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hover(tile);});
+  tile.addEventListener('pointerleave',stop);
+}
+canvas.addEventListener('webglcontextlost', e=>{e.preventDefault();cancelAnimationFrame(frameId);canvas.hidden=true;current?.classList.add('lowfx');draw=null;});
+canvas.addEventListener('webglcontextrestored',()=>{draw=undefined;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+motion.addEventListener('change',()=>{if(current)hover(current.closest('.tile'));});
+</script></body></html>
