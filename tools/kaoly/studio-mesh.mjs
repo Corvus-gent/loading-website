@@ -15,10 +15,10 @@ function interpolate(rows,t){
  const i=Math.min(Math.floor(t),rows.length-2),f=t-i;
  return rows[i].map((v,j)=>mix(v,rows[i+1][j],f));
 }
-export function garmentMesh(kind){
- const verts=[],indices=[],segments=64;
+export function garmentMesh(kind, {segments = 64, steps = 4} = {}){
+ const verts=[],indices=[];
  // Build separate fabric panels with their own hems. Front and back UVs both read upright.
- function panel(rows,at,steps=4){
+ function panel(rows,at){
   const first=verts.length/11, rings=(rows.length-1)*steps+1;
   for(let j=0;j<rings;j++){
    const row=interpolate(rows,j/steps);

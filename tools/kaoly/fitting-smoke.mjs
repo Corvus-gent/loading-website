@@ -1,0 +1,101 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {extname} from 'node:path';
+import assert from 'node:assert/strict';
+
+const remote = process.argv[2];
+const browserType = process.env.KAOLY_WEBKIT ? webkit : chromium;
+const root = new URL('../../kaoly/', import.meta.url);
+const server = createServer(async (req,res) => {
+  try {
+    let path = new URL(req.url,'http://localhost').pathname;
+    if (path.endsWith('/')) path += 'index.html';
+    const file = new URL('.'+path,root);
+    if (!file.href.startsWith(root.href)) throw Error('Outside fixture');
+    const body = await readFile(file);
+    res.writeHead(200,{'Content-Type':extname(path)==='.html'?'text/html':'application/octet-stream'}).end(body);
+  } catch { res.writeHead(404).end(); }
+});
+if (!remote) await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+const origin = remote || 'http://127.0.0.1:'+server.address().port;
+let browser;
+try {
+  browser = await browserType.launch(browserType === webkit ? {} : {
+    executablePath:process.env.CHROMIUM_PATH,
+    args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+  });
+  const errors = [];
+  for (const width of [360,1280]) {
+    const page = await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
+    const packs = [];
+    page.on('request',req=>{if(new URL(req.url()).pathname.endsWith('.bin')) packs.push(req.url());});
+    page.on('pageerror',err=>errors.push(String(err)));
+    page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
+    await page.addInitScript(() => {
+      window.drawCount=0;
+      const draw = WebGL2RenderingContext.prototype.drawElements;
+      WebGL2RenderingContext.prototype.drawElements=function(...args){window.drawCount++; return draw.apply(this,args);};
+    });
+    await page.goto(origin+'/merch/studio/');
+    await page.locator('#enter').waitFor();
+    assert.equal(packs.length,0);
+    assert(await page.locator('[name=side][value=back]').isChecked());
+    assert.equal(await page.locator('figure:visible').count(),2);
+    const photos = await page.locator('.stage').screenshot();
+    await page.locator('label:has([name=side][value=front])').click();
+    assert(!photos.equals(await page.locator('.stage').screenshot()));
+    await page.locator('label:has([name=side][value=back])').click();
+    const timings = await page.evaluate(() => ({
+      htmlMs:Math.round(performance.getEntriesByType('navigation')[0].responseEnd),
+      firstPaintMs:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0)
+    }));
+    if(process.env.KAOLY_SCREEN_DIR) await page.screenshot({path:process.env.KAOLY_SCREEN_DIR+'/hoodies-'+width+'.png'});
+    await page.evaluate(()=>performance.mark('activate'));
+    await page.locator('#enter').click();
+    await page.waitForFunction(()=>window.drawCount>=2);
+    const first3DMs = await page.evaluate(()=>Math.round(performance.now()-performance.getEntriesByName('activate')[0].startTime));
+    const canvas=page.locator('canvas');
+    const frame=await canvas.screenshot();
+    await canvas.press('ArrowRight');
+    assert(!frame.equals(await canvas.screenshot()));
+    await page.locator('#detail').click();
+    assert.equal(await page.locator('#detail').getAttribute('aria-pressed'),'true');
+    await page.locator('label:has([name=edition][value=hack])').click();
+    assert.equal(await page.locator('figure:visible').count(),1);
+    const box=await canvas.boundingBox();
+    await page.mouse.move(box.x+box.width*.25,box.y+box.height*.45);
+    await page.mouse.down();await page.mouse.move(box.x+box.width*.6,box.y+box.height*.45,{steps:5});await page.mouse.up();
+    assert(new URL(await page.locator('#language').evaluate(el=>el.href)).searchParams.get('edition')==='hack');
+    await page.locator('label:has([name=side][value=back])').click();
+    await page.locator('#detail').click();
+    await page.locator('label:has([name=edition][value=both])').click();
+    await canvas.screenshot();
+    if(process.env.KAOLY_SCREEN_DIR) await page.screenshot({path:process.env.KAOLY_SCREEN_DIR+'/hoodies-3d-'+width+'.png'});
+    const before = await page.evaluate(()=>window.drawCount);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>window.drawCount),before);
+    await page.locator('#enter').click();assert(!(await canvas.isVisible()));
+    await page.locator('#enter').click();await canvas.waitFor();
+    assert.equal(packs.length,1);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.locator('#language').click();
+    assert.equal(await page.locator('html').getAttribute('lang'),'en');
+    console.log(JSON.stringify({width,...timings,first3DMs,packRequests:packs.length,idleDraws:0}));
+    await page.close();
+  }
+  assert.deepEqual(errors,[]);
+  const nojs=await browser.newPage({javaScriptEnabled:false});
+  await nojs.goto(origin+'/merch/studio/');
+  await nojs.locator('label:has([name=edition][value=hack])').click();
+  assert.equal(await nojs.locator('figure:visible').count(),1);
+  assert(await nojs.locator('figure:visible').innerText()==='Hack edition');
+  assert(!(await nojs.locator('#enter').isVisible()));
+  await nojs.close();
+  const nogpu=await browser.newPage();
+  await nogpu.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
+  await nogpu.goto(origin+'/merch/studio/');await nogpu.locator('#enter').click();
+  assert.match(await nogpu.locator('#status').innerText(),/indisponible/);
+  assert.equal(await nogpu.locator('figure:visible').count(),2);
+  console.log('Photo selection with JS disabled and fallback with GPU disabled passed.');
+} finally { await browser?.close(); if (!remote) await new Promise(resolve=>server.close(resolve)); }

@@ -86,9 +86,19 @@ export function engine(canvas,gl,library){
   let byte=0;
   [3,3,2,2,1].forEach((size,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.SHORT,true,22,byte);byte+=size*2});
   function element(data){const b=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data,gl.STATIC_DRAW);return b}
-  const faces=element(indices),wireIndices=new Uint16Array(count*2);
-  for(let i=0;i<count;i+=3){const [a,b,c]=indices.subarray(i,i+3);wireIndices.set([a,b,b,c,c,a],i*2)}
-  const lines=element(wireIndices),value={vao,faces,lines,count};meshes.set(kind,value);gl.bindVertexArray(null);return value;
+  const value={vao,faces:element(indices),indices,count};
+  meshes.set(kind,value);gl.bindVertexArray(null);return value;
+ }
+ // Only the optional wireframe inspector needs an additional index buffer.
+ function wireBuffer(m){
+  if(m.lines)return m.lines;
+  const lines=new Uint16Array(m.count*2);
+  for(let i=0;i<m.count;i+=3){
+   const a=m.indices[i],b=m.indices[i+1],c=m.indices[i+2];
+   lines.set([a,b,b,c,c,a],i*2);
+  }
+  m.lines=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.lines);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lines,gl.STATIC_DRAW);return m.lines;
  }
  async function texture(key){
   if(!textures.has(key)){
@@ -103,35 +113,46 @@ export function engine(canvas,gl,library){
   }
   return textures.get(key);
  }
- async function load(v){
-  const id=++ticket;
+ async function prepare(v){
   const [front,back]=await Promise.all([texture(v.front),texture(v.back)]);
-  if(ticket===id)active={mesh:mesh(v.kind),front,back};
+  return {mesh:mesh(v.kind),front,back};
+ }
+ async function load(v){
+  const id=++ticket, prepared=await prepare(v);
+  if(ticket===id)active=prepared;
  }
  gl.useProgram(model);gl.uniform1i(uniform(model,'frontImage'),0);gl.uniform1i(uniform(model,'backImage'),1);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- function draw(state){
-  if(!active)return;
+ function draw(state,views=[active]){
+  if(!views[0])return;
   const {width,height}=canvas.getBoundingClientRect();
   if(!width||!height)return;
   const dpr=Math.min(window.devicePixelRatio||1,state.dpr,Math.sqrt(1500000/(width*height)));
   const w=Math.max(1,Math.round(width*dpr)),h=Math.max(1,Math.round(height*dpr));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const aspect=w/h,zoom=state.zoom*Math.min(1,aspect/.9);
+  for(let slot=0;slot<views.length;slot++){
+   const left=Math.round(w*slot/views.length),right=Math.round(w*(slot+1)/views.length);
+   gl.viewport(left,0,right-left,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(left,0,right-left,h);
+   drawView(state,views[slot],(right-left)/h);
+  }
+  gl.disable(gl.SCISSOR_TEST);
+ }
+ function drawView(state,modelView,aspect){
+  const zoom=state.zoom*Math.min(1,aspect/.9);
   function bind(p){gl.useProgram(p);gl.uniform2f(uniform(p,'orbit'),state.yaw,state.pitch);gl.uniform3f(uniform(p,'camera'),aspect,2.95*zoom,3.54)}
   bind(floor);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   bind(model);
   gl.uniform1f(uniform(model,'angle'),state.light);gl.uniform1f(uniform(model,'soft'),state.soft?1:0);
   gl.uniform1f(uniform(model,'wire'),0);
-  for(const [i,image] of [active.front,active.back].entries()){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,image)}
-  const m=active.mesh;gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.faces);
+  for(const [i,image] of [modelView.front,modelView.back].entries()){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,image)}
+  const m=modelView.mesh;gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.faces);
   if(state.wire){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1)}
   gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_SHORT,0);
   if(state.wire){
-   gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform1f(uniform(model,'wire'),1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.lines);
+   gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform1f(uniform(model,'wire'),1);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wireBuffer(m));
    gl.drawElements(gl.LINES,m.count*2,gl.UNSIGNED_SHORT,0);
   }
  }
- return {load,draw};
+ return {load,prepare,draw};
 }

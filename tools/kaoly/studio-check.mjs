@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {variants} from '../../kaoly/merch/mock/catalog.mjs';
 
 const root=fileURLToPath(new URL('../../kaoly/merch/',import.meta.url));
-const html=await readFile(join(root,'studio/index.html'),'utf8');
+const html=await readFile(join(root,'studio/h2.html'),'utf8');
 const asset=html.match(/name="kaoly-pack" content="\/merch\/([^"]+)"/)[1];
 const pack=await readFile(join(root,asset));
 assert.equal(pack.toString('ascii',0,4),'KAP1');
@@ -27,3 +27,18 @@ for(const model of models){
  }
 }
 console.log(models.length+' models; both meshes, both languages, photo fallback and binary asset windows verified.');
+
+const fitting=await readFile(join(root,'studio/index.html'),'utf8');
+const fittingPath=fitting.match(/name="kaoly-pack" content="\/merch\/([^"]+)"/)[1];
+const fittingPack=await readFile(join(root,fittingPath));
+assert(fittingPack.length<250000,'Keep the shared two-edition pack below 250 kB');
+const end=8+fittingPack.readUInt32LE(4);
+const fittingIndex=JSON.parse(fittingPack.toString('utf8',8,end));
+assert.equal(Object.keys(fittingIndex).length,6);
+assert(fittingIndex['hoodie.mesh']);
+for(const page of ['index.html','en.html']){
+ const content=await readFile(join(root,'studio',page),'utf8');
+ assert(Buffer.byteLength(content.match(/<script type="module">([\s\S]+?)<\/script>/)[1])<15000);
+ assert(content.includes(fittingPath));
+}
+console.log('French and English fitting rooms share one pack under 250 kB and ship under 15 kB JS.');
