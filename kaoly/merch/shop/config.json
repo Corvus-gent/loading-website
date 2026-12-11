@@ -1,0 +1,101 @@
+{
+  "brand": "Kaoly",
+  "credit": "Kaoly × Corvus",
+  "event": "KAOLY · PARIS 2026",
+  "currency": "EUR",
+  "baseUrl": "./",
+  "apiBase": "/api/kaoly-merch",
+  "privacyUrl": "/privacy",
+  "logo": "mark.svg",
+  "colors": {
+    "bg": "#171719",
+    "fg": "#FBFAF6",
+    "accent": "#FC762F"
+  },
+  "flags": {
+    "cap": false,
+    "checkout": false
+  },
+  "allowedOrigins": [
+    "https://corvus.gent"
+  ],
+  "palettes": {
+    "A": {
+      "ink": "#161616",
+      "acc": "#D9603B",
+      "a2": "#EFEDE4",
+      "a3": "#D9603B",
+      "swatches": [
+        "#D9603B",
+        "#EFEDE4",
+        "#161616"
+      ]
+    },
+    "B": {
+      "ink": "#5E4C28",
+      "acc": "#D9603B",
+      "a2": "#F8ECB0",
+      "a3": "#97A8C9",
+      "swatches": [
+        "#D9603B",
+        "#F8ECB0",
+        "#5E4C28",
+        "#97A8C9",
+        "#B6BCC1"
+      ]
+    }
+  },
+  "products": [
+    {
+      "id": "tee",
+      "name": {
+        "en": "Drop #1 tee",
+        "fr": "T-shirt Drop #1"
+      },
+      "stock": 100,
+      "asset": null,
+      "price": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "id": "stickers",
+      "name": {
+        "en": "Sticker sheet",
+        "fr": "Planche de stickers"
+      },
+      "stock": 150,
+      "asset": "sheet.svg",
+      "price": null,
+      "sizes": []
+    },
+    {
+      "id": "socks",
+      "name": {
+        "en": "December socks",
+        "fr": "Chaussettes Décembre"
+      },
+      "stock": 50,
+      "asset": "socks.svg",
+      "price": null,
+      "sizes": []
+    },
+    {
+      "id": "cap",
+      "name": {
+        "en": "Hack Club cap",
+        "fr": "Casquette Hack Club"
+      },
+      "stock": 0,
+      "asset": null,
+      "price": null,
+      "sizes": []
+    }
+  ]
+}
