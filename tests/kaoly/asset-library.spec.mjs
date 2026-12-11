@@ -85,3 +85,38 @@ test('without GPU or image clipboard support, hover uses CSS and Alt-click copie
   await expect(page.getByRole('status')).toHaveText('[ COPIED ]');
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
 });
+
+test('the header dots follow real loading and the skeleton reserves the image space', async ({page}) => {
+  await page.setViewportSize({width:320,height:640});
+  let releaseMedia, releaseStyle;
+  const mediaGate = new Promise(resolve=>releaseMedia=resolve);
+  const styleGate = new Promise(resolve=>releaseStyle=resolve);
+  await page.route(/\/library\/previews\/.+\.avif$/, async route=>{await mediaGate;await route.continue();});
+  await page.route('**/tokens.css', async route=>{await styleGate;await route.continue();});
+  try {
+    await page.goto(pagePath,{waitUntil:'commit'});
+    const bar = page.getByRole('progressbar');
+    await expect(bar).toHaveAttribute('aria-valuenow','33');
+    expect((await bar.boundingBox()).width).toBeGreaterThanOrEqual(32);
+    const frame = page.locator('.tile').filter({hasText:name}).locator('.frame');
+    await expect(frame).toHaveClass(/pending/);
+    const before = await frame.boundingBox();
+    releaseStyle();
+    await expect(bar).toHaveAttribute('aria-valuenow','67');
+    await page.evaluate(()=>document.fonts.ready);
+    releaseMedia();
+    await expect(bar).toHaveAttribute('aria-valuenow','100');
+    await expect(frame).not.toHaveClass(/pending/);
+    expect(await frame.boundingBox()).toEqual(before);
+  } finally {releaseStyle();releaseMedia();}
+});
+
+test('failed resources finish the indicator and leave the original link available', async ({page}) => {
+  await page.route('**/tokens.css',route=>route.abort());
+  await page.route(/\/library\/previews\/.+\.avif$/,route=>route.abort());
+  await page.goto(pagePath);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
+  const tile = page.locator('.tile').filter({hasText:name});
+  await expect(tile).toHaveAttribute('href',url);
+  await expect(tile.locator('.frame')).toHaveClass(/failed/);
+});
