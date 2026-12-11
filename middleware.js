@@ -35,6 +35,15 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  // Vercel applies the Kaoly document headers to the slashless URLs.
+  if (url.pathname === '/kaoly/invite/view/' || url.pathname === '/kaoly/preview/') {
+    url.pathname = url.pathname.slice(0, -1);
+    return new Response(null, {status: 307, headers: {
+      Location: url.pathname + url.search,
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+    }});
+  }
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }

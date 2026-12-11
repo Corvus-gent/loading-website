@@ -490,9 +490,7 @@
   ],
   "rewrites": [
     {"source": "/kaoly/preview", "destination": "/kaoly/preview/index.html"},
-    {"source": "/kaoly/preview/", "destination": "/kaoly/preview/index.html"},
     {"source": "/kaoly/invite/view", "destination": "/kaoly/invite/view/index.html"},
-    {"source": "/kaoly/invite/view/", "destination": "/kaoly/invite/view/index.html"},
     {"source": "/kaoly/merch", "destination": "/kaoly/merch/index.html"},
     {"source": "/kaoly/merch/", "destination": "/kaoly/merch/index.html"},
     {"source": "/kaoly/merch/shop", "destination": "/kaoly/merch/shop/index.html"},
