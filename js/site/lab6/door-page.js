@@ -5,6 +5,7 @@ const escaped = text => text.replace(/[&"<>]/g, c => ({'&': '&amp;', '"': '&quot
 const message = {
   code: 'Your word is ready. Press Enter.',
   wrong: 'The door stayed closed. Check the word and try again.',
+  link: 'This access link is invalid or has expired.',
 };
 const panel = (id, description, hidden) => `
 <div role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}"${hidden ? ' hidden' : ''}>
@@ -29,7 +30,25 @@ const panel = (id, description, hidden) => `
   <p class="status" role="status"></p>
 </div>`;
 
-export function doorPage(note, word, nonce) {
+function wordForm(word, manual) {
+  if (!word && !manual) return '<a href="/research">Enter a password</a>';
+  const action = manual ? '/research' : '/6/research';
+  const label = manual ? 'Password' : 'Access code';
+  const attributes = manual ? 'autocomplete="current-password"' : `autocomplete="off" readonly value="${escaped(word)}"`;
+  const reveal = word ? '<button class="word-reveal" data-reveal-word type="button" aria-label="Show access code" aria-controls="word" aria-pressed="false" hidden><span class="word-eye" aria-hidden="true"></span></button>' : '';
+  return `<form method="post" action="${action}">
+    <label for="word">${label}</label>
+    <div class="form-row">
+      <div class="word-field">
+        <input id="word" name="key" type="password" maxlength="200" required ${attributes}>
+        ${reveal}
+      </div>
+      <button class="word-submit"${word ? ' autofocus' : ''}>Enter</button>
+    </div>
+  </form>`;
+}
+
+export function doorPage(note, word, nonce, manual = false) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -58,14 +77,8 @@ export function doorPage(note, word, nonce) {
   <div class="door-panels">
     <dialog open class="door-card" aria-labelledby="door-title">
       <h1 id="door-title">Lab 6</h1>
-      <p class="status" role="status">${message[note] || 'The crow is waiting.'}</p>
-      <form method="post" action="/6/research">
-        <label for="word">Password or code</label>
-        <div class="form-row">
-          <input id="word" name="key" type="password" autocomplete="current-password" maxlength="200" required${word ? ` value="${escaped(word)}"` : ''}>
-          <button class="word-submit"${word ? ' autofocus' : ''}>Enter</button>
-        </div>
-      </form>
+      <p class="status" role="status">${message[note] || (manual ? 'Enter your Lab 6 password.' : 'Open an access link or sign in.')}</p>
+      ${wordForm(word, manual)}
     </dialog>
     <section class="door-card" aria-labelledby="members-title">
       <h2 id="members-title">Members</h2>

@@ -2,17 +2,17 @@
 // api/access.js (Node) calls mintSession('full') after a correct one-time email code.
 // Two tiers:
 //   cv   · /6/research/cv/  every project, a title and one line. Opened with the shared code:
-//          the button on /middenstrook links to /6/research/?code=<shared code>, the gate reads
-//          the query and fills in the field, the visitor presses Enter.
-//   full · everything under /6/research. Opened with RESEARCH_GATE_PASSWORD, or with a one-time
+//          a separately shared link supplies the code. The gate validates and fills the field.
+//   full · everything under /6/research. Opened with RESEARCH_GATE_PASSWORD on /research, or with a one-time
 //          code mailed to an address the rules at admin.corvus.gent/research allow.
 // Sessions last 12 hours and are HMACs with a server-only secret. The shared code is stored as a
-// sha256 only; change it with RESEARCH_CODE_HASH = sha256('lab6code:' + code) and update the button.
+// sha256 only; change it with RESEARCH_CODE_HASH = sha256('lab6code:' + code).
 import { next } from '@vercel/functions';
 import {doorPage} from './js/site/lab6/door-page.js';
 
 const COOKIE = 'lab6_research';
 const PATH = '/6/research';
+const PASSWORD_PATH = '/research';
 const CV_PATH = PATH + '/cv';
 const SESSION_SECONDS = 12 * 60 * 60;
 const DEFAULT_CODE_HASH = '95c26a0c6e912cd6031c6cfd3af856a2cacae90c0977f830d0ce2c8280d627a9';
@@ -77,7 +77,7 @@ const go = (location, cookie) => new Response(null, { status: 303, headers: {
   ...privateHeaders, Location: location, ...(cookie ? { 'Set-Cookie': cookie } : {}),
 } });
 
-function gatePage(note='', code='', status=200) {
+function gatePage(note='', code='', status=200, manual=false) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
   const csp = [
     "default-src 'none'",
@@ -91,7 +91,7 @@ function gatePage(note='', code='', status=200) {
     "frame-ancestors 'none'",
     "base-uri 'none'",
   ].join('; ');
-  return new Response(doorPage(note, code, nonce), {status, headers: {
+  return new Response(doorPage(note, code, nonce, manual), {status, headers: {
     ...privateHeaders,
     'Content-Type': 'text/html; charset=utf-8',
     'Referrer-Policy': 'strict-origin',
@@ -105,6 +105,7 @@ export async function researchGate(request) {
   const env = settings();
   const now = Math.floor(Date.now() / 1000);
   const path = url.pathname.replace(/\/$/, '');
+  const manual = path === PASSWORD_PATH;
   const cookie = (request.headers.get('cookie') || '').split(/;\s*/)
     .find(value => value.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1);
   const tier = await sessionTier(cookie, now, env);
@@ -113,7 +114,7 @@ export async function researchGate(request) {
     const origin = request.headers.get('origin');
     if (origin && origin !== url.origin) return html('Forbidden', 403);
     if (path === PATH + '/logout') return go(PATH + '/', sessionCookie('', 0));
-    if (path !== PATH) return html('Method not allowed', 405);
+    if (path !== PATH && !manual) return html('Method not allowed', 405);
     if (!env.secret) return html('Research access is temporarily unavailable.', 503);
 
     let input;
@@ -122,18 +123,19 @@ export async function researchGate(request) {
       try { input = (await request.formData()).get('key'); } catch { /* Invalid form data. */ }
     }
     if (typeof input === 'string' && input && input.length <= 200) {
-      if (env.sharedCodeEnabled && await isSharedCode(input, env.codeHash)) {
+      if (!manual && env.sharedCodeEnabled && await isSharedCode(input, env.codeHash)) {
         return tier === 'full' ? go(PATH + '/') : go(CV_PATH + '/', await mintSession('cv', env, now));
       }
-      if (env.password && await passwordMatches(input, env.password)) return go(PATH + '/', await mintSession('full', env, now));
+      if (manual && env.password && await passwordMatches(input, env.password)) return go(PATH + '/', await mintSession('full', env, now));
     }
-    return gatePage('wrong', '', 401);
+    return gatePage(manual ? 'wrong' : 'link', '', 401, manual);
   }
 
   if (request.method !== 'GET' && request.method !== 'HEAD') return html('Method not allowed', 405);
+  if (manual) return tier === 'full' ? go(PATH + '/') : gatePage('', '', 200, true);
   if (tier === 'full') return next({ headers: privateHeaders });
   if (tier === 'cv') return path === CV_PATH || path.startsWith(CV_PATH + '/') ? next({ headers: privateHeaders }) : go(CV_PATH + '/');
   const code = url.searchParams.get('code');
   return code && env.sharedCodeEnabled && await isSharedCode(code, env.codeHash)
-    ? gatePage('code', code.trim()) : gatePage();
+    ? gatePage('code', code.trim()) : gatePage(code ? 'link' : '');
 }

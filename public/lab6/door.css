@@ -129,6 +129,17 @@ input {
 }
 .form-row {display:grid;grid-template-columns:minmax(0,1fr) 8.5rem;gap:.45rem}
 dialog.door-card .form-row {grid-template-columns:minmax(0,1fr) 5rem}
+.word-field {position:relative;min-width:0}
+.word-field:has(.word-reveal:not([hidden])) input {padding-inline-end:3rem}
+.word-reveal {position:absolute;inset:auto .25rem auto auto;top:50%;transform:translateY(-50%);width:2.5rem;min-height:2.5rem;display:grid;place-items:center;padding:0}
+.word-reveal[hidden] {display:none}
+.word-eye {position:relative;display:block;width:1.15rem;height:.8rem;border:1.5px solid currentColor;border-radius:75% 25%;transform:rotate(45deg)}
+.word-eye::before {position:absolute;content:"";inset:50% auto auto 50%;width:.3rem;height:.3rem;transform:translate(-50%,-50%);background:currentColor;border-radius:50%}
+.word-reveal[aria-pressed="true"] .word-eye::after {position:absolute;content:"";inset:50% -.12rem auto;height:1.5px;background:currentColor}
+@keyframes lab6-eye-hint {0%,100% {opacity:1}50% {opacity:.25}}
+@media (prefers-reduced-motion:no-preference) {
+  .word-eye {animation:lab6-eye-hint .8s ease-in-out 3s 1}
+}
 .word-submit {background:var(--gold);color:#19122e;border-color:var(--gold);font-weight:600}
 .tabs {display:flex;gap:.4rem;margin-bottom:.75rem}
 .tabs button {width:7rem}

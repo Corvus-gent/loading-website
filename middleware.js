@@ -35,7 +35,11 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
-  if (/^\/6\/research(?:\/|$)/.test(url.pathname) && !url.searchParams.has('at')) {
+  const manualResearch = ['/research', '/research/'].includes(url.pathname);
+  if (manualResearch && url.hostname === 'admin.corvus.gent') {
+    return Response.redirect('https://corvus.gent/admin/research', 308);
+  }
+  if ((manualResearch || /^\/6\/research(?:\/|$)/.test(url.pathname)) && !url.searchParams.has('at')) {
     return researchGate(request);
   }
   if (url.searchParams.has('at')) {
@@ -46,9 +50,6 @@ export default function middleware(request) {
   }
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
-  }
-  if (url.hostname === 'admin.corvus.gent' && ['/research', '/research/'].includes(url.pathname)) {
-    return Response.redirect('https://corvus.gent/admin/research', 308);
   }
   if (request.method==='GET' && (/text\/html/i.test(request.headers.get('accept') || '') || url.pathname==='/middenstrook') &&
       !url.pathname.startsWith('/api/') && !/^\/middenstrook\/plane(?:\/|$)/.test(url.pathname) &&

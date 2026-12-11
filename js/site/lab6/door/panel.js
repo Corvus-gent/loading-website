@@ -4,6 +4,21 @@ if (url.searchParams.has('code')) {
   history.replaceState(null, '', url.pathname + url.search + url.hash);
 }
 
+const revealWord = document.querySelector('[data-reveal-word]');
+if (revealWord) {
+  const word = document.getElementById(revealWord.getAttribute('aria-controls'));
+  revealWord.hidden = false;
+  revealWord.addEventListener('click', () => {
+    const visible = word.type === 'password';
+    word.type = visible ? 'text' : 'password';
+    revealWord.setAttribute('aria-pressed', String(visible));
+  });
+  addEventListener('pagehide', () => {
+    word.type = 'password';
+    revealWord.setAttribute('aria-pressed', 'false');
+  });
+}
+
 const tabs = Array.from(document.querySelectorAll('[role=tab]'));
 for (const tab of tabs) {
   const panel = document.getElementById(tab.getAttribute('aria-controls'));
