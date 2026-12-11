@@ -11,8 +11,9 @@ if(team){ $("team").textContent = "Équipe · " + team; $("team").hidden=false; 
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
 const paris = mountParis($("paris"), $("art"));
 let stamp;
-function draw(){stamp?.destroy();stamp=mountStamp($("art"),{seed,side:0,reducedMotion:motion.matches,onFrame:paris.redraw});}
-motion.addEventListener("change",draw);
+function draw(){stamp?.destroy();stamp=mountStamp($("art"),{seed,side:0,reducedMotion:motion.matches || document.documentElement.dataset.limited === "true",onFrame:paris.redraw});}
+motion.addEventListener?.("change",draw);
+navigator.connection?.addEventListener?.("change",draw);
 draw();
 function fit(){
   const guest=$("guest"), word=document.querySelector(".word"), width=$("art").clientWidth;
@@ -22,10 +23,12 @@ function fit(){
   word.style.transform="scaleX("+(width*.88/word.offsetWidth)+")";
   mountPostmark($("postmark"),{seed});
 }
-new ResizeObserver(fit).observe($("art"));document.fonts.ready.then(fit);
+if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe($("art"));
+else window.addEventListener("resize",fit);
+document.fonts.ready.then(fit);
 
 async function makeGIF(){
-  const poster=await createImageBitmap(await exportPNG({prenom,seed,side:0,rsvpConfirmed:true}));
+  const poster=await createImageBitmap(await exportPNG({prenom,seed,side:0,rsvpConfirmed:true},{scale:2}));
   const worker=new Worker(new URL("./gif-worker.js",import.meta.url),{type:"module"});
   return new Promise((resolve,reject)=>{
     worker.onmessage=({data})=>{worker.terminate();data.error?reject(new Error(data.error)):resolve(new Blob([data],{type:"image/gif"}));};
@@ -37,7 +40,23 @@ import {setShareFile} from "./share.js";
 async function prepare(){
   const blob=await makeGIF();
   const url=URL.createObjectURL(blob);
-  $("animation").src=url;$("animation").hidden=false;
+  function showAnimation() {
+    const allowed = !motion.matches && document.documentElement.dataset.limited !== "true";
+    if (allowed && !$("animation").src) $("animation").src = url;
+    $("animation").hidden = !allowed;
+  }
+  showAnimation();
+  motion.addEventListener?.("change", showAnimation);
+  navigator.connection?.addEventListener?.("change", showAnimation);
   setShareFile(url,blob);
 }
-prepare().catch(()=>{$("status").textContent="Le GIF n’a pas pu être préparé. Recharge cette page pour réessayer.";});
+function useSelectionCard() {
+  setShareFile("/kaoly/invite/approved.gif",null,"approved");
+  $("download").textContent="Télécharger le GIF de sélection ↓";
+  $("status").textContent="Ta carte personnalisée est visible ici. Le GIF à partager est la carte de sélection KAOLY.";
+}
+if (typeof Worker === "function" && typeof OffscreenCanvas === "function" && typeof createImageBitmap === "function") {
+  prepare().catch(useSelectionCard);
+} else {
+  useSelectionCard();
+}

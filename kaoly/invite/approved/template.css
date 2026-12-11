@@ -1,0 +1,11 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--f-text)}
+main{max-width:34rem;margin:0 auto;padding:clamp(20px,7vw,72px) 20px}
+header,footer,label{font:500 12px/1.45 var(--f-mono)}
+header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:10px;color:var(--red)}
+h1{font:600 clamp(2.4rem,9vw,4.2rem)/1 var(--f-display);color:var(--red);margin:32px 0 12px}
+form{display:grid;gap:7px;margin:24px 0}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid var(--ink);border-radius:0}
+input{color:var(--ink);background:var(--paper);margin-bottom:8px}
+button{color:var(--paper);background:var(--ink);cursor:pointer}
+a{color:var(--ink)}:focus-visible{outline:2px solid var(--red);outline-offset:3px}
