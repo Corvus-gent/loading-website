@@ -1,8 +1,22 @@
 # Lab 6 door
 
-`lab6-door-scene.reference.js` is the approved art and audio reference. The build evaluates its still frame at 4000 ms with the pinned DotGothic16 subset, then runs OxiPNG. The live renderer preserves the drawing instructions and keeps the original depth order in four compact strips on a single upload texture. The WebGL path uses nearest-neighbour sampling and presents the poster if the graphics context fails. The Canvas 2D module is loaded only when a browser lacks WebGL2.
+`lab6-door-scene.reference.js` is the approved art and audio reference. The Rust baker invokes the reference's Canvas rasterizer at build time with the pinned DotGothic16 subset, packs the static layers into one indexed PNG, and checks its own fisheye and vignette against both reference poster rasters. OxiPNG compresses the posters. The Lab 6 workflow rebuilds and compares the atlas, posters and font byte for byte.
 
-Run `node tools/site/lab6-door.mjs` to regenerate the posters, esbuild output and asset version. The browser test creates fixture-only screenshots and a Chromium performance trace in `test-results/lab6`. The perf test uses 4× CPU slowdown, 60 ms latency, 4 Mbps down and 1 Mbps up. It measures the CPU work in animation callbacks, including texture submission. The screenshots use mock email, overview, VIP content and owner authority. The Redis integration tests exercise eligibility, one-time pass consumption, the attempt cap and aggregate activity in a separate disposable Redis database.
+WebGL2 samples the atlas with nearest-neighbour filtering and composites the parallax, lens, vignette and live effects in one fragment shader. The poster paints first and stays visible when WebGL2 is absent, the context is lost, or reduced motion is enabled. Harbour FM loads on click. The Vercel build consumes the checked-in assets with Node.
+
+The Prolog source in `tools/lab6-policy/rules.pl` verifies the compiled default policy used by the Node API. The internal crew toggle and owner-managed rules continue to apply at runtime. The historical verifier stays in the server module.
+
+Run `node tools/site/lab6-door.mjs` to refresh esbuild output and the asset version. The browser test creates fixture-only screenshots and a Chromium performance trace in `test-results/lab6`. Its 4× CPU slowdown, 60 ms latency and 4 Mbps down / 1 Mbps up trace measures main-thread animation callbacks. Use WebGL disjoint timer queries on a physical Android device for GPU time. The Redis integration tests exercise eligibility, one-time pass consumption, the attempt cap and aggregate activity in a separate disposable Redis database.
+
+To regenerate checked-in art assets, use the toolchain and pinned source in the Lab 6 workflow:
+
+```sh
+cargo +1.85.1 run --locked --release --manifest-path tools/lab6-bake/Cargo.toml -- "$bake_dir" "$bake_dir/DotGothic16.ttf"
+cp "$bake_dir"/atlas.{png,json} public/lab6/door/
+cp "$bake_dir"/door-{wide,narrow}.png public/lab6/
+cp "$bake_dir"/dotgothic16.woff2 public/lab6/fonts/
+node tools/site/lab6-door.mjs
+```
 
 The self-hosted fonts come from Google Fonts' OFL source families DotGothic16, IBM Plex Sans, IBM Plex Mono and Space Grotesk. Their licenses are in `public/lab6/fonts`. The DotGothic16 subset uses `pyftsubset --text='麻雀館研究室會員六大順發福LAB 6' --flavor=woff2`. Plex Sans uses the regular width and weight instance. Space Grotesk uses weight 600. The UI fonts use `pyftsubset --unicodes='U+0020-007E,U+00A0-00FF,U+2010-2027' --flavor=woff2`.
 

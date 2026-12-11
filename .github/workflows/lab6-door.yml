@@ -14,6 +14,9 @@ on:
       - 'tests/*lab6*.mjs'
       - 'tests/research-*.mjs'
       - 'tools/site/lab6-*.mjs'
+      - 'tools/lab6-bake/**'
+      - 'tools/lab6-policy/**'
+      - 'config/lab6-default-policy.json'
       - '.github/workflows/lab6-door.yml'
 jobs:
   verify:
@@ -33,6 +36,29 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify baked art and font
+        run: |
+          python -m pip install fonttools==4.61.1 brotli==1.2.1
+          rustup toolchain install 1.85.1 --profile minimal
+          bake_dir="$(mktemp -d)"
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/google/fonts/d5ef175583bb5f7a3b01bc6c4603dd4a1f445f34/ofl/dotgothic16/DotGothic16-Regular.ttf \
+            --output "$bake_dir/DotGothic16.ttf"
+          echo "3ad9af88726d42b40f7f365f0dcac785af73cf20ea6f1d5b44e57cc21150b8f1  $bake_dir/DotGothic16.ttf" | sha256sum --check
+          cargo +1.85.1 run --locked --release --manifest-path tools/lab6-bake/Cargo.toml -- "$bake_dir" "$bake_dir/DotGothic16.ttf"
+          cmp "$bake_dir/atlas.png" public/lab6/door/atlas.png
+          cmp "$bake_dir/atlas.json" public/lab6/door/atlas.json
+          cmp "$bake_dir/door-wide.png" public/lab6/door-wide.png
+          cmp "$bake_dir/door-narrow.png" public/lab6/door-narrow.png
+          cmp "$bake_dir/dotgothic16.woff2" public/lab6/fonts/dotgothic16.woff2
+      - name: Prove default access policy
+        run: |
+          docker run --rm -i swipl:9.2.9 sh -c 'cat >/tmp/rules.pl && swipl -q -s /tmp/rules.pl -g run_tests,main -t halt' \
+            < tools/lab6-policy/rules.pl > /tmp/lab6-default-policy.json
+          cmp /tmp/lab6-default-policy.json config/lab6-default-policy.json
       - run: node tools/site/lab6-door.mjs
       - run: node tests/lab6-upstash.mjs && node tests/lab6-lens.mjs && node tests/research-gate.mjs && node tests/research-access.mjs && node tests/eu-config.mjs
       - run: npx playwright install --with-deps chromium

@@ -38,7 +38,6 @@ export function doorPage(note, word, nonce) {
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#0b0e2a">
   <title>Lab 6 · Corvus</title>
-  <link rel="preload" href="/lab6/fonts/dotgothic16.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${asset('door.css')}">
 </head>
 <body>

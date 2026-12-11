@@ -5,6 +5,7 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {once} from 'node:events';
 import {chromium, devices} from 'playwright';
+import {createCanvas, loadImage} from '@napi-rs/canvas';
 
 const out = resolve(process.env.LAB6_REVIEW_DIR || 'test-results/lab6');
 await mkdir(out, {recursive: true});
@@ -189,6 +190,42 @@ try {
     await shot(keyboard, 'keyboard-only');
     await keyboard.close();
 
+    const comparison = await browser.newPage({viewport:{width:1440, height:900}, deviceScaleFactor:2});
+    await comparison.addInitScript(() => {
+      const draw = WebGL2RenderingContext.prototype.drawArrays;
+      WebGL2RenderingContext.prototype.drawArrays = function(...args) {
+        draw.apply(this, args);
+        if (window.firstDoorFrame) return;
+        const {drawingBufferWidth: width, drawingBufferHeight: height} = this;
+        const pixels = new Uint8Array(width * height * 4);
+        this.readPixels(0, 0, width, height, this.RGBA, this.UNSIGNED_BYTE, pixels);
+        window.firstDoorFrame = {width, height, pixels: Array.from(pixels)};
+      };
+    });
+    await nav(comparison);
+    await comparison.waitForFunction(() => window.firstDoorFrame);
+    const {width, height, pixels} = await comparison.evaluate(() => window.firstDoorFrame);
+    const reference = await loadImage('public/lab6/door-wide.png');
+    assert.equal(width, reference.width);
+    assert.equal(height, reference.height);
+    const referenceCanvas = createCanvas(width, height);
+    const referenceContext = referenceCanvas.getContext('2d');
+    referenceContext.drawImage(reference, 0, 0);
+    const expected = referenceContext.getImageData(0, 0, width, height).data;
+    let changed = 0, beyondRounding = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const a = (y * width + x) * 4, b = ((height - 1 - y) * width + x) * 4;
+        const delta = Math.max(...[0, 1, 2].map(channel => Math.abs(expected[a+channel] - pixels[b+channel])));
+        if (delta > 0) changed++;
+        if (delta > 2) beyondRounding++;
+      }
+    }
+    const match = 1 - changed / (width * height);
+    console.log(`Lab 6 first GPU frame vs reference: ${(match * 100).toFixed(2)}% exact, ${beyondRounding} pixels differ by more than two levels.`);
+    assert.ok(match > 0.99 && beyondRounding < width * height * 0.001, 'GPU first frame retains the reference composition');
+    await comparison.close();
+
     const fallback = await browser.newPage();
     await fallback.addInitScript(() => {
       const getContext = HTMLCanvasElement.prototype.getContext;
@@ -197,7 +234,10 @@ try {
       };
     });
     await nav(fallback);
-    await fallback.locator('[data-renderer=canvas2d][data-ready=true]').waitFor();
+    const poster = fallback.locator('[data-lab6-scene] picture img');
+    await poster.waitFor({state:'visible'});
+    assert.ok(await poster.evaluate(img => img.complete && img.naturalWidth > 0));
+    assert.equal(await fallback.locator('[data-lab6-scene] canvas').count(), 0);
     await fallback.close();
 
     const offline = await browser.newPage({reducedMotion:'reduce'});
