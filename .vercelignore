@@ -60,3 +60,5 @@ output
 .env*
 .runtime/
 output/
+
+!tools/site/cache-kaoly-invite.mjs
