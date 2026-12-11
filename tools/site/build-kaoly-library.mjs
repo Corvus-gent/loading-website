@@ -61,7 +61,7 @@ async function tile({name,url,type,w,h,bytes}) {
     media = `<span class="file">${escape(extname(name).slice(1) || 'FILE')}</span>`;
   }
   const details = w && h ? `${w}×${h} · ${size}` : size;
-  return `<a class="tile" href="${escape(url)}" aria-describedby="copy-help"><span class="frame">${media}<span class="hint" aria-hidden="true"></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">${escape(name)}<span class="file-meta"> · ${details}</span></span></a>`;
+  return `<div class="asset"><a class="tile" href="${escape(url)}" aria-describedby="copy-help"><span class="frame">${media}<span class="hint" aria-hidden="true"></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">${escape(name)}<span class="file-meta"> · ${details}</span></span></a><a class="save" href="${original}" download="${escape(name.split('/').pop())}" aria-label="Download ${escape(name)}" title="Download original">↓</a></div>`;
 }
 
 const manifest = [];

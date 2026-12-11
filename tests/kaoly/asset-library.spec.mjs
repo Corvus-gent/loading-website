@@ -35,21 +35,42 @@ test('both host paths pass middleware and precede the generic asset rewrite', as
   }
 });
 
-test('click copies the URL and Option-click writes the original pixels as PNG', async ({page,context}) => {
+async function clipboardImage(page) {
+  return page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read();
+    if (!item?.types.includes('image/png')) return [];
+    const bitmap = await createImageBitmap(await item.getType('image/png'));
+    const size = [bitmap.width,bitmap.height];
+    bitmap.close();
+    return size;
+  });
+}
+
+test('one click copies a full-resolution PNG', async ({page,context}) => {
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.goto(pagePath);
   const tile = page.locator('.tile').filter({hasText:name});
   await tile.click();
   await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
+  expect(await clipboardImage(page)).toEqual([1200,1500]);
   await expect(tile.locator('.hint')).toBeHidden();
-  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
-  await tile.click({modifiers:['Alt']});
-  await expect.poll(()=>page.evaluate(async()=>{
-    const [item] = await navigator.clipboard.read();
-    if (!item?.types.includes('image/png')) return [];
-    const image = await createImageBitmap(await item.getType('image/png'));
-    const dimensions = [image.width,image.height]; image.close(); return dimensions;
-  })).toEqual([1200,1500]);
+});
+
+test('double-click downloads one byte-identical original and preserves the clipboard', async ({page,context,request}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto(pagePath);
+  await page.evaluate(()=>navigator.clipboard.writeText('keep this'));
+  const downloads = [];
+  page.on('download',file=>downloads.push(file));
+  const downloading = page.waitForEvent('download');
+  await page.locator('.tile').filter({hasText:name}).dblclick();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe(name);
+  expect(await readFile(await file.path())).toEqual(await (await request.get('/kaoly/assets/'+name)).body());
+  await page.waitForTimeout(500);
+  expect(downloads).toHaveLength(1);
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('keep this');
+  await expect(page.getByRole('status')).toBeHidden();
 });
 
 test('one shared canvas covers the preview and reduced motion uses CSS', async ({page}) => {
@@ -59,7 +80,7 @@ test('one shared canvas covers the preview and reduced motion uses CSS', async (
   await expect(hint).toBeHidden();
   await tile.hover();
   await expect(hint).toBeVisible();
-  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('CLICK TO COPY LINK');
+  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('CLICK TO COPY IMAGE');
   const canvas = tile.locator('canvas');
   await expect(canvas).toBeVisible();
   expect(await canvas.boundingBox()).toEqual(await tile.locator('img').boundingBox());
@@ -72,7 +93,7 @@ test('one shared canvas covers the preview and reduced motion uses CSS', async (
   await expect(canvas).toBeHidden();
 });
 
-test('without GPU or image clipboard support, hover uses CSS and Alt-click copies the URL', async ({page,context}) => {
+test('without GPU or image clipboard support, hover uses CSS and a click reports the link fallback', async ({page,context}) => {
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.addInitScript(() => {
     Object.defineProperty(window,'ClipboardItem',{value:undefined});
@@ -86,8 +107,8 @@ test('without GPU or image clipboard support, hover uses CSS and Alt-click copie
   await tile.hover();
   await expect(tile.locator('.frame')).toHaveClass(/lowfx/);
   await expect(page.locator('canvas')).toBeHidden();
-  await tile.click({modifiers:['Alt']});
-  await expect(page.getByRole('status')).toHaveText('[ COPIED ]');
+  await tile.click();
+  await expect(page.getByRole('status')).toHaveText('[ LINK COPIED ]');
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
 });
 
@@ -134,11 +155,12 @@ test('keyboard focus explains Enter and confirms the copy in the same frame', as
   await page.keyboard.press('Tab');
   const tile = page.locator('.tile:focus-visible'), hint = tile.locator('.hint');
   await expect(hint).toBeVisible();
-  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('ENTER TO COPY LINK');
-  const href = await tile.getAttribute('href');
+  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('ENTER TO COPY IMAGE');
   await page.keyboard.press('Enter');
   await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
-  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(href);
+  expect(await clipboardImage(page)).toEqual([1200,1500]);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link',{name:'Download '+name})).toBeFocused();
 });
 
 test.describe('touch', () => {
@@ -148,10 +170,20 @@ test.describe('touch', () => {
     await page.goto(pagePath);
     const tile = page.locator('.tile').filter({hasText:name}), hint = tile.locator('.hint');
     await expect(hint).toBeVisible();
-    expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('TAP TO COPY LINK');
+    expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('TAP TO COPY IMAGE');
     await tile.tap();
     await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
-    expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
+    expect(await clipboardImage(page)).toEqual([1200,1500]);
+  });
+  test('two taps start a download of the original', async ({page,context}) => {
+    await context.grantPermissions(['clipboard-read','clipboard-write']);
+    await page.goto(pagePath);
+    const tile = page.locator('.tile').filter({hasText:name});
+    const box = await tile.boundingBox();
+    const downloading = page.waitForEvent('download');
+    await page.touchscreen.tap(box.x+20,box.y+20);
+    await page.touchscreen.tap(box.x+20,box.y+20);
+    expect((await downloading).suggestedFilename()).toBe(name);
   });
 });
 
