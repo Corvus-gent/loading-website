@@ -80,7 +80,13 @@ test('one shared canvas covers the preview and reduced motion uses CSS', async (
   await expect(hint).toBeHidden();
   await tile.hover();
   await expect(hint).toBeVisible();
-  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('CLICK TO COPY IMAGE');
+  await expect(hint.locator('.copy-label')).toHaveText('Copy image');
+  const icon = await hint.locator('.copy-icon').boundingBox();
+  const overlay = await hint.boundingBox();
+  expect(icon.width).toBeGreaterThanOrEqual(60);
+  expect(Math.abs(icon.x + icon.width/2 - overlay.x - overlay.width/2)).toBeLessThan(1);
+  expect(await hint.locator('.copy-label').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
+  expect(await hint.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');
   const canvas = tile.locator('canvas');
   await expect(canvas).toBeVisible();
   expect(await canvas.boundingBox()).toEqual(await tile.locator('img').boundingBox());
@@ -147,7 +153,7 @@ test('failed resources finish the indicator and leave the original link availabl
   await expect(tile.locator('.frame')).toHaveClass(/failed/);
 });
 
-test('keyboard focus explains Enter and confirms the copy in the same frame', async ({page,context}) => {
+test('keyboard focus shows the large copy cue and Enter confirms in the frame', async ({page,context}) => {
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.goto(pagePath);
   await page.keyboard.press('Tab');
@@ -155,7 +161,8 @@ test('keyboard focus explains Enter and confirms the copy in the same frame', as
   await page.keyboard.press('Tab');
   const tile = page.locator('.tile:focus-visible'), hint = tile.locator('.hint');
   await expect(hint).toBeVisible();
-  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('ENTER TO COPY IMAGE');
+  await expect(hint.locator('.copy-icon')).toBeVisible();
+  await expect(hint.locator('.copy-label')).toHaveText('Copy image');
   await page.keyboard.press('Enter');
   await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
   expect(await clipboardImage(page)).toEqual([1200,1500]);
@@ -170,7 +177,9 @@ test.describe('touch', () => {
     await page.goto(pagePath);
     const tile = page.locator('.tile').filter({hasText:name}), hint = tile.locator('.hint');
     await expect(hint).toBeVisible();
-    expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('TAP TO COPY IMAGE');
+    await expect(hint.locator('.copy-icon')).toBeHidden();
+    await expect(hint.locator('.copy-label')).toHaveText('Copy image');
+    expect(await hint.locator('.copy-label').evaluate(el=>getComputedStyle(el,'::before').content)).toContain('Tap to');
     await tile.tap();
     await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
     expect(await clipboardImage(page)).toEqual([1200,1500]);

@@ -56,16 +56,21 @@ canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
 @keyframes wipe{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){.lowfx:before{animation:none}}
 footer{margin:44px 0 20px;border-top:1px solid var(--line);padding-top:12px}footer:after{content:"";display:block;width:4px;height:4px;background:#bfe6f2}
-.hint,output{position:absolute;bottom:10px;left:10px;z-index:3;background:var(--ink);color:var(--paper);padding:5px 9px;border:1px solid var(--paper);font:500 11px/1.5 var(--f-mono);white-space:nowrap;pointer-events:none}
+output{position:absolute;bottom:10px;left:10px;z-index:3;background:var(--ink);color:var(--paper);padding:5px 9px;border:1px solid var(--paper);font:500 11px/1.5 var(--f-mono);white-space:nowrap;pointer-events:none}
 .hint,output:empty{display:none}
+.hint{position:absolute;inset:0;z-index:3;container-type:size;place-content:center;justify-items:center;gap:10px;pointer-events:none;background:rgb(26 18 20 / 68%);color:var(--paper)}
+.copy-icon{position:relative;width:min(24cqmin,82px);aspect-ratio:1}
+.copy-icon:before,.copy-icon:after{content:"";position:absolute;box-sizing:border-box;width:72%;height:78%;border:clamp(2px,1.2cqmin,4px) solid currentColor}
+.copy-icon:before{top:0;left:0}.copy-icon:after{bottom:0;right:0;background:var(--ink)}
+.copy-label{font:500 min(9cqw,17cqh,34px)/1.1 var(--f-mono);letter-spacing:.04em}
 @media(scripting:enabled){
  .tile{cursor:copy}
- .tile:is(:hover,:focus-visible) .hint{display:block}
- .hint:before{content:"[ CLICK TO COPY IMAGE ]"}
- .tile:focus-visible .hint:before{content:"[ ENTER TO COPY IMAGE ]"}
+ .tile:is(:hover,:focus-visible) .hint{display:grid}
 }
-@media(scripting:enabled) and (hover:none){.tile .hint{display:block}.hint:before{content:"[ TAP TO COPY IMAGE ]"}}
-.tile:not(:has(img)) .hint:before{content:"[ COPY LINK ]"}
+@media(scripting:enabled) and (hover:none){
+ .tile .hint{display:block;inset:auto auto 10px 10px;container-type:normal;background:var(--ink);padding:5px 9px;border:1px solid var(--paper)}
+ .copy-icon{display:none}.copy-label{font:500 11px/1.5 var(--f-mono)}.copy-label:before{content:"Tap to "}
+}
 .tile .frame:has(output:not(:empty)) .hint{display:none}
 @media(max-width:680px){.intro{grid-template-columns:1fr auto}.intro p{grid-row:2;grid-column:1/-1}}
 @media(max-width:440px){header{font-size:10px}.intro{margin:20px 0;gap:8px}.intro p{font-size:10px}}
@@ -78,7 +83,7 @@ footer{margin:44px 0 20px;border-top:1px solid var(--line);padding-top:12px}foot
 <div class="intro"><h1 aria-label="Assets"><span>Assets</span></h1><p id="copy-help"><span class="mouse-help">Click to copy image · Double-click to download</span><span class="touch-help">Tap to copy image · Double-tap to download</span></p><label class="info-toggle" for="file-info">File info</label></div>
 <section id="asset-grid" aria-label="Media library">
 <!-- assets:start -->
-<div class="asset"><a class="tile" href="https://kaoly.corvus.gent/assets/hackathon-20-teams-selected.png" aria-describedby="copy-help"><span class="frame"><picture><source type="image/avif" width="1200" height="1500" srcset="/kaoly/assets/library/previews/5ab94278e95289636b7e.avif"><img src="/kaoly/assets/hackathon-20-teams-selected.png" width="1200" height="1500" loading="lazy" decoding="async" alt=""></picture><span class="hint" aria-hidden="true"></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">hackathon-20-teams-selected.png<span class="file-meta"> · 1200×1500 · 122 KB</span></span></a><a class="save" href="/kaoly/assets/hackathon-20-teams-selected.png" download="hackathon-20-teams-selected.png" aria-label="Download hackathon-20-teams-selected.png" title="Download original">↓</a></div>
+<div class="asset"><a class="tile" href="https://kaoly.corvus.gent/assets/hackathon-20-teams-selected.png" aria-describedby="copy-help"><span class="frame"><picture><source type="image/avif" width="1200" height="1500" srcset="/kaoly/assets/library/previews/5ab94278e95289636b7e.avif"><img src="/kaoly/assets/hackathon-20-teams-selected.png" width="1200" height="1500" loading="lazy" decoding="async" alt=""></picture><span class="hint" aria-hidden="true"><span class="copy-icon"></span><span class="copy-label">Copy image</span></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">hackathon-20-teams-selected.png<span class="file-meta"> · 1200×1500 · 122 KB</span></span></a><a class="save" href="/kaoly/assets/hackathon-20-teams-selected.png" download="hackathon-20-teams-selected.png" aria-label="Download hackathon-20-teams-selected.png" title="Download original">↓</a></div>
 <!-- assets:end -->
 </section><footer aria-hidden="true"></footer></main>
 <canvas id="effect" role="presentation" hidden></canvas><output role="status" aria-live="polite"></output>
