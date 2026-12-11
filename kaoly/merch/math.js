@@ -99,8 +99,8 @@ function ari(a,b){
   const both=pairs(a.map((x,i)=>JSON.stringify([x,b[i]]))),u=pairs(a),v=pairs(b),exp=u*v/(a.length*(a.length-1)/2);
   return ((u+v)/2===exp)?1:(both-exp)/((u+v)/2-exp);
 }
-export function posterior(na,ra,nb,rb){
-  const r=random(9001),bins=[Array(48).fill(0),Array(48).fill(0)],lift=[];
+function betaSampler(){
+  const r=random(9001);
   function gamma(a){
     const d=a-1/3,c=1/Math.sqrt(9*d);
     while(true){
@@ -110,7 +110,18 @@ export function posterior(na,ra,nb,rb){
       if(u<1-.0331*x**4||Math.log(u)<x*x/2+d*(1-v+Math.log(v)))return d*v;
     }
   }
-  const beta=(n,k)=>{const a=gamma(1+k);return a/(a+gamma(1+n-k))};
+  return (n,k)=>{const a=gamma(1+k);return a/(a+gamma(1+n-k))};
+}
+// Pairwise ballots sample one preference probability. Abstentions carry no direction.
+export function preferenceProbability(a,b){
+  if(a===b)return .5;
+  const beta=betaSampler();
+  let above=0;
+  for(let i=0;i<10000;i++)if(beta(a+b,b)>.5)above++;
+  return above/10000;
+}
+export function posterior(na,ra,nb,rb){
+  const beta=betaSampler(),bins=[Array(48).fill(0),Array(48).fill(0)],lift=[];
   for(let i=0;i<20000;i++){
     const a=beta(na,ra),b=beta(nb,rb);lift.push(b-a);
     [a,b].forEach((v,j)=>bins[j][Math.min(47,Math.floor(v*48))]++);
