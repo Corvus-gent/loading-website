@@ -6,11 +6,11 @@ export function startHarbourFm(state) {
     const now = ctx.currentTime;
     const master = ctx.createGain();
     master.gain.setValueAtTime(0, now);
-    master.gain.linearRampToValueAtTime(0.22, now + 2.5);
+    master.gain.linearRampToValueAtTime(0.025, now + 4);
     master.connect(ctx.destination);
     const delay = ctx.createDelay(1.5); delay.delayTime.value = 0.42;
     const feedback = ctx.createGain(); feedback.gain.value = 0.38;
-    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 2200;
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 1400;
     delay.connect(tone); tone.connect(feedback); feedback.connect(delay); tone.connect(master);
     const dry = ctx.createGain(); dry.gain.value = 0.8; dry.connect(master);
     const padFilter = ctx.createBiquadFilter(); padFilter.type = 'lowpass'; padFilter.frequency.value = 700;
@@ -46,7 +46,7 @@ export function startHarbourFm(state) {
       o.start(t); o2.start(t); o.stop(t + 2.4); o2.stop(t + 2.4);
     };
     const moves = [-2, -1, -1, 1, 1, 2, 0];
-    const gaps = [0.6, 0.9, 1.2, 1.8, 2.4];
+    const gaps = [1.2, 1.8, 2.4, 3.2, 4.0];
     const tick = () => {
       while (next < ctx.currentTime + 0.6) {
         step += moves[Math.floor(Math.random() * moves.length)];

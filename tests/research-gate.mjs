@@ -8,7 +8,7 @@ const {researchGate, mintSession, isSharedCode} = await import('../research-gate
 const SHARED = 'harbour-test-code';
 process.env.RESEARCH_CODE_HASH = createHash('sha256').update('lab6code:' + SHARED).digest('hex');
 const req = (path, init = {}) => new Request('https://corvus.gent' + path, init);
-const form = (key, cookie) => req('/6/research', {method: 'POST', body: new URLSearchParams({key}), headers: {'content-type': 'application/x-www-form-urlencoded', 'content-length': '40', ...(cookie ? {cookie: 'lab6_research=' + cookie} : {})}});
+const form = (key, cookie, path = '/6/research') => req(path, {method: 'POST', body: new URLSearchParams({key}), headers: {'content-type': 'application/x-www-form-urlencoded', 'content-length': '40', ...(cookie ? {cookie: 'lab6_research=' + cookie} : {})}});
 const cookieOf = r => r.headers.get('set-cookie')?.match(/lab6_research=([^;]+)/)?.[1];
 const as = (cookie, path) => researchGate(req(path, {headers: {cookie: 'lab6_research=' + cookie}}));
 const served = r => r.headers.get('x-middleware-next') === '1';
@@ -18,7 +18,13 @@ const page = readFileSync(new URL('../public/middenstrook.html', import.meta.url
 assert.ok(page.includes('href="/6/research/"'));
 assert.ok(!page.includes('href="/6/research/?code='));
 const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
-assert.ok(vercel.redirects.some(r => r.source === '/research' && r.destination === '/6/research/'));
+assert.ok(!vercel.redirects.some(r => r.source === '/research' || r.source === '/research/'));
+const manualPage = await (await researchGate(req('/research/'))).text();
+assert.match(manualPage, /action="\/research"/);
+assert.match(manualPage, /autocomplete="current-password"/);
+const barePage = await (await researchGate(req('/6/research/'))).text();
+assert.match(barePage, /href="\/research"/);
+assert.doesNotMatch(barePage, /name="key"/);
 
 // The gate reads the query, fills in the field and strips it from the address bar.
 let r = await researchGate(req(`/6/research/?code=${SHARED}`));
@@ -27,6 +33,8 @@ assert.ok(body.includes(`value="${SHARED}"`) && body.includes('Your word is read
 assert.match(body, /name="key" type="password"/);
 assert.match(r.headers.get('content-security-policy'), /script-src 'nonce-[A-Za-z0-9+/]+' 'strict-dynamic'/);
 assert.equal(r.headers.get('referrer-policy'), 'strict-origin');
+assert.match(body, /readonly value=/);
+assert.match(body, /data-reveal-word/);
 assert.equal(r.headers.get('cache-control'), 'private, no-store');
 for (const bad of ['nope', '"><script>alert(1)</script>']) {
   body = await (await researchGate(req('/6/research/?code=' + encodeURIComponent(bad)))).text();
@@ -44,7 +52,9 @@ assert.equal(r.status, 303);
 assert.equal(r.headers.get('location'), '/6/research/cv/');
 
 // Password → full (same cookie format as before, so live sessions survive); code never downgrades it.
-r = await researchGate(form('local-word'));
+assert.equal((await researchGate(form('local-word'))).status, 401);
+assert.equal((await researchGate(form(SHARED, undefined, '/research'))).status, 401);
+r = await researchGate(form('local-word', undefined, '/research'));
 assert.equal(r.headers.get('location'), '/6/research/');
 const full = cookieOf(r);
 assert.match(full, /^\d{10}\.[0-9a-f]{32}\.[0-9a-f]{64}$/);
@@ -66,7 +76,7 @@ const now = Math.floor(Date.now() / 1000);
 for (const forged of [cv.slice(3), 'cv.' + full, `${now + 100}.${'a'.repeat(32)}.${'b'.repeat(64)}`]) {
   r = await as(forged, '/6/research/');
   assert.equal(r.status, 200);
-  assert.ok((await r.text()).includes('name="key"'));
+  assert.ok((await r.text()).includes('href="/research"'));
 }
 const old = (await mintSession('full', undefined, now - 13 * 3600)).match(/lab6_research=([^;]+)/)[1];
 assert.equal((await as(old, '/6/research/')).status, 200, '12-hour sessions end');

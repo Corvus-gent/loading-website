@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
         invites: [{id:'mock-id', expires:Date.now()+3600000}], crew: true, rules:'@corvus.gent', activity:[{date:'2026-12-10',counts:{'pass-request':4,opened:2}}],
       });
     }
-    if (/^\/6\/research(?:\/|$)/.test(path)) {
+    if (path === '/research' || /^\/6\/research(?:\/|$)/.test(path)) {
       const result = await researchGate(new Request(url, {method:req.method, headers:req.headers, body}));
       if (result.headers.get('x-middleware-next') !== '1') {
         res.writeHead(result.status, Object.fromEntries(result.headers));
@@ -115,16 +115,30 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.equal(requests.some(p => /\/fm-/.test(p)), false, 'FM must not load before click');
       await shot(page, 'door-' + width);
-      await page.getByLabel('Password or code').focus();
+      assert.equal(await page.locator('#word').count(), 0);
+      await page.getByRole('link', {name:'Enter a password'}).click();
+      const passwordField = page.getByLabel('Password', {exact:true});
+      await passwordField.focus();
       await shot(page, 'login-' + width);
-      const word = page.getByLabel('Password or code');
-      await word.fill('wrong');
-      await word.press('Enter');
+      await passwordField.fill('wrong');
+      await passwordField.press('Enter');
       await page.getByText('The door stayed closed.', {exact:false}).waitFor();
       await nav(page, gate + '?code=' + code);
       await page.waitForURL(origin + gate);
+      const word = page.getByLabel('Access code', {exact:true});
+      const eye = page.getByRole('button', {name:'Show access code'});
       assert.equal(await word.inputValue(), code);
-      await page.keyboard.press('Enter');
+      assert.equal(await word.getAttribute('type'), 'password');
+      assert.equal(await word.getAttribute('readonly'), '');
+      assert.equal(await eye.locator('span').evaluate(icon => getComputedStyle(icon).animationDelay), '3s');
+      await eye.press('Enter');
+      assert.equal(await word.getAttribute('type'), 'text');
+      await eye.press('Enter');
+      assert.equal(await word.getAttribute('type'), 'password');
+      assert.equal(await word.evaluate(input => new FormData(input.form).get('key')), code);
+      const submittedCode = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/6/research'));
+      await page.getByRole('button', {name:'Enter',exact:true}).press('Enter');
+      assert.equal((await submittedCode).status(), 303);
       await page.getByRole('heading', {name:'Lab 6 overview fixture'}).waitFor();
       await shot(page, 'overview-' + width);
       await context.clearCookies();
@@ -173,7 +187,7 @@ try {
     await reduced.close();
 
     const keyboard = await browser.newPage({viewport:{width:834,height:960}});
-    await nav(keyboard);
+    await nav(keyboard, '/research');
     await keyboard.keyboard.press('Tab');
     assert.equal(await keyboard.evaluate(() => document.activeElement.textContent), 'Corvus');
     await keyboard.keyboard.press('Tab');
