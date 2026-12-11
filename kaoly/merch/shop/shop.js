@@ -43,6 +43,8 @@ function renderEvent(){
    well.append(image);card.append(well,link);$('hackProducts').append(card);
 }
 function render(){
+ $('studioLink').href='/merch/studio/'+(lang==='fr'?'':'en.html');
+ $('studioLink').textContent=lang==='fr'?'Atelier 3D':'3D studio';
  $('ladderLink').href=lang==='fr'?'/merch/ladder/':'/merch/ladder/en.html';
  $('ladderLink').textContent=lang==='fr'?'Variantes':'Variants';
  $('eventReview').href='/merch/ab/ab4'+(lang==='fr'?'':'-en')+'.html';
