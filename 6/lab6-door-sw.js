@@ -13,7 +13,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || request.mode === 'navigate' || url.origin !== self.location.origin ||
-      !/^\/lab6\/(?:door-(?:wide|narrow)\.png|door\.css|fonts\/[\w-]+\.woff2|door\/[\w-]+\.js)$/.test(url.pathname)) return;
+      !/^\/lab6\/(?:door-(?:wide|narrow)\.png|door\.css|fonts\/[\w-]+\.woff2|door\/(?:atlas\.png|[\w-]+\.js))$/.test(url.pathname)) return;
   const cache = caches.open(cacheName);
   const refresh = cache.then(async assetCache => {
     const response = await fetch(request);

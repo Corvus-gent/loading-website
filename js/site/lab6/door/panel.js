@@ -95,3 +95,55 @@ if ('serviceWorker' in navigator) {
   const version = new URL(import.meta.url).searchParams.get('v');
   if (version) void navigator.serviceWorker.register('/6/lab6-door-sw.js?v=' + encodeURIComponent(version), {scope: '/6/'}).catch(() => {});
 }
+
+const radio = document.querySelector('[data-lab6-radio]');
+if (radio) mountRadio(radio);
+
+function mountRadio(radio) {
+  const sound = {};
+  let fm, wantsSound = false, startingSound = false;
+  let visible = false;
+  const active = () => visible && !document.hidden;
+
+  function audioVisibility() {
+    if (!sound.fm) return;
+    const context = sound.fm.ctx;
+    void (active() ? context.resume() : context.suspend()).catch(() => {});
+  }
+
+  function stopAudio() {
+    wantsSound = false;
+    fm?.stopHarbourFm(sound);
+    radio.setAttribute('aria-pressed', 'false');
+  }
+
+  radio.addEventListener('click', async () => {
+    if (wantsSound) {
+      stopAudio();
+      return;
+    }
+    if (startingSound) return;
+    wantsSound = true;
+    startingSound = true;
+    try {
+      fm ??= await import('./fm.js');
+      if (!wantsSound) return;
+      if (!fm.startHarbourFm(sound)) throw Error('Audio unavailable');
+      radio.setAttribute('aria-pressed', 'true');
+      audioVisibility();
+    } catch {
+      stopAudio();
+      radio.textContent = 'Harbour FM unavailable';
+    } finally {
+      startingSound = false;
+    }
+  });
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    audioVisibility();
+  });
+  observer.observe(radio.closest('[data-lab6-scene]') || radio);
+  document.addEventListener('visibilitychange', audioVisibility);
+  addEventListener('pagehide', stopAudio);
+}

@@ -1,3 +1,4 @@
+import defaultPolicy from '../config/lab6-default-policy.json' with {type: 'json'};
 // Lab 6 full access: who may unlock /6/research with a one-time email code.
 // Gabe edits the rules at admin.corvus.gent/research; they live in Redis as plain text.
 // Until he saves them once, DEFAULT_RULES apply. Rules, one per line, like a firewall:
@@ -16,10 +17,16 @@ import {recentActivity, recordActivity} from './_lab6-activity.js';
 import {createInvite, currentInvites, revokeInvite} from './_lab6-invites.js';
 
 export const RULES_KEY = 'lab6:access:rules';
-export const DEFAULT_RULES = `# Lab 6 · who may unlock the full research room
-@corvus.gent
-sha256:8b51a826d2738ea4c5934cdfb56ea490a23021b68c8c340c3bb69b3f5a20675d  # UGent professor
-`;
+const defaultPolicyRules = {
+  internal: '@corvus.gent',
+  legacy: 'sha256:8b51a826d2738ea4c5934cdfb56ea490a23021b68c8c340c3bb69b3f5a20675d  # UGent professor',
+};
+export const DEFAULT_RULES = [
+  '# Lab 6 · who may unlock the full research room',
+  ...defaultPolicy.allow.map(key => defaultPolicyRules[key]),
+  ...defaultPolicy.deny.map(key => '!' + defaultPolicyRules[key]),
+  '',
+].join('\n');
 const CODE_TTL = 600, TRIES = 5, SENDS_PER_DAY = 5;
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
