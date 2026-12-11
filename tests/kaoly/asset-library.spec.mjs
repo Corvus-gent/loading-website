@@ -40,7 +40,8 @@ test('click copies the URL and Option-click writes the original pixels as PNG', 
   await page.goto(pagePath);
   const tile = page.locator('.tile').filter({hasText:name});
   await tile.click();
-  await expect(page.getByRole('status')).toHaveText('[ COPIED ]');
+  await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
+  await expect(tile.locator('.hint')).toBeHidden();
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
   await tile.click({modifiers:['Alt']});
   await expect.poll(()=>page.evaluate(async()=>{
@@ -54,7 +55,11 @@ test('click copies the URL and Option-click writes the original pixels as PNG', 
 test('one shared canvas covers the preview and reduced motion uses CSS', async ({page}) => {
   await page.goto(pagePath);
   const tile = page.locator('.tile').filter({hasText:name});
+  const hint = tile.locator('.hint');
+  await expect(hint).toBeHidden();
   await tile.hover();
+  await expect(hint).toBeVisible();
+  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('CLICK TO COPY LINK');
   const canvas = tile.locator('canvas');
   await expect(canvas).toBeVisible();
   expect(await canvas.boundingBox()).toEqual(await tile.locator('img').boundingBox());
@@ -119,4 +124,31 @@ test('failed resources finish the indicator and leave the original link availabl
   const tile = page.locator('.tile').filter({hasText:name});
   await expect(tile).toHaveAttribute('href',url);
   await expect(tile.locator('.frame')).toHaveClass(/failed/);
+});
+
+test('keyboard focus explains Enter and confirms the copy in the same frame', async ({page,context}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto(pagePath);
+  await page.keyboard.press('Tab');
+  const tile = page.locator('.tile:focus-visible'), hint = tile.locator('.hint');
+  await expect(hint).toBeVisible();
+  expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('ENTER TO COPY LINK');
+  const href = await tile.getAttribute('href');
+  await page.keyboard.press('Enter');
+  await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(href);
+});
+
+test.describe('touch', () => {
+  test.use({hasTouch:true, isMobile:true, viewport:{width:360,height:640}});
+  test('shows the copy action before the first tap', async ({page,context}) => {
+    await context.grantPermissions(['clipboard-read','clipboard-write']);
+    await page.goto(pagePath);
+    const tile = page.locator('.tile').filter({hasText:name}), hint = tile.locator('.hint');
+    await expect(hint).toBeVisible();
+    expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('TAP TO COPY LINK');
+    await tile.tap();
+    await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
+  });
 });

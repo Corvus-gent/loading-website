@@ -45,17 +45,26 @@ canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
 @keyframes wipe{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){.lowfx:before{animation:none}}
 footer{margin:44px 0 20px;border-top:1px solid var(--line);padding-top:12px}footer:after{content:"";display:block;width:4px;height:4px;background:#bfe6f2}
-output{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;z-index:4;white-space:nowrap}output:empty{display:none}
+.hint,output{position:absolute;bottom:10px;left:10px;z-index:3;background:var(--ink);color:var(--paper);padding:5px 9px;border:1px solid var(--paper);font:500 11px/1.5 var(--f-mono);white-space:nowrap;pointer-events:none}
+.hint,output:empty{display:none}
+@media(scripting:enabled){
+ .tile{cursor:copy}
+ .tile:is(:hover,:focus-visible) .hint{display:block}
+ .hint:before{content:"[ CLICK TO COPY LINK ]"}
+ .tile:focus-visible .hint:before{content:"[ ENTER TO COPY LINK ]"}
+}
+@media(scripting:enabled) and (hover:none){.tile .hint{display:block}.hint:before{content:"[ TAP TO COPY LINK ]"}}
+.tile .frame:has(output:not(:empty)) .hint{display:none}
 @media(max-width:680px){.intro{grid-template-columns:1fr}}
 @media(max-width:440px){header{font-size:10px}.intro{margin:20px 0;gap:8px}.intro p{font-size:10px}}
 @media(hover:none){.option{display:none}}
 </style></head>
 <body><main>
 <header><span>KAOLY / ASSETS / 001</span> <span class="dots" aria-hidden="true"></span> <span>19.12.2026 · PARIS</span></header>
-<div class="intro"><h1 aria-label="Assets"><span>Assets</span></h1><p>Click to copy link<span class="option"> · Alt/Option-click to copy image</span></p></div>
+<div class="intro"><h1 aria-label="Assets"><span>Assets</span></h1><p id="copy-help">Click to copy link<span class="option"> · Alt/Option-click to copy image</span></p></div>
 <section aria-label="Media library">
 <!-- assets:start -->
-<a class="tile" href="https://kaoly.corvus.gent/assets/hackathon-20-teams-selected.png"><span class="frame"><picture><source type="image/avif" width="1200" height="1500" srcset="/kaoly/assets/library/previews/5ab94278e95289636b7e.avif"><img src="/kaoly/assets/hackathon-20-teams-selected.png" width="1200" height="1500" loading="lazy" decoding="async" alt=""></picture><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">hackathon-20-teams-selected.png · 1200×1500 · 122 KB</span></a>
+<a class="tile" href="https://kaoly.corvus.gent/assets/hackathon-20-teams-selected.png" aria-describedby="copy-help"><span class="frame"><picture><source type="image/avif" width="1200" height="1500" srcset="/kaoly/assets/library/previews/5ab94278e95289636b7e.avif"><img src="/kaoly/assets/hackathon-20-teams-selected.png" width="1200" height="1500" loading="lazy" decoding="async" alt=""></picture><span class="hint" aria-hidden="true"></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">hackathon-20-teams-selected.png · 1200×1500 · 122 KB</span></a>
 <!-- assets:end -->
 </section><footer aria-hidden="true"></footer></main>
 <canvas id="effect" role="presentation" hidden></canvas><output role="status" aria-live="polite"></output>
@@ -107,8 +116,9 @@ for (const el of previews) {
   }
 }
 
-function toast(text) {
-  notice.textContent = text;
+function copied(tile) {
+  tile.querySelector('.frame').append(notice);
+  notice.textContent = '[ COPIED ]';
   clearTimeout(timer);
   timer = setTimeout(() => notice.textContent = '', 2000);
 }
@@ -131,12 +141,12 @@ grid.addEventListener('click', async event => {
   if (event.altKey && tile.querySelector('img') && window.ClipboardItem && navigator.clipboard?.write) {
     try {
       await navigator.clipboard.write([new ClipboardItem({'image/png': png(tile)})]);
-      toast('[ COPIED ]'); return;
+      copied(tile); return;
     } catch { /* Fall back to the link. */ }
   }
   try {
     await navigator.clipboard.writeText(tile.href);
-    toast('[ COPIED ]');
+    copied(tile);
   } catch {
     window.prompt('Copy asset URL', tile.href);
   }
