@@ -26,7 +26,7 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Exercise mobile CEO flow
         run: |
-          python3 -m http.server 4188 --bind 127.0.0.1 &
+          python3 -m http.server 4188 --directory kaoly --bind 127.0.0.1 &
           trap 'kill "$!"' EXIT
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4188/kaoly/preview/index.html >/dev/null
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4188/preview/index.html >/dev/null
           node tools/corvus-rank/smoke.cjs http://127.0.0.1:4188
