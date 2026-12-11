@@ -1,3 +1,4 @@
+import { makeGPU } from "./stamp-gpu.js";
 import { LAYOUT as layout } from "./stamp-layout.js";
 
 const W = 240, H = 300, WORLD = 480, TAU = Math.PI * 2;
@@ -30,6 +31,7 @@ function makeWorld(seed) {
   const phase=random()*TAU;
   const phases=[random()*TAU,random()*TAU,random()*TAU];
   const periods=[160,96,240].map(p=>p*(0.8+0.4*random()));
+  const packed=new Uint8Array(WORLD*4);
   const rail=new Uint8Array(WORLD);
   const dunes=Array.from({length:3},()=>new Uint8Array(WORLD));
   const map=new Uint8Array(WORLD*H).fill(3);
@@ -53,13 +55,19 @@ function makeWorld(seed) {
       const x=start+i;
       const slope=Math.max(0,2-i,i-(width-3));
       const y0=top+slope;
+      const hasPot=pot && i>=pot.left && i<pot.left+pot.width;
+      const col=x*4;
+      packed[col]=hasPot?top-pot.height:y0;
+      packed[col+1]=rail[x];
+      packed[col+2]=(dunes[0][x]-183)|((dunes[1][x]-192)<<3);
+      packed[col+3]=(dunes[2][x]-225)|((hasPot || y0===top)?128:0);
       for(let y=y0;y<180;y++) map[y*WORLD+x]=y===top ? 3 : 0;
       if(pot && i>=pot.left && i<pot.left+pot.width)
         for(let y=top-pot.height;y<=top;y++) map[y*WORLD+x]=y===top-pot.height?3:0;
     }
     start+=width;
   }
-  return {map,rail,dunes};
+  return {map,rail,dunes,packed,key};
 }
 function threshold(v,x,y) {
   const s=clamp(v,0,1)*3, i=Math.min(Math.floor(s),2);
@@ -115,7 +123,10 @@ function mount(tiles,seed,reducedMotion,rest){
     } else {
       light.x+=(target.x-light.x)*.35;light.y+=(target.y-light.y)*.35;
     }
-    for(const {ctx,side} of tiles) ctx.putImageData(raster(world,side*W,W,light),0,0);
+    for(const tile of tiles){
+      if(tile.gpu?.draw(light.x,light.y))tile.ctx.drawImage(tile.gpu.canvas,0,0);
+      else tile.ctx.putImageData(raster(world,tile.side*W,W,light),0,0);
+    }
     if(first){first=false;performance.mark("art-drawn");}
     if(!reducedMotion && (returning || now-last<300)) schedule();
   };
@@ -125,6 +136,8 @@ function mount(tiles,seed,reducedMotion,rest){
     canvas.width=W;canvas.height=H;
     Object.assign(canvas.style,{width:"100%",imageRendering:"pixelated",touchAction:"pan-y"});
     tile.ctx=canvas.getContext("2d");
+    tile.ctx.globalCompositeOperation="copy";
+    tile.gpu=makeGPU(world,side,rgb,()=>{tile.gpu=null;schedule();});
     if(reducedMotion) continue;
     const move=e=>{
       const r=canvas.getBoundingClientRect(); if(!r.width || !r.height) return;
@@ -136,7 +149,7 @@ function mount(tiles,seed,reducedMotion,rest){
     for(const type of ["pointerup","pointercancel","pointerleave"]) canvas.addEventListener(type,reset,{signal:abort.signal});
   }
   schedule();
-  return {destroy(){abort.abort();cancelAnimationFrame(frame);}};
+  return {destroy(){abort.abort();cancelAnimationFrame(frame);for(const t of tiles)t.gpu?.destroy();}};
 }
 export function mountStamp(canvas,{seed,side=0,reducedMotion=false}){
   side=Number(side)===1?1:0;
@@ -228,7 +241,9 @@ export async function exportPNG({prenom="",nom="",mate="",tn,side=0,seed="",rsvp
   for(let j=0;j<halves.length;j++){
     const half=halves[j];ctx.save();ctx.translate(j*W,0);
     ctx.fillStyle=palette[5];ctx.fillRect(0,0,W,H);
-    src.putImageData(raster(world,W*half,W,{x:duo?240:W*half+168,y:99}),0,0);
+    const light={x:duo?240:W*half+168,y:99},gpu=makeGPU(world,half,rgb);
+    try{src.putImageData(gpu?.draw(light.x,light.y)?gpu.pixels():raster(world,W*half,W,light),0,0);}
+    finally{gpu?.destroy();}
     ctx.drawImage(tile,0,0);
     const isMate=duo && half!==(Number(side)===1?1:0);
     const label=isMate?mate:[prenom,nom].filter(Boolean).join(" ");
@@ -308,7 +323,19 @@ async function testRM(){
   }finally{instance?.destroy();window.requestAnimationFrame=orig;}
 }
 export async function selftest(mode="all"){
-  const tests={duo:testDuo,dither:testDither,png:testPNG,rm:testRM};
+  function testGPU(){
+    for(const seed of ["KAOLY-07","winter","Paris"])for(const side of [0,1]){
+      const world=makeWorld(seed),gpu=makeGPU(world,side,rgb);
+      assert(gpu,"WebGL2 unavailable");
+      try{for(const light of [{x:40,y:100},{x:240,y:99},{x:399.25,y:217.75}]){
+        assert(gpu.draw(light.x,light.y),"GPU context lost");
+        const a=gpu.pixels().data,b=raster(world,side*W,W,light).data;
+        const i=a.findIndex((v,i)=>v!==b[i]);
+        assert(i===-1,"Pixel mismatch "+JSON.stringify({seed,side,light,x:Math.floor(i/4)%W,y:Math.floor(i/4/W),actual:a[i],expected:b[i]}));
+      }}finally{gpu.destroy();}
+    }
+  }
+  const tests={gpu:testGPU,duo:testDuo,dither:testDither,png:testPNG,rm:testRM};
   if(mode!=="all" && !Object.hasOwn(tests,mode)) throw new Error("Unknown selftest: "+mode);
   const result={};
   for(const [name,test] of Object.entries(tests)){

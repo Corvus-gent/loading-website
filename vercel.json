@@ -1296,6 +1296,7 @@
     }
   },
   "headers": [
+    {"source": "/kaoly/invite/immutable/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source": "/kaoly/merch/prints/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},

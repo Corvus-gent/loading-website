@@ -32,17 +32,19 @@ async function makeGIF(){
   });
 }
 let gifFile;
-const tomAsset="/kaoly/invite/tom-kaoly.gif";
+const tomAsset="/kaoly/invite/organisers.gif";
 async function prepare(){
   let blob;
   if(prenom==="Tom" && team==="kaoly"){
-    const response=await fetch(tomAsset);
+    if(!motion.matches){$("animation").src=tomAsset;$("animation").hidden=false;}
+    const response=await fetch(tomAsset,{cache:"force-cache"});
     if(response.ok && response.headers.get("content-type")?.includes("image/gif"))blob=await response.blob();
   }
   blob ||= await makeGIF();
   gifFile=new File([blob],"kaoly-invitation.gif",{type:"image/gif"});
   const url=URL.createObjectURL(gifFile);
-  $("animation").src=url;$("animation").hidden=false;
+  if(!$("animation").hasAttribute("src")) $("animation").src=url;
+  $("animation").hidden=false;
   $("download").href=url;$("download").hidden=false;$("post").disabled=false;$("status").textContent="";
 }
 prepare().catch(()=>{$("status").textContent="Le GIF n’a pas pu être préparé. Recharge cette page pour réessayer.";});
