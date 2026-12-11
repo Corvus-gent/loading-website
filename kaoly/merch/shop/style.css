@@ -4,3 +4,9 @@ main,header,footer{width:min(1240px,92%);margin:auto}header,footer,.row{display:
 @media(max-width:760px){.split{grid-template-columns:1fr}nav a{margin-left:0}header{gap:8px}.intro{padding-top:32px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 [hidden]{display:none!important}#products .well{margin-bottom:18px}#products .well img{aspect-ratio:400/450;object-fit:contain}
 @font-face{font-family:Geist;src:url(fonts/Geist.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Geist Mono";src:url(fonts/GeistMono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+body.collection{color-scheme:light;background:#f8f6f0;--panel:#f8f6f0;--line:#c9c7bd;--muted:#514f49}
+.collection .well,.collection .panel,.collection input,.collection select,.collection button{background:#eeece5;color:#20201d}
+.collection .primary{background:#203fa4;color:white}
+.collection h1,.capsule h1{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.06em}
+.capsule{padding:42px 0}.capsule div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.capsule img{width:100%;height:auto}.capsule a{display:inline-block;margin:12px 16px 0 0}
