@@ -491,7 +491,8 @@
   "rewrites": [
     {"source": "/kaoly/preview", "destination": "/kaoly/preview/index.html"},
     {"source": "/kaoly/preview/", "destination": "/kaoly/preview/index.html"},
-    {"source": "/kaoly/invite/organiser.gif", "destination": "/kaoly/invite/organisers.gif"},
+    {"source": "/kaoly/invite/approved", "destination": "/kaoly/invite/approved/index.html"},
+    {"source": "/kaoly/invite/approved/", "destination": "/kaoly/invite/approved/index.html"},
     {"source": "/kaoly/invite/view", "destination": "/kaoly/invite/view/index.html"},
     {"source": "/kaoly/invite/view/", "destination": "/kaoly/invite/view/index.html"},
     {"source": "/kaoly/merch", "destination": "/kaoly/merch/index.html"},
@@ -1302,7 +1303,7 @@
     {
       "source": "/kaoly/:section(invite|preview)/:asset*",
       "headers": [
-        {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self' 'sha256-E5ISvNddDRgBZw8Av8E1Vht+Tv3Q6N/rRW9k+Wncz0A='; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"},
+        {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self' 'sha256-llqzunr02MYzi0mmpkMBuQaX+yLOIxffk/ULe8hJhko='; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"},
         {"key":"X-Content-Type-Options","value":"nosniff"},
         {"key":"X-Frame-Options","value":"DENY"},
         {"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}

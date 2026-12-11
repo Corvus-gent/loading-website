@@ -64,6 +64,7 @@ export function paintParis(ctx) {
 }
 
 function sceneWidth() {
+  if (document.documentElement.dataset.limited === "true") return 160;
   const reported = navigator.connection?.rtt;
   const nav = performance.getEntriesByType("navigation")[0];
   // When RTT is unavailable, an uncached same-origin response is a coarse estimate.
@@ -99,7 +100,7 @@ export function mountParis(canvas, landscape) {
     redraw();
   }
   function canMove() {
-    return visible && !document.hidden && !still.matches && !navigator.connection?.saveData;
+    return visible && !document.hidden && !still.matches && document.documentElement.dataset.limited !== "true";
   }
   function tick(now) {
     frame = 0;
@@ -157,7 +158,7 @@ export function mountParis(canvas, landscape) {
   resize();
   stamp.addEventListener("pointermove", move, {passive:true});
   stamp.addEventListener("pointerdown", move, {passive:true});
-  still.addEventListener("change", sync);
+  still.addEventListener?.("change", sync);
   navigator.connection?.addEventListener?.("change", sync);
   document.addEventListener("visibilitychange", sync);
   if ("IntersectionObserver" in window) {

@@ -233,9 +233,9 @@ function vectors(ctx,pub,label,fallback){
   ctx.fillText("ALBERT SCHOOL · 18 RUE DE PARADIS",px(venue.left),py(venue.baseline));
   if(pub.rsvpConfirmed===true){ctx.textAlign="right";ctx.fillText("LUMA.COM/2IWA7IOO",px(venue.right),py(venue.baseline));}
 }
-export async function exportPNG({prenom="",nom="",mate="",tn,side=0,seed="",rsvpConfirmed=false},{duo=false}={}){
+export async function exportPNG({prenom="",nom="",mate="",tn,side=0,seed="",rsvpConfirmed=false},{duo=false,scale=layout.raster.exportScale}={}){
   await Promise.all([mono(12),bodoni(24),bodoni(12,500),'400 12px "Inter"'].map(f=>document.fonts.load(f)));
-  const scale=layout.raster.exportScale, halves=duo?[0,1]:[Number(side)===1?1:0];
+  const halves=duo?[0,1]:[Number(side)===1?1:0];
   const out=surface(W*scale*halves.length,H*scale),ctx=out.getContext("2d");
   const world=makeWorld(seed),tile=surface(W,H),src=tile.getContext("2d");
   const generic=tn!=null?'Équipe n° '+tn:'Kaoly Hackathon';
