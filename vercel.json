@@ -489,6 +489,7 @@
     }
   ],
   "rewrites": [
+    {"source": "/assets/:path*", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "destination": "/kaoly/assets/:path*"},
     {"source": "/kaoly/preview", "destination": "/kaoly/preview/index.html"},
     {"source": "/kaoly/preview/", "destination": "/kaoly/preview/index.html"},
     {"source": "/kaoly/invite/approved", "destination": "/kaoly/invite/approved/index.html"},
@@ -1310,6 +1311,7 @@
       ]
     },
     {"source": "/kaoly/invite/immutable/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
+    {"source": "/kaoly/assets/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=600, s-maxage=600"},{"key":"Access-Control-Allow-Origin","value":"*"}]},
     {"source": "/kaoly/merch/prints/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
