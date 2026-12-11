@@ -1,12 +1,12 @@
 import {BW, OX, OY, M, Q, SW, SH, liveRects} from './art.js';
+import {breakpoint, narrow, wide} from './views.generated.js';
 
 export const S = 0.78, K = 0.42, U = 160;
 
 export function viewFor(width, dpr = 2) {
   const scale = dpr >= 1.5 ? 2 : 1;
-  return width >= 700
-    ? {width: 320, height: 180, fx: 160, fy: 96, scale}
-    : {width: 200, height: 236, fx: 100, fy: 124, scale};
+  const [viewWidth, height, fx, fy] = width >= breakpoint ? wide : narrow;
+  return {width: viewWidth, height, fx, fy, scale};
 }
 
 export function project(x, y, {fx, fy}) {

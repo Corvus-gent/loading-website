@@ -60,6 +60,7 @@ function mount(scene) {
     canvas.width = next.width * next.scale;
     canvas.height = next.height * next.scale;
     lens.resize(next);
+    if (!gl) scene.dataset.cpuKernel = lens.kernel;
     lastDraw = null;
   }
 
@@ -97,7 +98,9 @@ function mount(scene) {
       } else {
         const {cpuLens} = await import('./fallback2d.js');
         if (stopped) return;
-        lens = cpuLens(canvas, art, makeCanvas);
+        const fallback = await cpuLens(canvas, art, makeCanvas);
+        if (stopped) return;
+        lens = fallback;
       }
       scene.dataset.renderer = gl ? 'webgl2' : 'canvas2d';
       resize();

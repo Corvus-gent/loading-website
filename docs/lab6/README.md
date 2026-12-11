@@ -6,6 +6,22 @@ Run `node tools/site/lab6-door.mjs` to regenerate the posters, esbuild output an
 
 The self-hosted fonts come from Google Fonts' OFL source families DotGothic16, IBM Plex Sans, IBM Plex Mono and Space Grotesk. Their licenses are in `public/lab6/fonts`. The DotGothic16 subset uses `pyftsubset --text='麻雀館研究室會員六大順發福LAB 6' --flavor=woff2`. Plex Sans uses the regular width and weight instance. Space Grotesk uses weight 600. The UI fonts use `pyftsubset --unicodes='U+0020-007E,U+00A0-00FF,U+2010-2027' --flavor=woff2`.
 
+## Render sources
+
+The Canvas 2D fallback remaps RGBA at 2× with a 217-byte Rust WebAssembly module. The JavaScript remapper handles 1× and browsers with WebAssembly disabled. Browser code uses the checked-in motion and viewport data. Tau Prolog checks that animation intervals fit their loops and that each laser window can fit its fades. Haskell emits the poster and viewport geometry and an independent projection fixture.
+
+Regenerate the checked-in files before rebuilding the door:
+
+```sh
+node tools/site/lab6-motion.mjs
+runghc tools/site/lab6/Views.hs views > js/site/lab6/door/views.generated.js
+runghc tools/site/lab6/Views.hs goldens > tests/lab6-lens-golden.json
+rustc +1.85.1 --target wasm32-unknown-unknown --crate-type cdylib \
+  -C opt-level=3 -C panic=abort -C strip=symbols -o js/site/lab6/door/remap.wasm tools/site/lab6/remap.rs
+node tools/site/lab6-door.mjs
+node tests/lab6-remap.mjs --bench
+```
+
 ## Deployment settings
 
 Configure a complete Upstash REST credential pair for production using `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` or the Marketplace `KV_REST_API_URL` and `KV_REST_API_TOKEN` pair. Use the independent `RESEARCH_PREVIEW_KV_REST_API_URL` and `RESEARCH_PREVIEW_KV_REST_API_TOKEN` pair in preview. The Redis adapter retains TCP for local tests. The readiness check at `/api/stats?lab6Health=1` returns only a readiness boolean. Confirm the storage migration and the readiness check before moving production traffic.
