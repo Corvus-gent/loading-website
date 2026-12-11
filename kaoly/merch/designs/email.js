@@ -1,5 +1,6 @@
 import {assets} from '../assets.js';
 const library = await assets();
+const fr=document.documentElement.lang==='fr';
 for (const link of document.querySelectorAll('a[download]')) {
   const path = new URL(link.href).pathname;
   link.download = path.split('/').pop();
@@ -16,13 +17,13 @@ for (const section of document.querySelectorAll('section:has(button[data-file])'
   const artwork = section.querySelector('a[download]');
   const copy = document.createElement('button');
   copy.type = 'button';
-  copy.textContent = 'Copy artwork link';
+  copy.textContent = (fr?'Copier le lien du motif':'Copy artwork link');
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(artwork.href);
-      copy.textContent = 'Link copied';
+      copy.textContent = (fr?'Lien copié':'Link copied');
     } catch {
-      window.prompt('Copy artwork link', artwork.href);
+      window.prompt((fr?'Copier le lien du motif':'Copy artwork link'), artwork.href);
     }
   };
   section.append(copy);
@@ -44,11 +45,11 @@ document.addEventListener('click',async event=>{
   try {
     const files=await Promise.all([attachment('/merch/designs/'+button.dataset.file+'.svg',name+'.svg','image/svg+xml'),attachment(button.dataset.preview,name+'.webp','image/webp')]);
     const boundary='kaoly_'+crypto.randomUUID();
-    const lines=['X-Unsent: 1','Subject: KAOLY design - '+name,'MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+boundary+'"','','--'+boundary,'Content-Type: text/plain; charset=UTF-8','','Attached are the artwork and garment preview.'];
+    const lines=['X-Unsent: 1','Subject: KAOLY design - '+name,'MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+boundary+'"','','--'+boundary,'Content-Type: text/plain; charset=UTF-8','',(fr?'Vous trouverez en pièces jointes le motif et sa maquette.':'Attached are the artwork and garment preview.')];
     for(const file of files) lines.push('--'+boundary,file);
     lines.push('--'+boundary+'--','');
     const url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'message/rfc822'}));
     const a=document.createElement('a');a.href=url;a.download=name+'.eml';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  } catch {alert('Could not prepare the email. Download the two files and attach them in your mail app.');}
+  } catch {alert((fr?'Brouillon indisponible. Téléchargez les deux fichiers et joignez-les au message.':'Could not prepare the email. Download the two files and attach them in your mail app.'));}
   finally {button.disabled=false;}
 });
