@@ -76,13 +76,17 @@ vec4 laser(vec4 rgb, ivec2 p, vec2 origin, float phase, vec3 tint, float t, floa
   }
   return rgb;
 }
-vec4 rain(vec4 rgb, ivec2 p, float t, int bin) {
+uint rainCandidates(int bin) {
   const uint bins[60] = uint[60](${layout.rainBins.map(value => value + 'u').join(',')});
-  if (bin < 0 || bin >= 60) return rgb;
-  uint candidates = bins[bin];
+  if (bin < 0 || bin >= 60) return 0u;
+  return bins[bin];
+}
+vec4 rain(vec4 rgb, ivec2 p, float t, uint candidates) {
   while (candidates != 0u) {
-    int i = int(candidates & 31u) - 1;
-    candidates >>= 5;
+    // Clear the lowest set bit. The corresponding bit index is the drop ID.
+    uint low = candidates & (0u - candidates);
+    int i = int(round(log2(float(low))));
+    candidates &= candidates - 1u;
     float y = mod(hash(i,2) * 268.0 + t * 0.1 * (0.8 + hash(i,3) * 0.6), 268.0) - 16.0;
     int iy = rnd(y);
     if (p.y >= iy && p.y < iy + 3) {
@@ -142,8 +146,8 @@ void main() {
   if (((flicker > 8300.0 && flicker < 8420.0) || (flicker > 8520.0 && flicker < 8580.0)) &&
       inside(near,90,56,20,56)) rgb = over(rgb, translucent(vec3(11,14,42), 0.6));
   float rainX = float(near.x + 24) + float(near.y) * 0.25;
-  rgb = rain(rgb, near, t, int(floor(rainX / 8.0)));
-  rgb = rain(rgb, near, t, int(floor((rainX + 436.0) / 8.0)));
+  uint candidates = rainCandidates(int(floor(rainX / 8.0))) | rainCandidates(int(floor((rainX + 436.0) / 8.0)));
+  rgb = rain(rgb, near, t, candidates);
   float v = smoothstep(0.65, 1.35, length(d) / (view.x * 0.5));
   float shade = floor(256.0 * (1.0 - 0.45 * v) + 0.5);
   color = vec4(floor(rgb.rgb * 255.0 * shade / 256.0) / 255.0, 1);

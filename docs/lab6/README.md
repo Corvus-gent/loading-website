@@ -20,6 +20,21 @@ node tools/site/lab6-door.mjs
 
 The self-hosted fonts come from Google Fonts' OFL source families DotGothic16, IBM Plex Sans, IBM Plex Mono and Space Grotesk. Their licenses are in `public/lab6/fonts`. The DotGothic16 subset uses `pyftsubset --text='麻雀館研究室會員六大順發福LAB 6' --flavor=woff2`. Plex Sans uses the regular width and weight instance. Space Grotesk uses weight 600. The UI fonts use `pyftsubset --unicodes='U+0020-007E,U+00A0-00FF,U+2010-2027' --flavor=woff2`.
 
+## Kernel experiments
+
+The rain baker uses one 32-bit mask per horizontal bin. Each set bit identifies one of the 28 reference drops. The door shader merges the two wraparound candidates and visits set bits only. The test compares rain hit counts across 720 reference ticks.
+
+Run the experiments from the repository root:
+
+```sh
+rustup target add wasm32-unknown-unknown
+node tools/lab6-kernel-lab/wasm.mjs
+node tools/lab6-kernel-lab/rain.mjs
+node tools/lab6-kernel-lab/gpu.mjs
+```
+
+Set `RUSTC` or `LAB6_CHROMIUM` to use a specific compiler or browser. Add `--software` to the GPU command to reproduce the SwiftShader comparison. The Wasm timings include input and output copies at each iteration. The GPU command compares the lookup-based fisheye on a baked reference frame and checks every output pixel. It reports device timestamps when each API exposes them, plus batch completion time. The timed workload is kernel dispatch on resident buffers. Both experimental backends are local tools.
+
 ## Deployment settings
 
 Configure a complete Upstash REST credential pair for production using `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` or the Marketplace `KV_REST_API_URL` and `KV_REST_API_TOKEN` pair. Use the independent `RESEARCH_PREVIEW_KV_REST_API_URL` and `RESEARCH_PREVIEW_KV_REST_API_TOKEN` pair in preview. The Redis adapter retains TCP for local tests. The readiness check at `/api/stats?lab6Health=1` returns only a readiness boolean. Confirm the storage migration and the readiness check before moving production traffic.

@@ -1,3 +1,4 @@
+import {rainMasks} from '../../js/site/lab6/door/rain-bits.js';
 import {createCanvas, GlobalFonts} from '@napi-rs/canvas';
 import {existsSync} from 'node:fs';
 import {readFile, writeFile} from 'node:fs/promises';
@@ -42,17 +43,7 @@ for (const [index, [x, y, color, phase]] of lights.entries()) {
     ctx.fillRect(column + (digit % 2) * 468, layers.windowData + row + Math.floor(digit / 2) * layers.windows[2], 1, 1);
   }
 }
-const rainBins = Array(60).fill(0);
-for (let drop = 0; drop < 28; drop++) {
-  let hash = (drop * 374761393 + 668265263) | 0;
-  hash = Math.imul(hash ^ hash >>> 13, 1274126177);
-  const x = ((hash ^ hash >>> 16) >>> 0) / 2 ** 32 * 476;
-  // Reverse the shear in the fragment and leave room for rounding and the three-pixel drop.
-  for (let bin = Math.max(0, Math.floor((x - 1.5) / 8)); bin <= Math.floor((x + 1.5) / 8); bin++) {
-    if (bin >= rainBins.length || rainBins[bin] >= 2 ** 27) throw Error('Rain bin exceeds shader capacity');
-    rainBins[bin] = rainBins[bin] * 32 + drop + 1;
-  }
-}
+const rainBins = Array.from(rainMasks());
 await writeFile(join(work, 'atlas.rgba'), ctx.getImageData(0, 0, atlas.width, atlas.height).data);
 await writeFile(join(work, 'atlas.json'), JSON.stringify({width: atlas.width, height: atlas.height, layers, rainBins}) + '\n');
 
