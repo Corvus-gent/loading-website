@@ -1,0 +1,56 @@
+import {garmentSVG} from './art.js';
+const $=id=>document.getElementById(id),config=await fetch('config.json').then(r=>r.json());
+const api=new URL(config.apiBase,new URL(config.baseUrl,document.baseURI));
+const form=$('reserve'),fields=form.elements;
+const copy={
+ en:{lead:'Reserve your numbered Paris hack tee. Choose your size and how to receive it.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'Numbered 001–100 · white tee',stickers:'Six die-cut designs · one sheet',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},
+ fr:{lead:'Réserve ton t-shirt numéroté du hack parisien. Choisis ta taille et ton mode de retrait.',stockLabel:'Stock en direct',stockInfo:'',formTitle:'Réserve ton article',productLabel:'Article',sizeLabel:'Taille',nameLabel:'Nom',emailLabel:'E-mail',pickupLabel:'Livraison',gdpr:'Ces informations servent à gérer ta réservation et la livraison.',privacy:'Confidentialité',submit:'Réserver',paris:'Retrait au hack à Paris',eu:'Livraison dans l’UE',left:'restants',offline:'Stock indisponible. Réessaie bientôt.',done:'Réservation confirmée',full:'Épuisé',limit:'Trop de tentatives. Réessaie plus tard.',failed:'Réservation non confirmée. Réessaie avec les mêmes informations.',tee:'Numéroté de 001 à 100 · t-shirt blanc',stickers:'Six motifs découpés · une planche',socks:'Rayures Wada Décembre · taille unique',cap:'Écusson brodé · taille unique',choose:'Choisir'}
+};
+let lang=navigator.language.toLowerCase().startsWith('fr')?'fr':'en',stock=null,busy=false;
+const products=config.products.filter(p=>config.flags[p.id]!==false);
+const cookie=k=>document.cookie.split('; ').find(x=>x.startsWith(k+'='))?.slice(k.length+1);
+const persist=(k,v)=>{document.cookie=k+'='+v+'; Max-Age=2592000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');return v};
+const variant=/^[AB]$/.test(cookie('km_ab'))?cookie('km_ab'):persist('km_ab',crypto.getRandomValues(new Uint8Array(1))[0]<128?'A':'B');
+const visitor=/^[a-f0-9-]{36}$/.test(cookie('km_vid'))?cookie('km_vid'):persist('km_vid',crypto.randomUUID());
+const post=body=>fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,variant,visitor})});
+for(const [k,v] of Object.entries(config.colors))document.documentElement.style.setProperty('--'+k,v);
+$('logo').src=config.logo;$('credit').textContent=config.credit;$('event').textContent=config.event;
+function updateStock(){
+ const product=products.find(p=>p.id===fields.product.value),left=stock?.[product.id];
+ $('stock').textContent=(left==null?'—':String(left).padStart(3,'0'))+'/'+product.stock+' '+copy[lang].left;
+ $('stockInfo').textContent=stock?'':copy[lang].offline;
+ $('submit').disabled=busy||left==null||left<=0;
+ $('submit').textContent=left===0?copy[lang].full:copy[lang].submit;
+}
+function selectProduct(){
+ const product=products.find(p=>p.id===fields.product.value),previous=fields.size.value;
+ fields.size.replaceChildren(...product.sizes.map(s=>new Option(s,s)));
+ if(product.sizes.includes(previous))fields.size.value=previous;
+ $('sizeField').hidden=!product.sizes.length;fields.size.disabled=!product.sizes.length;
+ updateStock();
+}
+function render(){
+ document.documentElement.lang=lang;
+ const t=copy[lang],selected=fields.product.value,mode=fields.pickup.value;
+ for(const id of ['lead','stockLabel','formTitle','productLabel','sizeLabel','nameLabel','emailLabel','pickupLabel','gdpr','privacy','submit'])$(id).textContent=t[id];
+ $('privacy').href=config.privacyUrl;['en','fr'].forEach(l=>$(l).setAttribute('aria-pressed',l===lang));
+ fields.product.replaceChildren(...products.map(p=>new Option(p.name[lang],p.id)));
+ if(selected)fields.product.value=selected;
+ fields.pickup.replaceChildren(new Option(t.paris,'paris'),new Option(t.eu,'eu'));if(mode)fields.pickup.value=mode;
+ $('products').replaceChildren(...products.map(p=>{
+   const el=document.createElement('article'),well=document.createElement('div');well.className='well';
+   if(p.id==='tee')well.innerHTML=garmentSVG('drop',config.palettes[variant]);
+   else if(p.asset){const img=new Image();img.src=p.asset;img.alt=p.name[lang];well.append(img)}
+   const h=document.createElement('h3'),desc=document.createElement('p'),btn=document.createElement('button');h.textContent=p.name[lang];desc.textContent=t[p.id];btn.textContent=t.choose+' · '+p.name[lang];
+   btn.onclick=()=>{fields.product.value=p.id;selectProduct();form.scrollIntoView();fields.product.focus()};
+   el.append(well,h,desc,btn);return el;
+ }));selectProduct();
+}
+async function refresh(){try{const r=await fetch(api);if(!r.ok)throw Error();stock=(await r.json()).stock}catch{stock=null}updateStock()}
+$('en').onclick=()=>{lang='en';render()};$('fr').onclick=()=>{lang='fr';render()};fields.product.onchange=selectProduct;
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;updateStock();
+ try{const r=await post({event:'reserve',...Object.fromEntries(new FormData(form))}),data=await r.json();$('message').textContent=r.ok?copy[lang].done:copy[lang][r.status===409?'full':r.status===429?'limit':'failed'];if(r.ok)form.reset()}catch{$('message').textContent=copy[lang].failed}
+ busy=false;selectProduct();await refresh();
+};
+render();post({event:'view'}).catch(()=>{});await refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);

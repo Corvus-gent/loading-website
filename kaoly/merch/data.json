@@ -1,0 +1,392 @@
+{
+  "features": [
+    "blur",
+    "pixel",
+    "type",
+    "organic",
+    "retro",
+    "warm"
+  ],
+  "supers": {
+    "soft": "Soft",
+    "dig": "Digital",
+    "loud": "Loud",
+    "club": "Club"
+  },
+  "clusters": [
+    {
+      "id": "ink",
+      "name": "Ink blur",
+      "super": "soft",
+      "f": [
+        0.9,
+        0.05,
+        0.1,
+        0.9,
+        0.3,
+        0.6
+      ],
+      "A": "72",
+      "B": "71",
+      "refs": [
+        "Rop van Mierlo animals",
+        "Suki Studio kanji tee",
+        "Wet-on-wet ink tees",
+        "Blurred photo tees"
+      ],
+      "pins": [
+        "watercolor animal t shirt",
+        "ink bleed graphic tee"
+      ]
+    },
+    {
+      "id": "btype",
+      "name": "Blur type",
+      "super": "soft",
+      "f": [
+        0.85,
+        0.05,
+        0.9,
+        0.2,
+        0.2,
+        0.3
+      ],
+      "A": "69",
+      "B": "71",
+      "refs": [
+        "BLURRED tee",
+        "SOFT SPOT FOR BAD GIRLS tee",
+        "LOST. tee"
+      ],
+      "pins": [
+        "blurred text t shirt back print",
+        "motion blur typography tee"
+      ]
+    },
+    {
+      "id": "sig",
+      "name": "Sigils",
+      "super": "soft",
+      "f": [
+        0.35,
+        0,
+        0.05,
+        0.95,
+        0.5,
+        0.7
+      ],
+      "A": "69",
+      "B": "72",
+      "refs": [
+        "Red eye sigils",
+        "Black sigils"
+      ],
+      "pins": [
+        "hand drawn eye sigil"
+      ]
+    },
+    {
+      "id": "dith",
+      "name": "1-bit dither",
+      "super": "dig",
+      "f": [
+        0.1,
+        0.95,
+        0.15,
+        0.2,
+        0.4,
+        0.2
+      ],
+      "A": "69",
+      "B": "70",
+      "refs": [
+        "Pixel hands pin",
+        "1-bit dither tees",
+        "Cold Culture dogs tee"
+      ],
+      "pins": [
+        "dithering poster",
+        "bitmap dither t shirt"
+      ]
+    },
+    {
+      "id": "half",
+      "name": "Halftone",
+      "super": "dig",
+      "f": [
+        0.25,
+        0.8,
+        0.25,
+        0.35,
+        0.5,
+        0.2
+      ],
+      "A": "69",
+      "B": "70",
+      "refs": [
+        "Halftone handshake",
+        "Halftone hands",
+        "HACK THE SYSTEM poster"
+      ],
+      "pins": [
+        "halftone hands graphic",
+        "threshold photo tee"
+      ]
+    },
+    {
+      "id": "pix",
+      "name": "Pixel logos",
+      "super": "dig",
+      "f": [
+        0,
+        0.9,
+        0.35,
+        0.05,
+        0.6,
+        0.7
+      ],
+      "A": "69",
+      "B": "72",
+      "refs": [
+        "Kaoly pixel logo",
+        "Orange pixel logos"
+      ],
+      "pins": [
+        "pixel logo merch orange"
+      ]
+    },
+    {
+      "id": "stat",
+      "name": "Statement",
+      "super": "loud",
+      "f": [
+        0.05,
+        0.05,
+        0.95,
+        0.1,
+        0.2,
+        0.4
+      ],
+      "A": "69",
+      "B": "72",
+      "refs": [
+        "zeromrr.club",
+        "Frased hoodies",
+        "I told ChatGPT about u tee"
+      ],
+      "pins": [
+        "stacked typography back print",
+        "funny tech startup t shirt"
+      ]
+    },
+    {
+      "id": "meme",
+      "name": "French memes",
+      "super": "loud",
+      "f": [
+        0.1,
+        0.1,
+        0.8,
+        0.2,
+        0.45,
+        0.6
+      ],
+      "A": "69",
+      "B": "71",
+      "refs": [
+        "PNL meme tees",
+        "PAFF nutri-score tee"
+      ],
+      "pins": [
+        "french meme t shirt"
+      ]
+    },
+    {
+      "id": "num",
+      "name": "001 numbers",
+      "super": "loud",
+      "f": [
+        0.05,
+        0.1,
+        0.85,
+        0.05,
+        0.5,
+        0.3
+      ],
+      "A": "69",
+      "B": "70",
+      "refs": [
+        "001 tee",
+        "Off-White back prints"
+      ],
+      "pins": [
+        "number back print tee"
+      ]
+    },
+    {
+      "id": "badge",
+      "name": "Retro badge",
+      "super": "club",
+      "f": [
+        0.05,
+        0.1,
+        0.5,
+        0.3,
+        0.95,
+        0.7
+      ],
+      "A": "70",
+      "B": "72",
+      "refs": [
+        "Sakamoto's tee",
+        "Unemployed Corp globe",
+        "ATNT Paris"
+      ],
+      "pins": [
+        "retro japanese shop logo tee",
+        "vintage surf club logo"
+      ]
+    },
+    {
+      "id": "surf",
+      "name": "Surf · BJJ",
+      "super": "club",
+      "f": [
+        0.15,
+        0.05,
+        0.3,
+        0.6,
+        0.85,
+        0.85
+      ],
+      "A": "70",
+      "B": "72",
+      "refs": [
+        "Wrongsense sun",
+        "Mediterranean suns",
+        "@caficosta_",
+        "BJJ and surf"
+      ],
+      "pins": [
+        "jiu jitsu club vintage tee",
+        "vintage surf club logo"
+      ]
+    }
+  ],
+  "merges": [
+    {
+      "id": "m1",
+      "name": "M1 · Signal → noise",
+      "parents": [
+        "soft",
+        "dig"
+      ],
+      "A": "69",
+      "B": "72",
+      "desc": "An ink creature whose edge dissolves into 1-bit pixels: human to machine.",
+      "pins": [
+        "pixel dissolve illustration",
+        "glitch dither animal"
+      ]
+    },
+    {
+      "id": "m2",
+      "name": "M2 · Blurred quote",
+      "parents": [
+        "soft",
+        "loud"
+      ],
+      "A": "69",
+      "B": "71",
+      "desc": "Stacked, blurred type reading NEED / MONEY / FOR / TOKENS.",
+      "pins": [
+        "stacked typography back print"
+      ]
+    },
+    {
+      "id": "m3",
+      "name": "M3 · Hack Club",
+      "parents": [
+        "soft",
+        "club"
+      ],
+      "A": "70",
+      "B": "72",
+      "desc": "Retro surf and BJJ badge with the ink creature (koala) as mascot.",
+      "pins": [
+        "vintage surf club logo",
+        "jiu jitsu club vintage tee"
+      ]
+    },
+    {
+      "id": "drop",
+      "name": "Drop #1 · Paris",
+      "parents": [
+        "soft",
+        "dig",
+        "loud",
+        "club"
+      ],
+      "A": "69",
+      "B": "72",
+      "desc": "Front: M3 badge. Back: M2 quote over the M1 creature. Numbered 001/100.",
+      "pins": []
+    }
+  ],
+  "palettes": {
+    "69": {
+      "ink": "#161616",
+      "acc": "#D9603B",
+      "a2": "#EFEDE4",
+      "a3": "#D9603B",
+      "swatches": [
+        "#D9603B",
+        "#EFEDE4",
+        "#161616"
+      ]
+    },
+    "70": {
+      "ink": "#13204A",
+      "acc": "#B89B3B",
+      "a2": "#4E7A48",
+      "a3": "#C6CCA5",
+      "swatches": [
+        "#B89B3B",
+        "#C6CCA5",
+        "#4E7A48",
+        "#13204A"
+      ]
+    },
+    "71": {
+      "ink": "#36464F",
+      "acc": "#9A6B58",
+      "a2": "#A9CFE0",
+      "a3": "#CDAFA6",
+      "swatches": [
+        "#CDAFA6",
+        "#9A6B58",
+        "#A9CFE0",
+        "#A3ABA9",
+        "#36464F"
+      ]
+    },
+    "72": {
+      "ink": "#5E4C28",
+      "acc": "#D9603B",
+      "a2": "#F8ECB0",
+      "a3": "#97A8C9",
+      "swatches": [
+        "#D9603B",
+        "#F8ECB0",
+        "#5E4C28",
+        "#97A8C9",
+        "#B6BCC1"
+      ]
+    }
+  },
+  "kaoly": [
+    "#FC762F",
+    "#FBFAF6",
+    "#171719"
+  ]
+}

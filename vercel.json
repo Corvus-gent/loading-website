@@ -3,6 +3,7 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/kaoly", "destination": "/kaoly/merch", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
@@ -488,6 +489,10 @@
     }
   ],
   "rewrites": [
+    {"source": "/kaoly/merch", "destination": "/kaoly/merch/index.html"},
+    {"source": "/kaoly/merch/", "destination": "/kaoly/merch/index.html"},
+    {"source": "/kaoly/merch/shop", "destination": "/kaoly/merch/shop/index.html"},
+    {"source": "/kaoly/merch/shop/", "destination": "/kaoly/merch/shop/index.html"},
     {
       "source": "/thecube",
       "destination": "https://thecut-corvus11.vercel.app/"
