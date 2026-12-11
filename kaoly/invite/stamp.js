@@ -1,4 +1,5 @@
 import { makeGPU } from "./stamp-gpu.js";
+import { paintParis } from "./paris.js";
 import { LAYOUT as layout } from "./stamp-layout.js";
 
 const W = 240, H = 300, WORLD = 480, TAU = Math.PI * 2;
@@ -126,6 +127,7 @@ function mount(tiles,seed,reducedMotion,rest){
     for(const tile of tiles){
       if(tile.gpu?.draw(light.x,light.y))tile.ctx.drawImage(tile.gpu.canvas,0,0);
       else tile.ctx.putImageData(raster(world,tile.side*W,W,light),0,0);
+      tile.onFrame?.();
     }
     if(first){first=false;performance.mark("art-drawn");}
     if(!reducedMotion && (returning || now-last<300)) schedule();
@@ -151,9 +153,9 @@ function mount(tiles,seed,reducedMotion,rest){
   schedule();
   return {destroy(){abort.abort();cancelAnimationFrame(frame);for(const t of tiles)t.gpu?.destroy();}};
 }
-export function mountStamp(canvas,{seed,side=0,reducedMotion=false}){
+export function mountStamp(canvas,{seed,side=0,reducedMotion=false,onFrame}){
   side=Number(side)===1?1:0;
-  return mount([{canvas,side}],seed,reducedMotion,{x:side*W+168,y:99});
+  return mount([{canvas,side,onFrame}],seed,reducedMotion,{x:side*W+168,y:99});
 }
 export function mountDuo(canvasA,canvasB,{seed,reducedMotion=false}){
   return mount([{canvas:canvasA,side:0},{canvas:canvasB,side:1}],seed,reducedMotion,{x:240,y:99});
@@ -228,12 +230,12 @@ function vectors(ctx,pub,label,fallback){
   const scale=layout.raster.exportScale, layer=postmarkLayer(pub.seed,scale);
   ctx.drawImage(layer,px(layout.postmark.centerX)-layer.width/(2*scale),py(layout.postmark.centerY)-layer.height/(2*scale),layer.width/scale,layer.height/scale);
   ctx.fillStyle=palette[0];ctx.font=mono(px(venue.fontW));ctx.textBaseline="alphabetic";
-  ctx.fillText("ALBERT SCHOOL, PARIS",px(venue.left),py(venue.baseline));
+  ctx.fillText("ALBERT SCHOOL · 18 RUE DE PARADIS",px(venue.left),py(venue.baseline));
   if(pub.rsvpConfirmed===true){ctx.textAlign="right";ctx.fillText("LUMA.COM/2IWA7IOO",px(venue.right),py(venue.baseline));}
 }
-export async function exportPNG({prenom="",nom="",mate="",tn,side=0,seed="",rsvpConfirmed=false},{duo=false}={}){
+export async function exportPNG({prenom="",nom="",mate="",tn,side=0,seed="",rsvpConfirmed=false},{duo=false,scale=layout.raster.exportScale}={}){
   await Promise.all([mono(12),bodoni(24),bodoni(12,500),'400 12px "Inter"'].map(f=>document.fonts.load(f)));
-  const scale=layout.raster.exportScale, halves=duo?[0,1]:[Number(side)===1?1:0];
+  const halves=duo?[0,1]:[Number(side)===1?1:0];
   const out=surface(W*scale*halves.length,H*scale),ctx=out.getContext("2d");
   const world=makeWorld(seed),tile=surface(W,H),src=tile.getContext("2d");
   const generic=tn!=null?'Équipe n° '+tn:'Kaoly Hackathon';
@@ -245,6 +247,7 @@ export async function exportPNG({prenom="",nom="",mate="",tn,side=0,seed="",rsvp
     try{src.putImageData(gpu?.draw(light.x,light.y)?gpu.pixels():raster(world,W*half,W,light),0,0);}
     finally{gpu?.destroy();}
     ctx.drawImage(tile,0,0);
+    paintParis(ctx);
     const isMate=duo && half!==(Number(side)===1?1:0);
     const label=isMate?mate:[prenom,nom].filter(Boolean).join(" ");
     vectors(ctx,{tn,seed,rsvpConfirmed},label || generic,isMate?mate:prenom);
@@ -307,7 +310,7 @@ async function testPNG(){
     assert(same(new Uint8Array(await a.arrayBuffer()),new Uint8Array(await b.arrayBuffer())),"Export depends on live light");
     const image=await createImageBitmap(a);
     assert(image.width===1200 && image.height===1500,"PNG dimensions");image.close();
-    const allowed=["KAOLY / HACKATHON / 001","19.12.2026 · PARIS","HACKATHON","by Kaoly","Camille Roy","[ 07 ] SELECTED","PARIS","19 DÉC. 2026","ALBERT SCHOOL, PARIS"];
+    const allowed=["PARIS 10e","RUE DE PARADIS","KAOLY / HACKATHON / 001","19.12.2026 · PARIS","HACKATHON","by Kaoly","Camille Roy","[ 07 ] SELECTED","PARIS","19 DÉC. 2026","ALBERT SCHOOL · 18 RUE DE PARADIS"];
     assert(words.every(w=>allowed.includes(w)) && allowed.every(w=>words.includes(w)),"Unexpected or missing export text");
     assert(!words.some(w=>w.includes("LUMA.COM")),"Unconfirmed venue link");
   }finally{mounted.destroy();c.remove();CanvasRenderingContext2D.prototype.fillText=fn;}

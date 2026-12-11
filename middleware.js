@@ -36,7 +36,7 @@ const CURL_REPLY = `
 export default function middleware(request) {
   const url = new URL(request.url);
   // Vercel applies the Kaoly document headers to the slashless URLs.
-  if (url.pathname === '/kaoly/invite/view/' || url.pathname === '/kaoly/preview/') {
+  if (['/kaoly/invite/view/', '/kaoly/invite/approved/', '/kaoly/preview/'].includes(url.pathname)) {
     url.pathname = url.pathname.slice(0, -1);
     return new Response(null, {status: 307, headers: {
       Location: url.pathname + url.search,

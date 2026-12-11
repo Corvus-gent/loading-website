@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ebe6e7">
+<title>KAOLY · Invitation d'équipe</title><link rel="stylesheet" href="/kaoly/invite/assets/tokens.css"><link rel="stylesheet" href="/kaoly/invite/approved/template.css"></head>
+<body><main>
+<header>KAOLY / HACKATHON / 001 <span>19.12.2026 · PARIS</span></header>
+<h1>Équipe sélectionnée.</h1>
+<p>Personnalise la carte, puis envoie son lien à l’équipe.</p>
+<form action="/kaoly/invite/view/" method="get">
+<input type="hidden" name="role" value="approved">
+<label for="names">Prénom(s)</label><input id="names" name="name" required maxlength="40" placeholder="Camille &amp; Sam" autocomplete="off">
+<label for="team">Nom ou numéro de l’équipe</label><input id="team" name="team" required maxlength="40" placeholder="TEAM 01" autocomplete="off">
+<button type="submit">Créer l’invitation ↗</button>
+</form>
+<footer><a href="/kaoly/invite/approved.gif" download="approved.gif">Télécharger le GIF générique ↓</a></footer>
+</main></body></html>

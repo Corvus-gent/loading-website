@@ -1,21 +1,37 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d6cfd1"><title>KAOLY · Invitation au Hackathon #001</title>
-<script data-poster="/kaoly/invite/organisers-first.webp">
-{const q=new URLSearchParams(location.search.slice(1).replace(/\?team=/i,'&team='));
-if(q.get('name')?.trim().toLowerCase()==='tom' && q.get('team')?.trim()==='kaoly'){
- document.documentElement.classList.add('organiser');
- const p=document.createElement('link');p.rel='preload';p.as='image';p.fetchPriority='high';p.href=document.currentScript.dataset.poster;document.head.append(p);
-}}
+<html lang="fr" data-gtm="/kaoly/invite/gtm-first.webp" data-approved="/kaoly/invite/approved-first.webp" data-atlas="/kaoly/invite/role-tiles.webp"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d6cfd1"><title>KAOLY · Invitation au Hackathon #001</title>
+<script data-poster="/kaoly/invite/organiser-first.webp">
+{const root=document.documentElement;
+ const q=new URLSearchParams(location.search.slice(1).replace(/\?team=/i,'&team='));
+ const name=(q.get('name')||'').trim().toLowerCase();
+ const named=(q.get('team')||'').trim().toLowerCase()==='kaoly';
+ const role=q.get('role') || (named && ['tom','simon'].includes(name)?'cofounders':named && name==='gabe'?'gtm':'');
+ const key=role==='cofounders'?'organiser':role==='gtm'?'gtm':role==='selection'?'approved':'';
+ const net=navigator.connection, cores=navigator.hardwareConcurrency, memory=navigator.deviceMemory;
+ const lowData=matchMedia('(prefers-reduced-data: reduce)');
+ function updateLimit(){root.dataset.limited=String(!!(lowData.matches || net?.saveData || net?.downlink>0 && net.downlink<1.5 || /^(slow-)?2g$/.test(net?.effectiveType) || memory>0 && memory<=2 || cores>0 && cores<=2));}
+ updateLimit();net?.addEventListener?.('change',updateLimit);lowData.addEventListener?.('change',updateLimit);
+ if(key){
+   const nav=performance.getEntriesByType('navigation')[0];
+   const rtt=net?.rtt>0?net.rtt:nav?.transferSize>0?nav.responseStart-nav.requestStart:0;
+   const atlas=root.dataset.limited!=='true' && typeof HTMLImageElement.prototype.decode==='function' && (rtt>=200 || !rtt && devicePixelRatio>=2);
+   root.classList.add('role-card');root.dataset.role=key;root.dataset.package=atlas?'atlas':'compact';
+   const single=key==='organiser'?document.currentScript.dataset.poster:root.dataset[key];
+   root.dataset.single=single;
+   const p=document.createElement('link');p.rel='preload';p.as='image';p.fetchPriority='high';
+   p.href=atlas?root.dataset.atlas:single;document.head.append(p);
+ }}
 </script><link rel="stylesheet" href="/kaoly/invite/assets/tokens.css"><link rel="stylesheet" href="/kaoly/invite/view.css"><script type="module" src="/kaoly/invite/entry.js"></script></head>
 <body><main><div class="stamp">
-<canvas id="art" width="240" height="300" aria-label="Paysage nocturne de Paris en pixel art"></canvas>
+<canvas id="art" width="240" height="300" aria-label="Rue de Paradis, Paris 10e. Façade inspirée du campus Albert School."></canvas>
 <div class="head"><span>KAOLY / HACKATHON / 001</span><span>19.12.2026 · PARIS</span></div>
 <div class="word">HACKATHON</div><div class="by">by Kaoly</div>
 <h1 id="guest">Kaoly Hackathon</h1><span class="tag">SELECTED</span><canvas id="postmark" aria-hidden="true"></canvas>
-<div class="venue"><span>ALBERT SCHOOL, PARIS</span><span>LUMA.COM/2IWA7IOO</span></div>
-<img id="poster" alt="" hidden><img id="animation" alt="Timbre animé du Hackathon KAOLY" hidden></div><p id="team" hidden></p>
+<div class="venue"><span>ALBERT SCHOOL · 18 RUE DE PARADIS</span><span>LUMA.COM/2IWA7IOO</span></div>
+<img id="poster" alt="" hidden><canvas id="rolePoster" width="480" height="600" role="img" aria-label="Invitation KAOLY" hidden></canvas><img id="animation" alt="Timbre animé du Hackathon KAOLY" hidden><canvas id="paris" width="240" height="108" aria-hidden="true"></canvas></div><p id="team" hidden></p>
 <div class="actions"><button type="button" id="post" disabled>Poster mon GIF sur LinkedIn ↗</button>
 <a id="download" hidden download="kaoly-invitation.gif">Télécharger le GIF ↓</a></div>
 <p id="status" role="status">Préparation du GIF…</p>
 <a id="rsvp" href="https://luma.com/2iwa7ioo" rel="noreferrer">Confirmer ma présence sur Luma ↗</a>
+<a id="directions" href="https://www.google.com/maps/search/?api=1&amp;query=Albert+School%2C+18+rue+de+Paradis%2C+75010+Paris" rel="noreferrer">Albert School · 18 rue de Paradis, Paris 10ᵉ ↗</a>
 </main></body></html>
