@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#d6cfd1"><title>KAOLY · Invitation au Hackathon #001</title>
-<script>
+<script data-poster="/kaoly/invite/organisers-first.webp">
 {const q=new URLSearchParams(location.search.slice(1).replace(/\?team=/i,'&team='));
 if(q.get('name')?.trim().toLowerCase()==='tom' && q.get('team')?.trim()==='kaoly'){
  document.documentElement.classList.add('organiser');
- const p=document.createElement('link');p.rel='preload';p.as='image';p.fetchPriority='high';p.href="/kaoly/invite/organisers-first.webp";document.head.append(p);
+ const p=document.createElement('link');p.rel='preload';p.as='image';p.fetchPriority='high';p.href=document.currentScript.dataset.poster;document.head.append(p);
 }}
 </script><link rel="stylesheet" href="/kaoly/invite/assets/tokens.css"><link rel="stylesheet" href="/kaoly/invite/view.css"><script type="module" src="/kaoly/invite/entry.js"></script></head>
 <body><main><div class="stamp">
