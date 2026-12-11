@@ -189,16 +189,19 @@ try {
     await shot(keyboard, 'keyboard-only');
     await keyboard.close();
 
-    const fallback = await browser.newPage();
-    await fallback.addInitScript(() => {
-      const getContext = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function(type, ...rest) {
-        return type === 'webgl2' ? null : getContext.call(this, type, ...rest);
-      };
-    });
-    await nav(fallback);
-    await fallback.locator('[data-renderer=canvas2d][data-ready=true]').waitFor();
-    await fallback.close();
+    for (const [deviceScaleFactor, disableWasm, kernel] of [[2, false, 'wasm'], [2, true, 'js'], [1, false, 'js']]) {
+      const fallback = await browser.newPage({deviceScaleFactor});
+      await fallback.addInitScript(disableWasm => {
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...rest) {
+          return type === 'webgl2' ? null : getContext.call(this, type, ...rest);
+        };
+        if (disableWasm) window.WebAssembly = undefined;
+      }, disableWasm);
+      await nav(fallback);
+      await fallback.locator(`[data-renderer=canvas2d][data-cpu-kernel=${kernel}][data-ready=true]`).waitFor();
+      await fallback.close();
+    }
 
     const offline = await browser.newPage({reducedMotion:'reduce'});
     await nav(offline);

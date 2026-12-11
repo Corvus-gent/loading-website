@@ -19,6 +19,7 @@ export async function buildDoor() {
     bundle: true,
     splitting: true,
     format: 'esm',
+    loader: {'.wasm': 'base64'},
     target: 'es2022',
     minify: true,
     write: false,

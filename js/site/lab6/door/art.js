@@ -1,3 +1,5 @@
+import {lasers, neon, plane} from './motion.generated.js';
+
 // Drawing instructions from docs/lab6/lab6-door-scene.reference.js.
 export const BW = 388, BH = 244, OX = 24, OY = 16, M = 16, Q = 2;
 export const SW = BW + 2 * OX, SH = BH + OY + 8;
@@ -233,12 +235,14 @@ export function createArt(mk) {
       ctx.translate(M + OX, offset + OY - top);
     }
     select(0);
-    const pt = t % 50000;
-    if (pt < 30000) { const px = Math.round(-20 + pt / 30000 * (SW + 40)), py = Math.round(18 + pt / 30000 * 6); R(C.light, px, py, 3, 1); if ((t / 450 | 0) % 2) R(C.red, px - 1, py, 1, 1); }
+    const [planePeriod, planeEnd] = plane;
+    const pt = t % planePeriod;
+    if (pt < planeEnd) { const px = Math.round(-20 + pt / planeEnd * (SW + 40)), py = Math.round(18 + pt / planeEnd * 6); R(C.light, px, py, 3, 1); if ((t / 450 | 0) % 2) R(C.red, px - 1, py, 1, 1); }
     select(1);
-    const lt = t % 40000;
-    if (lt < 6000) {
-      const fade = Math.min(1, lt / 900, (6000 - lt) / 900);
+    const [laserPeriod, laserEnd, laserFade] = lasers;
+    const lt = t % laserPeriod;
+    if (lt < laserEnd) {
+      const fade = Math.min(1, lt / laserFade, (laserEnd - lt) / laserFade);
       [[303, 55, C.cyan, 0], [331, 66, C.jade, 1.3], [54, 70, C.red, 2.1]].forEach(([bx, by, c, ph]) => {
         const a = -Math.PI / 2 + Math.sin(t / 1600 + ph) * 0.8;
         g.globalAlpha = 0.35 * fade; g.fillStyle = c;
@@ -268,7 +272,8 @@ export function createArt(mk) {
       for (let s = 0; s < len; s += 2) R('#cfcaf0', Math.round(sx + Math.sin(t / 700 + s * 0.45 + k) * (s / 6)), sy - s, 1, 1);
       g.globalAlpha = 1;
     }
-    const ft = t % 9000; if ((ft > 8300 && ft < 8420) || (ft > 8520 && ft < 8580)) { g.globalAlpha = 0.6; R(C.night, 90, 56, 20, 56); g.globalAlpha = 1; }
+    const [neonPeriod, firstStart, firstEnd, secondStart, secondEnd] = neon;
+    const ft = t % neonPeriod; if ((ft > firstStart && ft < firstEnd) || (ft > secondStart && ft < secondEnd)) { g.globalAlpha = 0.6; R(C.night, 90, 56, 20, 56); g.globalAlpha = 1; }
     g.fillStyle = 'rgba(190, 200, 255, 0.22)';
     for (let i = 0; i < drops.length; i++) { const d = drops[i]; const y = (d[1] * SH + t * 0.1 * d[2]) % SH - OY, x = (d[0] * (SW + 40) - y * 0.25) % SW - OX; g.fillRect(Math.round(x), Math.round(y), 1, 3); }
     ctx.restore();

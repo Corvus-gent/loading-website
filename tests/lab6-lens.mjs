@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {project, shade, viewFor} from '../js/site/lab6/door/lens.js';
 
 for (const view of [viewFor(699, 1), viewFor(700, 2), viewFor(1200, 3)]) {
@@ -19,4 +20,10 @@ assert.equal(viewFor(699, 1).height, 236);
 assert.equal(viewFor(700, 3).scale, 2);
 assert.equal(viewFor(700, 1).scale, 1);
 assert.equal(viewFor(700, 2).height, 180);
+const samples = JSON.parse(await readFile(new URL('./lab6-lens-golden.json', import.meta.url), 'utf8'));
+for (const [viewport, x, y, sx, sy, vignette] of samples) {
+  const view = viewFor(viewport);
+  assert.deepEqual(project(x, y, view), [sx, sy]);
+  assert.equal(shade(x, y, view), vignette);
+}
 console.log('Lab 6 lens: centre, symmetry, clipping, vignette and viewport thresholds.');
