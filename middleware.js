@@ -55,7 +55,7 @@ export default function middleware(request) {
   if (kaolyHost) {
     const path = url.pathname.replace(/\/$/, '') || '/';
     const aliases = new Map([
-      ['/shop', '/merch/shop'], ['/m', '/merch'],
+      ['/hoodie', '/merch/review/navy-stripe'], ['/shop', '/merch/shop'], ['/m', '/merch'],
       ['/merch/design', '/merch/designs'], ['/merch/d', '/merch/designs'],
       ['/d', '/merch/designs'], ['/designs', '/merch/designs'],
     ]);
@@ -90,7 +90,7 @@ export default function middleware(request) {
     if (/^\/api(?:\/|$)/.test(url.pathname)) return skipSharedMiddleware(url.pathname) ? next() : routeRequest(request, url);
     if (/^\/(?:js|css|img|public|vendor)(?:\/|$)/.test(url.pathname) ||
         /^\/[^/]+\.[^/]+$/.test(url.pathname)) return next();
-    const page = /^\/(?:merch(?:\/(?:shop|designs))?|preview|invite\/(?:approved|view))\/?$/.test(url.pathname);
+    const page = /^\/(?:merch(?:\/(?:shop|designs|review\/navy-stripe))?|preview|invite\/(?:approved|view))\/?$/.test(url.pathname);
     url.pathname = '/kaoly' + (page ? url.pathname.replace(/\/$/, '') + '/index.html' : url.pathname);
     return rewrite(url);
   }
