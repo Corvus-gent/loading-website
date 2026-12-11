@@ -35,6 +35,8 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  // Let Vercel handle the KAOLY home redirect and static asset rewrites.
+  if (url.hostname === 'kaoly.corvus.gent' && (url.pathname === '/' || url.pathname.startsWith('/assets/'))) return next();
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }

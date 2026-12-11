@@ -3,6 +3,7 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "destination": "/assets/library", "permanent": false},
     {"source": "/kaoly", "destination": "/kaoly/merch", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
@@ -489,6 +490,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/assets/library", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "destination": "/kaoly/assets/library/index.html"},
+    {"source": "/assets/library/", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "destination": "/kaoly/assets/library/index.html"},
     {"source": "/assets/:path*", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "destination": "/kaoly/assets/:path*"},
     {"source": "/kaoly/preview", "destination": "/kaoly/preview/index.html"},
     {"source": "/kaoly/preview/", "destination": "/kaoly/preview/index.html"},
@@ -1312,6 +1315,14 @@
     },
     {"source": "/kaoly/invite/immutable/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source": "/kaoly/assets/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=600, s-maxage=600"},{"key":"Access-Control-Allow-Origin","value":"*"}]},
+    {"source": "/assets/manifest.json", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "headers": [{"key":"Cache-Control","value":"public, max-age=60, s-maxage=60"}]},
+    {"source": "/assets/library", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "headers": [{"key":"Cache-Control","value":"public, max-age=30, s-maxage=30"}]},
+    {"source": "/assets/library/", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "headers": [{"key":"Cache-Control","value":"public, max-age=30, s-maxage=30"}]},
+    {"source": "/assets/library/index.html", "has": [{"type": "host", "value": "kaoly.corvus.gent"}], "headers": [{"key":"Cache-Control","value":"public, max-age=30, s-maxage=30"}]},
+    {"source": "/kaoly/assets/manifest.json", "headers": [{"key":"Cache-Control","value":"public, max-age=60, s-maxage=60"}]},
+    {"source": "/kaoly/assets/library", "headers": [{"key":"Cache-Control","value":"public, max-age=30, s-maxage=30"}]},
+    {"source": "/kaoly/assets/library/", "headers": [{"key":"Cache-Control","value":"public, max-age=30, s-maxage=30"}]},
+    {"source": "/kaoly/assets/library/index.html", "headers": [{"key":"Cache-Control","value":"public, max-age=30, s-maxage=30"}]},
     {"source": "/kaoly/merch/prints/:asset*", "headers": [{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}]},
     {"source":"/vision","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},
     {"source":"/vision/","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]},

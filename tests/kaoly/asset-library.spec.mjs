@@ -1,0 +1,87 @@
+import {test, expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import {gzipSync} from 'node:zlib';
+import middleware from '../../middleware.js';
+
+const pagePath = '/kaoly/assets/library/';
+const host = 'kaoly.corvus.gent';
+const name = 'hackathon-20-teams-selected.png';
+const url = 'https://' + host + '/assets/' + name;
+
+test('build emits the canonical original, dimensions and a small standalone page', async ({request}) => {
+  const manifest = await (await request.get('/kaoly/assets/manifest.json')).json();
+  const item = manifest.find(a => a.name === name);
+  expect(item).toMatchObject({name,url,type:'image/png',w:1200,h:1500});
+  expect(item.bytes).toBe((await (await request.get('/kaoly/assets/' + name)).body()).length);
+  expect(manifest.some(a=>a.name.startsWith('library/') || a.name==='manifest.json')).toBe(false);
+  const html = await (await request.get(pagePath)).text();
+  expect(gzipSync(html).length).toBeLessThanOrEqual(8192);
+  expect(gzipSync(html.match(/<script>([\s\S]*?)<\/script>/)[1]).length).toBeLessThanOrEqual(3072);
+  expect(html).not.toContain('SITE_NAV');
+});
+
+test('both host paths pass middleware and precede the generic asset rewrite', async () => {
+  const config = JSON.parse(await readFile(new URL('../../vercel.json',import.meta.url)));
+  const scoped = r => r.has?.some(c=>c.type === 'host' && c.value === host);
+  const rules = config.rewrites.filter(scoped);
+  expect(config.redirects.filter(scoped)).toContainEqual(expect.objectContaining({source:'/',destination:'/assets/library',permanent:false}));
+  for (const path of ['/', '/assets/library','/assets/library/']) {
+    const reply = await middleware(new Request('https://' + host + path,{headers:{'user-agent':'curl/8'}}));
+    expect(reply.headers.get('x-middleware-next')).toBe('1');
+    if (path === '/') continue;
+    const index = rules.findIndex(r=>r.source === path && r.destination === pagePath+'index.html');
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(index).toBeLessThan(rules.findIndex(r=>r.source === '/assets/:path*'));
+  }
+});
+
+test('click copies the URL and Option-click writes the original pixels as PNG', async ({page,context}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto(pagePath);
+  const tile = page.locator('.tile').filter({hasText:name});
+  await tile.click();
+  await expect(page.getByRole('status')).toHaveText('[ COPIED ]');
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
+  await tile.click({modifiers:['Alt']});
+  await expect.poll(()=>page.evaluate(async()=>{
+    const [item] = await navigator.clipboard.read();
+    if (!item?.types.includes('image/png')) return [];
+    const image = await createImageBitmap(await item.getType('image/png'));
+    const dimensions = [image.width,image.height]; image.close(); return dimensions;
+  })).toEqual([1200,1500]);
+});
+
+test('one shared canvas covers the preview and reduced motion uses CSS', async ({page}) => {
+  await page.goto(pagePath);
+  const tile = page.locator('.tile').filter({hasText:name});
+  await tile.hover();
+  const canvas = tile.locator('canvas');
+  await expect(canvas).toBeVisible();
+  expect(await canvas.boundingBox()).toEqual(await tile.locator('img').boundingBox());
+  expect(await page.locator('canvas').count()).toBe(1);
+  await page.mouse.move(0,0);
+  await expect(canvas).toBeHidden();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await tile.hover();
+  await expect(tile.locator('.frame')).toHaveClass(/lowfx/);
+  await expect(canvas).toBeHidden();
+});
+
+test('without GPU or image clipboard support, hover uses CSS and Alt-click copies the URL', async ({page,context}) => {
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.addInitScript(() => {
+    Object.defineProperty(window,'ClipboardItem',{value:undefined});
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type,...args) {
+      return type === 'webgl' ? null : getContext.call(this,type,...args);
+    };
+  });
+  await page.goto(pagePath);
+  const tile = page.locator('.tile').filter({hasText:name});
+  await tile.hover();
+  await expect(tile.locator('.frame')).toHaveClass(/lowfx/);
+  await expect(page.locator('canvas')).toBeHidden();
+  await tile.click({modifiers:['Alt']});
+  await expect(page.getByRole('status')).toHaveText('[ COPIED ]');
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
+});
