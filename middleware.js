@@ -53,8 +53,34 @@ export default function middleware(request) {
     return Response.redirect(url, 308);
   }
   if (kaolyHost) {
-    if (url.pathname === '/') {
-      url.pathname = '/merch';
+    const path = url.pathname.replace(/\/$/, '') || '/';
+    const aliases = new Map([
+      ['/shop', '/merch/shop'], ['/m', '/merch'],
+      ['/merch/design', '/merch/designs'], ['/merch/d', '/merch/designs'],
+      ['/d', '/merch/designs'], ['/designs', '/merch/designs'],
+    ]);
+    if (aliases.has(path)) {
+      url.pathname = aliases.get(path);
+      return Response.redirect(url, 308);
+    }
+    if (path === '/' || /^\/(?:_next\/static|landing)\//.test(path) ||
+        ['/icon.svg', '/apple-icon.png'].includes(path)) {
+      if (!['GET', 'HEAD'].includes(request.method)) {
+        return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
+      }
+      const source = new URL('https://kaoly.fr');
+      source.pathname = url.pathname;
+      source.search = path === '/' ? '' : url.search;
+      return fetch(source, {method: request.method}).then(upstream => {
+        const headers = new Headers();
+        for (const key of ['content-type', 'cache-control', 'etag', 'last-modified']) {
+          if (upstream.headers.has(key)) headers.set(key, upstream.headers.get(key));
+        }
+        return new Response(upstream.body, {status: upstream.status, headers});
+      });
+    }
+    if (/^\/(?:en|blog|mentions-legales|reponses)(?:\/|$)/.test(path)) {
+      url.host = 'kaoly.fr';
       return Response.redirect(url, 307);
     }
     if (url.pathname === '/sitemap.xml') {
