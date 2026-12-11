@@ -90,7 +90,7 @@ export default function middleware(request) {
     if (/^\/api(?:\/|$)/.test(url.pathname)) return skipSharedMiddleware(url.pathname) ? next() : routeRequest(request, url);
     if (/^\/(?:js|css|img|public|vendor)(?:\/|$)/.test(url.pathname) ||
         /^\/[^/]+\.[^/]+$/.test(url.pathname)) return next();
-    const page = /^\/(?:merch(?:\/(?:shop|designs|review\/navy-stripe))?|preview|invite\/(?:approved|view))\/?$/.test(url.pathname);
+    const page = /^\/(?:merch(?:\/(?:shop|designs|ladder|ab|review\/[a-z0-9-]+))?|preview|invite\/(?:approved|view))\/?$/.test(url.pathname);
     url.pathname = '/kaoly' + (page ? url.pathname.replace(/\/$/, '') + '/index.html' : url.pathname);
     return rewrite(url);
   }
