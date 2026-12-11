@@ -1,0 +1,39 @@
+{
+  "app": "KAOLY invite",
+  "scope": "Tom’s organisers route and the personalized stamp renderer",
+  "date": "2026-12-11",
+  "evidence": {
+    "first-paint": {
+      "state": "pass",
+      "detail": "One cold Chromium mobile-viewport run on the organisers route: LCP 376 ms and CLS 0 at 40 ms RTT and 10 Mbps. Field p75 is open."
+    },
+    "payload": {
+      "state": "pass",
+      "detail": "1,407 encoded JavaScript body bytes on Tom’s route in the same production run."
+    },
+    "cache": {
+      "state": "pass",
+      "detail": "Nine versioned requests transferred 0 bytes on repeat navigation. Paris CDN probe observed MISS then HIT."
+    },
+    "render": {
+      "state": "pass",
+      "detail": "18 raster comparisons passed in Chromium. Context-loss fallback and full PNG byte equality also passed."
+    },
+    "journey": {
+      "state": "pass",
+      "detail": "Both URL forms, GIF bytes, download, outgoing LinkedIn composer URL and Luma destination checked. The test stopped before publishing a post."
+    },
+    "exports": {
+      "state": "pass",
+      "detail": "Original 25.5 s Motion film. Pipeline output: 1,978,422-byte GIF and 3,977,528-byte H.264 MP4. 765 source frames."
+    },
+    "batch": {
+      "state": "partial",
+      "detail": "Organisers master took 103 s locally. The 40-team Nightfall batch is outstanding."
+    }
+  },
+  "links": {
+    "Invite": "https://corvus.gent/kaoly/invite/view?name=tom&team=kaoly",
+    "RSVP": "https://luma.com/2iwa7ioo"
+  }
+}

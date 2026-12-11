@@ -1,0 +1,32 @@
+name: Corvus Ranking
+on:
+  pull_request:
+    paths: ['kaoly/preview/**','tools/corvus-rank/**','.github/workflows/corvus-ranking.yml']
+  push:
+    branches: [main]
+    paths: ['kaoly/preview/**','tools/corvus-rank/**','.github/workflows/corvus-ranking.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify published score and downloadable kit
+        run: |
+          node tools/corvus-rank/rank.mjs kaoly/preview/evidence.json --json | diff - kaoly/preview/ranking.json
+          node tools/corvus-rank/rank.mjs kaoly/preview/evidence.json | diff - kaoly/preview/ranking.txt
+          unzip -tq kaoly/preview/travel.zip
+          unzip -p kaoly/preview/travel.zip ranking.json | diff - kaoly/preview/ranking.json
+          node tools/corvus-rank/rank.mjs kaoly/preview/evidence.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Install locked browser runner
+        run: |
+          npm ci --ignore-scripts
+          npx --no-install playwright install --with-deps chromium
+      - name: Exercise mobile CEO flow
+        run: |
+          python3 -m http.server 4188 --bind 127.0.0.1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4188/kaoly/preview/index.html >/dev/null
+          node tools/corvus-rank/smoke.cjs http://127.0.0.1:4188

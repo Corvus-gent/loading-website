@@ -1,0 +1,154 @@
+{
+  "app": "KAOLY invite",
+  "date": "2026-12-11",
+  "scope": "Tom’s organisers route and the personalized stamp renderer",
+  "links": {
+    "Invite": "https://corvus.gent/kaoly/invite/view?name=tom&team=kaoly",
+    "RSVP": "https://luma.com/2iwa7ioo"
+  },
+  "points": 30,
+  "passed": 6,
+  "total": 20,
+  "controls": [
+    {
+      "id": "first-paint",
+      "title": "Cold start",
+      "criterion": "First readable content within 1 s at 40 ms RTT and 10 Mbps, with zero layout shift. Publish device, route and conditions.",
+      "state": "pass",
+      "detail": "One cold Chromium mobile-viewport run on the organisers route: LCP 376 ms and CLS 0 at 40 ms RTT and 10 Mbps. Field p75 is open."
+    },
+    {
+      "id": "payload",
+      "title": "Delivery budget",
+      "criterion": "Under 30 KB compressed JavaScript for the first visit. Load the renderer and encoders only when needed.",
+      "state": "pass",
+      "detail": "1,407 encoded JavaScript body bytes on Tom’s route in the same production run."
+    },
+    {
+      "id": "cache",
+      "title": "Warm cache",
+      "criterion": "Repeat navigation transfers zero bytes for versioned assets. Prove a CDN hit on a shared asset.",
+      "state": "pass",
+      "detail": "Nine versioned requests transferred 0 bytes on repeat navigation. Paris CDN probe observed MISS then HIT."
+    },
+    {
+      "id": "regions",
+      "title": "Global delivery",
+      "criterion": "Measure request and byte hit rates by region over seven days. Target 99% for warmed immutable assets; report cold misses separately.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "travel",
+      "title": "Train, ferry and aeroplane",
+      "criterion": "Download an offline kit, disable networking, reopen it and complete the local viewing task. Test interrupted downloads and reconnection.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "render",
+      "title": "Rendering correctness",
+      "criterion": "Compare CPU and GPU bytes across three seeds, both halves and three lights. Verify a working CPU fallback on context loss.",
+      "state": "pass",
+      "detail": "18 raster comparisons passed in Chromium. Context-loss fallback and full PNG byte equality also passed."
+    },
+    {
+      "id": "frames",
+      "title": "Motion and battery",
+      "criterion": "Measure p99 frame time on iPhone 12, Pixel 6 and iPad. Fit the actual 60/120 Hz budget, stop work at rest and honour reduced motion.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "compute",
+      "title": "Adaptive compute",
+      "criterion": "Offer a plain CPU view. Before starting the optional high-power renderer show cost and a stop control. Scale quality from observed frame time, bandwidth and user preference.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "journey",
+      "title": "Core journey",
+      "criterion": "Open a personalized invite, download a valid animated GIF, hand it to LinkedIn and return to a working Luma link. Test the fallback path.",
+      "state": "pass",
+      "detail": "Both URL forms, GIF bytes, download, outgoing LinkedIn composer URL and Luma destination checked. The test stopped before publishing a post."
+    },
+    {
+      "id": "clarity",
+      "title": "Can people find the next step?",
+      "criterion": "At least 9 of 10 first-time participants finish unaided. Offer a dismissible Court-style creature guide. Compare task time and recovery with and without help.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "analytics",
+      "title": "PostHog friction analysis",
+      "criterion": "Measure invite viewed → share started → handoff and RSVP opened. Review drop-off, repeated clicks and help use by device and language. Verify attendance separately with Luma.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "security",
+      "title": "Code and supply chain",
+      "criterion": "Show reviewed SAST, dependency and secret-scan results on the release commit, an SBOM, and ownership of unresolved findings. Use Aikido or equivalent defensive tools.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "trust",
+      "title": "Data and release security",
+      "criterion": "Test access boundaries and token handling, review cache isolation, analytics redaction, workflow permissions and rollback. Record a named reviewer and date.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "devices",
+      "title": "Browser and OS coverage",
+      "criterion": "Run Chromium, Firefox and WebKit CI plus real Safari/iOS, iPadOS, Android, Windows/Edge and macOS. Cover touch, rotation and a low-memory device.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "access",
+      "title": "Accessible input",
+      "criterion": "Complete the flow with keyboard, arrows, configurable letter keys, gamepad, VoiceOver and TalkBack. Test visible focus, contrast, zoom and no keyboard traps.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "text",
+      "title": "Terminal and game clients",
+      "criterion": "Provide text and JSON contracts usable via curl. Exercise a Doom terminal adapter through the same public links. For Minecraft, test application submission and a receipt before enabling admission.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "locales",
+      "title": "Seven-language coverage",
+      "criterion": "Exercise EN, NL, FR, DE, ES, PT and ZH through all states, including errors and offline mode. Test long labels and missing strings. Next candidates are Arabic for RTL and Japanese for CJK layout.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "ci",
+      "title": "GitHub Actions",
+      "criterion": "On every relevant PR validate the ranking, run reproducible userflow checks, reject a proven regression and retain the evidence for the tested commit.",
+      "state": "unmeasured",
+      "detail": ""
+    },
+    {
+      "id": "exports",
+      "title": "Deliverable quality",
+      "criterion": "First frame readable. GIF ≤2 MB, H.264 MP4 ≤5 MB. Verify dimensions, duration and frame count against the approved master.",
+      "state": "pass",
+      "detail": "Original 25.5 s Motion film. Pipeline output: 1,978,422-byte GIF and 3,977,528-byte H.264 MP4. 765 source frames."
+    },
+    {
+      "id": "batch",
+      "title": "Production throughput",
+      "criterion": "Render 40 real teams plus organisers in under 180 s on Nightfall. Record time, byte size and encoder per clip. Reproduce a failed clip without rebuilding the other 40.",
+      "state": "partial",
+      "detail": "Organisers master took 103 s locally. The 40-team Nightfall batch is outstanding."
+    }
+  ]
+}
