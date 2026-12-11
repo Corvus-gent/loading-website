@@ -3,6 +3,8 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/kaoly/:path*", "has": [{"type":"host","value":"www.corvus.gent"}], "destination": "https://kaoly.corvus.gent/:path*", "permanent": true},
+    {"source": "/:path*", "has": [{"type":"host","value":"www.corvus.gent"}], "destination": "https://corvus.gent/:path*", "permanent": true},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
