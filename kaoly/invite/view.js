@@ -31,29 +31,11 @@ async function makeGIF(){
     worker.postMessage({poster,seed,team},[poster]);
   });
 }
-let gifFile;
-const tomAsset="/kaoly/invite/organisers.gif";
+import {setShareFile} from "./share.js";
 async function prepare(){
-  let blob;
-  if(prenom==="Tom" && team==="kaoly"){
-    if(!motion.matches){$("animation").src=tomAsset;$("animation").hidden=false;}
-    const response=await fetch(tomAsset,{cache:"force-cache"});
-    if(response.ok && response.headers.get("content-type")?.includes("image/gif"))blob=await response.blob();
-  }
-  blob ||= await makeGIF();
-  gifFile=new File([blob],"kaoly-invitation.gif",{type:"image/gif"});
-  const url=URL.createObjectURL(gifFile);
-  if(!$("animation").hasAttribute("src")) $("animation").src=url;
-  $("animation").hidden=false;
-  $("download").href=url;$("download").hidden=false;$("post").disabled=false;$("status").textContent="";
+  const blob=await makeGIF();
+  const url=URL.createObjectURL(blob);
+  $("animation").src=url;$("animation").hidden=false;
+  setShareFile(url,blob);
 }
 prepare().catch(()=>{$("status").textContent="Le GIF n’a pas pu être préparé. Recharge cette page pour réessayer.";});
-$("post").addEventListener("click",async()=>{
-  if(navigator.canShare?.({files:[gifFile]})){
-    try {await navigator.share({files:[gifFile],title:"KAOLY · Hackathon #001"});return;}
-    catch(e){if(e.name==="AbortError")return;}
-  }
-  $("download").click();
-  window.open("https://www.linkedin.com/feed/?shareActive=true","_blank","noopener,noreferrer");
-  $("status").textContent="Dans ta publication LinkedIn, ajoute le GIF téléchargé via Média, puis publie.";
-});
