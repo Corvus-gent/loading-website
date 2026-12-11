@@ -8,7 +8,7 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/:path*"] };
+export const config = { matcher: ["/:path*", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 // Other hosts previously skipped these static and API paths in Vercel's matcher.
 function skipSharedMiddleware(path) {
