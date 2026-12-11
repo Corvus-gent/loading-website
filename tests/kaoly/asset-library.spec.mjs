@@ -130,6 +130,8 @@ test('keyboard focus explains Enter and confirms the copy in the same frame', as
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.goto(pagePath);
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('switch',{name:'File info'})).toBeFocused();
+  await page.keyboard.press('Tab');
   const tile = page.locator('.tile:focus-visible'), hint = tile.locator('.hint');
   await expect(hint).toBeVisible();
   expect(await hint.evaluate(el=>getComputedStyle(el,'::before').content)).toContain('ENTER TO COPY LINK');
@@ -151,4 +153,26 @@ test.describe('touch', () => {
     await expect(tile.getByRole('status')).toHaveText('[ COPIED ]');
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(url);
   });
+});
+
+
+test('File info starts off and toggles metadata across the grid', async ({page}) => {
+  await page.goto(pagePath);
+  const control = page.getByRole('switch',{name:'File info'});
+  const grid = page.locator('#asset-grid'), tile = grid.locator('.tile').filter({hasText:name});
+  // Exercise several tiles even when the real manifest contains only the launch asset.
+  await tile.evaluate(el=>el.after(el.cloneNode(true)));
+  const captions = grid.locator('.caption'), details = grid.locator('.file-meta');
+  const count = await captions.count();
+  await expect(control).not.toBeChecked();
+  await expect(tile.first().locator('.caption')).toHaveText(name.toUpperCase(),{useInnerText:true});
+  await expect(details.filter({visible:true})).toHaveCount(0);
+  await page.getByText('File info',{exact:true}).click();
+  await expect(control).toBeChecked();
+  await expect(details.filter({visible:true})).toHaveCount(count);
+  await expect(tile.first().locator('.caption')).toHaveText(name.toUpperCase()+' · 1200×1500 · 122 KB',{useInnerText:true});
+  await control.press('Space');
+  await expect(control).not.toBeChecked();
+  await expect(details.filter({visible:true})).toHaveCount(0);
+  await expect(captions.filter({visible:true})).toHaveCount(count);
 });

@@ -60,8 +60,8 @@ async function tile({name,url,type,w,h,bytes}) {
   } else {
     media = `<span class="file">${escape(extname(name).slice(1) || 'FILE')}</span>`;
   }
-  const caption = [escape(name), w && h ? w+'×'+h : '', size].filter(Boolean).join(' · ');
-  return `<a class="tile" href="${escape(url)}" aria-describedby="copy-help"><span class="frame">${media}<span class="hint" aria-hidden="true"></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">${caption}</span></a>`;
+  const details = w && h ? `${w}×${h} · ${size}` : size;
+  return `<a class="tile" href="${escape(url)}" aria-describedby="copy-help"><span class="frame">${media}<span class="hint" aria-hidden="true"></span><span class="handles" aria-hidden="true"><i></i><i></i></span></span><span class="caption">${escape(name)}<span class="file-meta"> · ${details}</span></span></a>`;
 }
 
 const manifest = [];
