@@ -41,6 +41,10 @@ export function createHandler({db = redis, many = pipeline, limit = rateLimit, i
     try {
       if (req.method === 'GET') {
         const q = req.query || {};
+        if (q.me === '1') {
+          const s = await session(req).catch(() => null);
+          return res.status(200).json({me: {signedIn: Boolean(s), owner: s?.email?.toLowerCase() === OWNER}});
+        }
         if (q.page !== undefined) { if (!validPage(q.page)) return res.status(400).json({error: 'page'}); return res.status(200).json({items: await list(q.page)}); }
         const s = await session(req).catch(() => null);
         return res.status(200).json({items: await list(null), contributors: await contributors(), me: {signedIn: Boolean(s), owner: s?.email?.toLowerCase() === OWNER}});

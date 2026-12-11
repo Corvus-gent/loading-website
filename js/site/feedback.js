@@ -38,6 +38,7 @@ const world = $('#fb-world'), canvas = $('#fb-canvas');
 const FRAME_W = 1280, FRAME_H = 800, SCALE = .22, GAP = 70;
 let pages = [], frames = [], view = {x: 40, y: 30, z: 1};
 const applyView = () => { world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; };
+let boardObserver, boardPending;
 async function loadPages() {
   let routes = [];
   try { routes = (await (await fetch('/site-directory.json')).json()).routes || []; } catch {}
@@ -70,15 +71,15 @@ function drawBoard() {
     return el;
   });
   world.style.width = cols * (w + GAP) + 'px'; world.style.height = Math.ceil(pages.length / cols) * (h + GAP + 24) + 120 + 'px';
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (!e.isIntersecting) return;
+  boardObserver = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting || !review.hidden || e.target.dataset.path === '/feedback') return;
     const shot = e.target.querySelector('.fb-frame-shot'); if (shot.firstChild) return;
     const f = document.createElement('iframe');
     f.src = e.target.dataset.path; f.loading = 'lazy'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = '';
     f.style.width = FRAME_W + 'px'; f.style.height = FRAME_H + 'px'; f.style.transform = `scale(${SCALE})`;
-    shot.append(f); io.unobserve(e.target);
+    shot.append(f); boardObserver.unobserve(e.target);
   }), {root: canvas, rootMargin: '200px'});
-  frames.forEach(f => io.observe(f));
+  frames.forEach(f => boardObserver.observe(f));
   fit();
 }
 function drawCounts() {
@@ -167,11 +168,13 @@ function setMode(on) { commenting = on; modeBtn.setAttribute('aria-pressed', Str
 modeBtn.addEventListener('click', () => setMode(!commenting));
 addEventListener('keydown', e => { if (!review.hidden && e.key.toLowerCase() === 'c' && !e.target.closest('input,textarea,select')) setMode(!commenting); });
 function openReview(path) {
+  boardObserver?.disconnect();
+  world.querySelectorAll('iframe').forEach(preview => preview.remove());
   current = path; review.hidden = false; document.body.classList.add('reviewing');
   frame.src = path; $('#fb-path').textContent = path; setMode(true);
   history.replaceState(null, '', '#' + path);
 }
-$('#fb-back').addEventListener('click', () => { review.hidden = true; document.body.classList.remove('reviewing'); frame.src = 'about:blank'; history.replaceState(null, '', location.pathname); load(); });
+$('#fb-back').addEventListener('click', () => { review.hidden = true; document.body.classList.remove('reviewing'); frame.src = 'about:blank'; history.replaceState(null, '', location.pathname); showBoard(); });
 async function pageFeedback() {
   try { pageItems = (await (await fetch(`${API}?page=${encodeURIComponent(current)}`)).json()).items || []; } catch { pageItems = []; }
   const list = $('#fb-side-list'); list.replaceChildren(...pageItems.map(itemNode)); $('#fb-empty').hidden = pageItems.length > 0;
@@ -199,6 +202,7 @@ function pins() {
   });
 }
 frame.addEventListener('load', () => {
+  if (review.hidden) return;
   const doc = frame.contentDocument; if (!doc) return;
   let path = '/'; try { path = frame.contentWindow.location.pathname.replace(/\/$/, '') || '/'; } catch {}
   current = path; $('#fb-path').textContent = path; history.replaceState(null, '', '#' + path);
@@ -245,5 +249,22 @@ form.addEventListener('submit', async e => {
 function sparkle() { const t = document.createElement('p'); t.className = 'fb-toast'; t.textContent = 'Thank you. You are on the board. ✨'; document.body.append(t); setTimeout(() => t.remove(), 2600); }
 
 // ---------- start ----------
-await loadPages(); drawBoard(); load();
-if (location.hash.length > 1) openReview(decodeURIComponent(location.hash.slice(1)));
+async function showBoard() {
+  boardPending ||= loadPages();
+  await boardPending;
+  if (!review.hidden) return;
+  if (!frames.length) drawBoard();
+  else frames.forEach(f => boardObserver.observe(f));
+  load();
+}
+let path = '';
+try { path = decodeURIComponent(location.hash.slice(1)); } catch {}
+if (/^\/[a-z0-9_./-]*$/i.test(path) && !path.startsWith('//') && !path.includes('..') && !/^\/feedback\/?$/i.test(path)) {
+  openReview(path);
+  fetch(API + '?me=1').then(r => r.json()).then(data => {
+    if (data.me) {
+      server.me = data.me; showMe();
+      if (data.me.owner) $('#fb-side-list').replaceChildren(...pageItems.map(itemNode));
+    }
+  }).catch(() => {});
+} else showBoard();

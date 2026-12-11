@@ -1,11 +1,15 @@
 import {analyze,angle,slerp,scale,norm,distance,posterior} from './math.js';
 import {createSpace,colors} from './space.js';
 import {garmentSVG,contrast} from './shop/art.js';
+import {prints} from './prints.js';
 const $=id=>document.getElementById(id);
 const data=await fetch('data.json').then(r=>r.json()),result=analyze(data);
 const designs=[...data.clusters,...data.merges],find=id=>designs.find(d=>d.id===id);
 const pins=d=>d.pins.map(q=>'<a href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q)+'">'+q+' ↗</a>').join(' · ');
 const tee=(d,v,side,g,alpha)=>garmentSVG(d.id,data.palettes[d[v]],side,g,alpha);
+function whiteBack(d,v,lazy=false){
+  return '<img src="prints/'+prints[d.id][v]+'" alt="Back of '+d.name+', palette '+v+'" width="400" height="450" style="height:auto" decoding="async"'+(lazy?' loading="lazy"':'')+'>';
+}
 const well=(svg,name)=>'<figure class="well">'+svg+'<figcaption>'+name+'</figcaption></figure>';
 const fmt=v=>v.toFixed(3);
 function bars(el,rows){el.innerHTML=rows.map(([name,v,text])=>'<div class="bar"><span>'+name+'</span><i style="width:'+Math.min(100,v*100)+'%"></i><span>'+text+'</span></div>').join('')}
@@ -17,7 +21,7 @@ let chosen,variant='A',garment='white-tee';
 function preview(){
   const d=find(chosen.design);
   $('design').textContent=chosen.name;$('description').textContent=d.desc||d.name+' · '+data.supers[d.super];
-  $('heroTees').innerHTML=['front','back'].map(s=>well(tee(d,variant,s,garment),s)).join('');
+  $('heroTees').innerHTML=['front','back'].map(s=>well(s==='back'&&garment==='white-tee'?whiteBack(d,variant):tee(d,variant,s,garment),s)).join('');
   $('pins').innerHTML=pins(d);$('vectorName').textContent=chosen.name;bars($('vector'),data.features.map((n,i)=>[n,chosen.f[i],chosen.f[i].toFixed(2)]));
   controls('palette',['A · #'+d.A,'B · #'+d.B],variant==='A'?0:1,i=>{variant=i?'B':'A';preview()});
 }
@@ -77,7 +81,7 @@ $('matrix').innerHTML='<table><tr><th>Style</th>'+keys.map(k=>'<th>#'+k+'</th>')
 function summary(){$('summary').textContent=designs.filter(d=>picks[d.id]).length+' / 15 picked · '+designs.filter(d=>picks[d.id]).map(d=>d.name+' '+picks[d.id]).join(' · ')}
 for(const d of designs){
   const card=document.createElement('article');
-  card.innerHTML='<h3>'+d.name+'</h3><div class="pair">'+['A','B'].map(v=>well(tee(d,v,'back','white-tee'),v+' · #'+d[v])).join('')+'</div><div class="controls"></div><p>'+pins(d)+'</p><a href="#space">Show in space ↑</a>';
+  card.innerHTML='<h3>'+d.name+'</h3><div class="pair">'+['A','B'].map(v=>well(whiteBack(d,v,true),v+' · #'+d[v])).join('')+'</div><div class="controls"></div><p>'+pins(d)+'</p><a href="#space">Show in space ↑</a>';
   const buttons=['A','B'].map(v=>{const b=document.createElement('button');b.textContent='Pick '+v;b.setAttribute('aria-pressed',picks[d.id]===v);b.onclick=()=>{picks[d.id]=v;try{localStorage.setItem('kaoly-drop1-picks',JSON.stringify(picks))}catch{}buttons.forEach((x,i)=>x.setAttribute('aria-pressed',['A','B'][i]===v));summary()};return b});
   card.querySelector('.controls').append(...buttons);card.querySelector('a[href="#space"]').onclick=()=>space.pick(d.id);$('cards').append(card);
 }

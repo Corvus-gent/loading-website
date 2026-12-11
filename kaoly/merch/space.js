@@ -38,8 +38,9 @@ export function createSpace(canvas,data,result,onPick){
     }
   });
   const samples=[...nodes.map(n=>n.loc),...to];from=samples.map(p=>p[0]);
+  const geometries=[0,1,2].map(g=>samples.map(p=>p[g]));
   const fraction=time=>motion.matches?1:Math.max(0,Math.min(1,(time-started)/800));
-  function coords(time){const t=fraction(time),u=t*t*(3-2*t);return (t===1?samples.map(p=>p[geometry]):samples.map((p,i)=>mix(from[i],p[geometry],u)))}
+  function coords(time){const t=fraction(time),u=t*t*(3-2*t);return (t===1?geometries[geometry]:samples.map((p,i)=>mix(from[i],p[geometry],u)))}
   let w,h;
   function project(p){
     const x=p[0]*Math.cos(yaw)+p[2]*Math.sin(yaw),z=p[2]*Math.cos(yaw)-p[0]*Math.sin(yaw),y=p[1]*Math.cos(pitch)-z*Math.sin(pitch);
@@ -82,15 +83,22 @@ export function createSpace(canvas,data,result,onPick){
     });
     ctx.globalCompositeOperation='source-over';
   }
+  let visible=false, animation=0;
+  function schedule(){
+    cancelAnimationFrame(animation);
+    if(visible && !document.hidden && !motion.matches) animation=requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
+  document.addEventListener('visibilitychange',schedule);
   function frame(t){
-    if(t-last<32){requestAnimationFrame(frame);return}
+    if(t-last<32){animation=requestAnimationFrame(frame);return}
     if(!motion.matches&&!drag&&!hover)yaw+=Math.min(t-last,50)*.00014;
-    if(!motion.matches&&canvas.getBoundingClientRect().bottom>0)draw(t);
-    last=t;requestAnimationFrame(frame);
+    draw(t);
+    last=t;animation=requestAnimationFrame(frame);
   }
   new ResizeObserver(()=>{
     w=canvas.clientWidth;h=canvas.clientHeight;
-    const d=Math.min(devicePixelRatio,3);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw(performance.now());
+    const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw(performance.now());
   }).observe(canvas);
   function near(e){
     const rect=canvas.getBoundingClientRect(),p=[e.clientX-rect.left,e.clientY-rect.top];
@@ -105,7 +113,7 @@ export function createSpace(canvas,data,result,onPick){
   canvas.onpointerleave=()=>{hover=null;document.querySelector('#hover').textContent=''};
   canvas.onpointerup=e=>{if(drag&&!drag.moved){const n=near(e);if(n)pick(n)}drag=null};
   canvas.onpointercancel=()=>{drag=null};
-  motion.addEventListener('change',()=>draw(performance.now()));requestAnimationFrame(frame);
+  motion.addEventListener('change',()=>{draw(performance.now());schedule()});
   const a=byId.get('soft'),b=byId.get('dig');
   return {nodes,distances:[distance(a.loc[0],b.loc[0])/factor,angle(a.loc[1],b.loc[1]),hyperDistance(a.loc[2],b.loc[2])],
     pick:id=>pick(byId.get(id)),setGeometry:i=>{const t=performance.now();from=coords(t);geometry=i;started=t;draw(t)},setTrails:b=>{trails=b}};
