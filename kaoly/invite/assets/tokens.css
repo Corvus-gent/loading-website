@@ -1,0 +1,30 @@
+/* Kaoly Hackathon #001 — design tokens (bron: celinlin/kaoly-communication @ 46905aa)
+   Paden relatief aan deze map. Kopieer fonts/ mee. */
+
+@font-face { font-family: "Bodoni Moda"; src: url("fonts/bodoni-moda-latin-opsz-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --bg: #d6cfd1;     /* mauve-grijs, achtergrond */
+  --wall: #cdc5c8;
+  --paper: #ebe6e7;  /* kaders, kaarten */
+  --line: #b6acb0;
+  --soft: #5b4f53;
+  --ink: #1a1214;    /* zwarte tags */
+  --red: #dc0c07;    /* koppen, stempels */
+
+  --f-display: "Bodoni Moda", Georgia, serif;     /* koppen, rood; groot = font-variation-settings "opsz" 96 */
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace; /* labels: UPPERCASE, letter-spacing .08em */
+  --f-text: "Inter", system-ui, sans-serif;
+}
+
+/* Motieven uit de visuals (zie ref/):
+   - kopregel mono: KAOLY / HACKATHON / 001  ............  19.12.2026 · PARIS
+   - selectiekader: dunne --soft rand + 4 vierkante handles (8px, wit met --soft rand) op de hoeken
+   - zwarte tag: [ 07 ] SELECTED  → mono wit op --ink, rechte hoeken
+   - stempel: rode rand 3px, rode mono UPPERCASE, rotate(-6deg), lichte opacity-ruis
+*/
