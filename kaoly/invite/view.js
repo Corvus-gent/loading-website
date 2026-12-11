@@ -1,4 +1,5 @@
 import { mountStamp, mountPostmark, exportPNG } from "./stamp.js";
+import { mountParis } from "./paris.js";
 const params = new URLSearchParams(location.search.replace(/\?team=/i, (match, offset) => offset ? "&team=" : match));
 const clean = key => (params.get(key) || "").trim().replace(/\s+/gu," ").slice(0,40);
 const rawName = clean("name");
@@ -8,8 +9,9 @@ const $ = id => document.getElementById(id);
 $("guest").textContent = prenom || "Kaoly Hackathon";
 if(team){ $("team").textContent = "Équipe · " + team; $("team").hidden=false; }
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
+const paris = mountParis($("paris"), $("art"));
 let stamp;
-function draw(){stamp?.destroy();stamp=mountStamp($("art"),{seed,side:0,reducedMotion:motion.matches});}
+function draw(){stamp?.destroy();stamp=mountStamp($("art"),{seed,side:0,reducedMotion:motion.matches,onFrame:paris.redraw});}
 motion.addEventListener("change",draw);
 draw();
 function fit(){

@@ -18,3 +18,6 @@ main{width:min(calc(100% - 32px),448px);padding:24px 0}.stamp{position:relative;
 #poster{inset:0;width:100%;height:100%}.organiser .stamp>:not(#poster):not(#animation){display:none}
 .organiser .stamp{background:var(--paper)}.organiser #team{display:block;min-height:16px}
 .organiser #download[hidden]{display:inline-block;visibility:hidden}.organiser #status:empty{display:none}
+
+.stamp #paris{left:0;top:24%;width:100%;height:36%;image-rendering:pixelated}
+#directions{display:block;width:fit-content;margin-top:8px;color:var(--ink);font:500 12px/1.5 var(--f-mono)}
