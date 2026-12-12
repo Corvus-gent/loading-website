@@ -80,6 +80,7 @@ function render(){
  renderEvent();selectProduct();
 }
 async function refresh(){try{const r=await fetch(api);if(!r.ok)throw Error();stock=(await r.json()).stock}catch{stock=null}updateStock()}
+$('fr').disabled=false;$('en').disabled=false;
 $('en').onclick=()=>{lang='en';render()};$('fr').onclick=()=>{lang='fr';render()};fields.product.onchange=selectProduct;
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;busy=true;updateStock();

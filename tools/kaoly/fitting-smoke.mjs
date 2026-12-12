@@ -107,7 +107,8 @@ try {
     await page.getByRole('link',{name:'Français'}).click();
     assert.equal(await page.locator('html').getAttribute('lang'),'fr');
     assert.equal(await page.locator('article').count(),2);
-    assert(await page.evaluate(()=>[...document.images].every(i=>i.complete && i.naturalWidth>0)));
+    await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode())));
+    assert(await page.evaluate(()=>[...document.images].every(image=>image.naturalWidth>0)));
     for(const a of await page.locator('a[download]').all()) {
       const file=await page.request.get(await a.evaluate(el=>el.href));
       assert.equal(file.status(),200);
