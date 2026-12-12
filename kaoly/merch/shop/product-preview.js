@@ -10,9 +10,15 @@ export function productPreview(stage) {
   async function prepare(){
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,powerPreference:'low-power'});
     if(!gl)throw Error('GPU unavailable');
-    const library=await assets();
+    const library = await assets();
+    let meshBuffer;
+    if (stage.dataset.mesh) {
+      const response = await fetch(stage.dataset.mesh);
+      if (!response.ok) throw Error('Mesh unavailable');
+      meshBuffer = await response.arrayBuffer();
+    }
     renderer=engine(canvas,gl,library);
-    model=await renderer.prepare({kind:stage.dataset.kind,front:stage.dataset.front,back:stage.dataset.back});
+    model=await renderer.prepare({kind:stage.dataset.kind,meshBuffer,front:stage.dataset.front,back:stage.dataset.back});
   }
   function draw(){
     if(!active||frame||document.hidden)return;

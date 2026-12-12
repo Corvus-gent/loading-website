@@ -45,9 +45,29 @@ try {
     const page = await browser.newPage({javaScriptEnabled:js,viewport:{width,height:800}});
     const errors = [];
     page.on('pageerror', e=>errors.push(e.message));
+    const resources = [];
+    page.on('request', req => resources.push(new URL(req.url()).pathname));
     await page.goto(origin+'/merch/shop/'+(en?'en.html':''));
+    assert.equal(await page.locator('script[type="module"]').count(), 0, 'Collection photos work in HTML');
+    assert(!resources.some(url => url.endsWith('.bin')), 'Browsing the collection needs no binary pack');
+    const sheets = resources.filter(url => url.includes('/immutable/collection-'));
+    if (await page.locator('.sheet-tile').count()) {
+      assert.equal(sheets.length, 1, 'All four previews share one native image');
+      assert(await page.locator('.sheet-tile img').evaluateAll(imgs => imgs.every(i => i.complete && i.naturalWidth > 0)));
+    }
     await page.locator('a.card[href*="hoodie-studio"]').click();
     await page.locator('label[for="size-M"]').click();
+    if (js) {
+      await page.locator('.edition-options a').click();
+      assert.equal(await page.locator('[name=product]').inputValue(), 'hoodie-hack');
+      assert(await page.locator('#size-M').isChecked());
+      await page.locator('a[hreflang][data-keep-size]').click();
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert(await page.locator('#size-M').isChecked());
+      await page.locator('.edition-options a').click();
+      await page.locator('a[hreflang][data-keep-size]').click();
+      assert(await page.locator('#size-M').isChecked());
+    }
     await page.locator('[name=name]').fill('Local fixture');
     await page.locator('[name=email]').fill((en?'en':'fr')+'@example.test');
     await page.locator('[name=pickup]').selectOption('paris');

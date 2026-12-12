@@ -1,14 +1,15 @@
 import {assets} from '../assets.js';
-const library = await assets();
+const archive = document.querySelector('.archive');
+archive?.addEventListener('toggle', () => { if (archive.open) void assets(); });
 const fr=document.documentElement.lang==='fr';
 for (const link of document.querySelectorAll('a[download]')) {
   const path = new URL(link.href).pathname;
   link.download = path.split('/').pop();
-  link.addEventListener('click', event => {
+  link.addEventListener('click', async event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const download = document.createElement('a');
-    download.href = library.url(path.slice('/merch/'.length));
+    download.href = (await assets()).url(path.slice('/merch/'.length));
     download.download = link.download;
     download.click();
   });
@@ -32,7 +33,7 @@ for (const section of document.querySelectorAll('section:has(button[data-file])'
   actions.hidden=false;
 }
 async function attachment(url,name,type) {
-  const res=await fetch(library.url(url.slice('/merch/'.length)));
+  const res=await fetch((await assets()).url(url.slice('/merch/'.length)));
   if(!res.ok) throw Error('Download failed');
   const bytes=new Uint8Array(await res.arrayBuffer());
   let raw='';

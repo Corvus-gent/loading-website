@@ -75,9 +75,9 @@ export function engine(canvas,gl,library){
  const uniforms=new Map();
  function uniform(p,name){const key=(p===model?'m':'f')+name;if(!uniforms.has(key))uniforms.set(key,gl.getUniformLocation(p,name));return uniforms.get(key)}
  const meshes=new Map(),textures=new Map();let ticket=0,active;
- function mesh(kind){
+ function mesh(kind, meshBuffer){
   if(meshes.has(kind))return meshes.get(kind);
-  const buffer=library.windowFor(kind+'.mesh').slice().buffer;
+  const buffer=meshBuffer ?? library.windowFor(kind+'.mesh').slice().buffer;
   const [vertices,count]=new Uint32Array(buffer,0,2);
   const indices=new Uint16Array(buffer,8+vertices*22,count);
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -115,7 +115,7 @@ export function engine(canvas,gl,library){
  }
  async function prepare(v){
   const [front,back]=await Promise.all([texture(v.front),texture(v.back)]);
-  return {mesh:mesh(v.kind),front,back};
+  return {mesh:mesh(v.kind,v.meshBuffer),front,back};
  }
  async function load(v){
   const id=++ticket, prepared=await prepare(v);

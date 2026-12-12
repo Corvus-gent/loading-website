@@ -6,6 +6,7 @@ const errors=[];
 try {
  for(const path of ['/merch/studio/hoodie-studio.html','/merch/shop/hoodie-studio-en.html','/merch/studio/hoodie-hack-en.html','/merch/shop/hoodie-hack.html','/merch/shop/long-way-home.html']){
   const page=await browser.newPage({viewport:{width:1280,height:800}});
+  const meshRequests=[];page.on('request',r=>{if(new URL(r.url()).pathname.includes('/immutable/mesh-'))meshRequests.push(r.url())});
   const failures=[];page.on('pageerror',err=>errors.push(String(err)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   page.on('response',r=>{if(r.status()>=400)failures.push([r.status(),r.url()])});
   await page.addInitScript(()=>{window.draws=0;window.orbitAngles=new Set();const gl=WebGL2RenderingContext.prototype,draw=gl.drawElements;
@@ -15,6 +16,7 @@ try {
   await page.goto(origin+path);const stage=page.locator('.stage,.gallery[data-kind]').first();
   assert.equal(await page.getByText('Tourner en 3D',{exact:true}).count(),0);
   assert.equal(await page.evaluate(()=>window.draws),0);
+  assert.equal(meshRequests.length,0,'Photo view must not load a mesh');
   await stage.hover({position:{x:50,y:50}});
   const scrollEntry=await stage.getAttribute('data-scroll-reveal')!==null;
   if(scrollEntry){
@@ -30,6 +32,7 @@ try {
     await page.mouse.wheel(0,100);await page.mouse.wheel(0,105);
   }
   await page.waitForFunction(()=>window.draws>0);await page.locator('.live').waitFor();
+  if(await stage.getAttribute('data-mesh'))assert.equal(meshRequests.length,1,'First 3D interaction loads exactly one mesh');
   if(scrollEntry){
     await page.waitForFunction(()=>window.orbitAngles.size>=3 && Math.max(...window.orbitAngles)-Math.min(...window.orbitAngles)>1.9,null,{timeout:5000});
   }

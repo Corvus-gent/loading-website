@@ -1,0 +1,51 @@
+"""Publish the bilingual search metadata of Kaoly's public storefront."""
+import html
+import json
+from pathlib import Path
+import re
+import sys
+
+ORIGIN = "https://kaoly.shop"
+# The file stem is relative to /merch. Directory indexes use en.html for English.
+PAGES = [
+    ("/", "shop/index", "Découvre les hoodies marine Studio et Hack, les t-shirts et les accessoires Kaoly. Choisis ta pièce et réserve ta taille.", "Explore the Studio and Hack navy hoodies, tees and accessories from Kaoly. Choose a piece and reserve your size."),
+    ("/d", "designs/index", "Télécharge les motifs Kaoly en SVG et leurs maquettes pour préparer une impression ou envoyer les fichiers par e-mail.", "Download Kaoly artwork as SVG files with matching previews for printing or sending by email."),
+    ("/assets", "designs/library", "Parcours les fichiers de la collection Kaoly et télécharge les photos à l’unité ou dans leur paquet complet.", "Browse the Kaoly collection files and download individual photographs or the full asset pack."),
+    ("/3d", "studio/index", "Découvre les deux éditions du hoodie marine Kaoly et inspecte chaque côté dans l’atelier 3D.", "See both editions of the navy Kaoly hoodie and inspect each side in the 3D fitting room."),
+    ("/vote", "ab/index", "Compare deux finitions du hoodie Kaoly et vote pour ta préférée, en ligne ou sur la fiche A4.", "Compare two Kaoly hoodie finishes and vote for your favorite online or on the printable A4 sheet."),
+    ("/ladder", "ladder/index", "Suis les variantes du hoodie et du t-shirt Kaoly, du vêtement uni au dos imprimé, un détail à la fois.", "Follow the Kaoly hoodie and tee designs from a blank garment to a full back print, one detail at a time."),
+    ("/objets", "objets/index", "Découvre la coupelle ovale et le porte-clés Double Trait de Kaoly, avec leurs aperçus et fichiers pour impression 3D.", "Explore Kaoly’s oval tray and Double Trait keyring with previews and files for 3D printing."),
+    ("/studio", "studio/hoodie-studio", "Inspecte le hoodie marine Studio en 3D, son ovale ton sur ton et son dos uni. Retrouve la fiche A4 et les tailles.", "Inspect the navy Studio hoodie in 3D, with its tonal chest oval and plain back. Find the A4 sheet and available size options."),
+    ("/event", "studio/hoodie-hack", "Explore le hoodie Hack en 3D, ses rayures jaunes et son dos imprimé. Consulte la fiche A4 ou réserve ta taille.", "Explore the Hack hoodie in 3D, including its yellow stripes and back print. View the A4 sheet or reserve your size."),
+    ("/compare", "studio/compare", "Compare côte à côte le hoodie Studio ton sur ton et le hoodie Hack à rayures jaunes, de face et de dos.", "Compare the tonal Studio hoodie and the yellow-striped Hack hoodie side by side, front and back."),
+]
+
+def publish(merch, catalog):
+    pages = list(PAGES)
+    shortcuts = {"hoodie-studio": "hoodie", "hoodie-hack": "001", "tee-studio": "tee"}
+    for item in json.loads(catalog.read_text()):
+        slug = item.get("slug", item["id"])
+        pages.append(("/" + shortcuts.get(slug, slug), "shop/" + slug, *item["story"]))
+    for route, stem, fr, en in pages:
+        french = ORIGIN + route
+        english = ORIGIN + "/en" + ("" if route == "/" else route)
+        for lang, description, canonical in (("fr", fr, french), ("en", en, english)):
+            path = merch / (stem + ".html")
+            if lang == "en":
+                path = path.with_name("en.html" if path.name == "index.html" else path.stem + "-en.html")
+            text = path.read_text()
+            # Some legacy entries use HTML's implicit head, ending at their header.
+            head, rest = re.split(r"(?=</head>|<body\b|<header\b)", text, maxsplit=1, flags=re.I)
+            head = re.sub(r'<meta\s+name="description"[^>]*>|<link\s+rel="(?:canonical|alternate)"[^>]*>', "", head, flags=re.I)
+            tags = (f'<meta name="description" content="{html.escape(description, quote=True)}">'
+                    f'<link rel="canonical" href="{canonical}">'
+                    f'<link rel="alternate" hreflang="fr" href="{french}">'
+                    f'<link rel="alternate" hreflang="en" href="{english}">'
+                    f'<link rel="alternate" hreflang="x-default" href="{french}">')
+            head = head.replace("</title>", "</title>" + tags, 1)
+            path.write_text(head + rest)
+    if (merch.parent / "vercel.json").is_file() and (merch.parent / "sitemap.xml").is_file():
+        (merch.parent / "index.html").write_bytes((merch / "shop/index.html").read_bytes())
+
+if __name__ == "__main__":
+    publish(Path(sys.argv[1]), Path(sys.argv[2]))

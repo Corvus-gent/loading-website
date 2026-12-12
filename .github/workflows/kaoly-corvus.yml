@@ -1,0 +1,44 @@
+name: Kaoly Corvus test
+on:
+  pull_request:
+    paths:
+      - tools/kaoly/corvus-test.mjs
+      - .github/workflows/kaoly-corvus.yml
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: Deployed shop origin to audit
+        required: true
+        default: https://kaoly.shop
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Audit ${{ github.event_name == 'pull_request' && 'published shop' || 'deployment' }}
+    if: >-
+      github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       startsWith(github.event.deployment_status.environment_url, 'https://kaoly-merch-lookbook-') &&
+       endsWith(github.event.deployment_status.environment_url, '.vercel.app'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:corvus
+        env:
+          KAOLY_AUDIT_ORIGIN: ${{ inputs.origin || github.event.deployment_status.environment_url || 'https://kaoly.shop' }}
+      - name: Publish scorecard
+        if: always() && hashFiles('test-results/kaoly-corvus/scores.md') != ''
+        run: cat test-results/kaoly-corvus/scores.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corvus-lighthouse-scores
+          path: test-results/kaoly-corvus/
