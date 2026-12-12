@@ -1,12 +1,10 @@
 import {assets} from '../assets.js';
 
-const library=await assets();
 for (const link of document.querySelectorAll('a[data-file-key]')) {
-  link.addEventListener('click', event => {
+  link.addEventListener('click', async event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const url=library.url(link.dataset.fileKey);
-    if (!url.startsWith('blob:')) return;
     event.preventDefault();
+    const url=(await assets()).url(link.dataset.fileKey);
     const download=document.createElement('a');
     download.href=url;
     download.download=link.download;

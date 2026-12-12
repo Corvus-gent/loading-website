@@ -24,9 +24,18 @@ def build(root, scripts):
             if source[:match.start()].endswith("<noscript>"):
                 return tag
             key = src[7:] if src.startswith("/merch/") else directory+src
+            # The first two photos should paint before anyone asks for original files.
+            small = {"designs/long-way-front.webp": "tee-front-tee-signature-sm.webp",
+                     "designs/long-way-back.webp": "tee-back-tee-full-sm.webp"}.get(key)
+            if directory == "designs/" and small:
+                if "srcset=" in tag:
+                    return tag
+                return tag.replace('src="'+src+'"', f'src="{src}" srcset="/merch/ladder/images/{small} 450w, {src} 1600w" sizes="(max-width:600px) 94vw, 46vw" width="1600" height="1600"')
             if key not in pack["index"]:
                 raise ValueError(f"Unpacked image {src}")
             return tag.replace('src="'+src+'"','data-merch-asset="'+key+'"',1)+'<noscript>'+tag+'</noscript>'
+        if directory == "designs/":
+            source = re.sub(r'<img\b[^>]*data-merch-asset="designs/long-way-(?:front|back)\.webp"[^>]*><noscript>(<img[^>]+>)</noscript>', r'\1', source)
         source = re.sub(r'<img\b[^>]*?\ssrc="([^"]+)"[^>]*>', image, source)
         script = re.sub(r'</script', lambda _: r'<\/script', scripts[entry], flags=re.I)
         source, count = re.subn(r'<script\b[^>]*(?:type="module"|data-merch-entry)[^>]*>[\s\S]*?</script>',

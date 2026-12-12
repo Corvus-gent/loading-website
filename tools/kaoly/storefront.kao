@@ -60,9 +60,11 @@ def build(source, root, items_file, unpacked, bundle):
         def link(p, english=en):
             return shop + p["slug"] + ("-en" if english else "") + ".html"
 
-        def page(filename, title, alternate, body, keys=()):
+        def page(filename, title, alternate, body, keys=(), download_keys=()):
             packed = pack_assets(keys) if keys and not unpacked else ""
             preload = f'<meta name="kaoly-pack" content="{packed}"><link rel="preload" as="fetch" crossorigin href="{packed}">' if packed else ""
+            if download_keys and not unpacked:
+                preload = f'<meta name="kaoly-pack" content="{pack_assets(download_keys)}">'
             styles = '<link rel="stylesheet" href="/merch/shop/storefront.css">' if unpacked else f"<style>{css}</style>"
             script = '<script type="module" src="/merch/shop/storefront.js"></script>' if unpacked else f'<script type="module">{js}</script>'
             canonical = "" if filename == "index.html" else "/shop/" + filename
@@ -106,7 +108,7 @@ def build(source, root, items_file, unpacked, bundle):
 <section class="tees" aria-labelledby="tees"><h2 id="tees">{l('Les t-shirts', 'The tees')}</h2><div class="cards">{shirts}</div></section>
 <section class="accessories" aria-labelledby="extras"><h2 id="extras">{l('Accessoires', 'Accessories')}</h2><div class="extras">{extras}</div></section></main>"""
         page(l("index.html","en.html"), l("La collection","Collection"),shop+l("en.html",""),
-             collection)
+             collection, download_keys=[asset(p, p["cover"]) for p in hoodies + tees])
 
         for p in items:
             single = p.get("single")

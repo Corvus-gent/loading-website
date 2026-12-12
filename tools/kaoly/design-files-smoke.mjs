@@ -20,12 +20,13 @@ try {
   await card.locator('.share').waitFor();
   await page.waitForFunction(()=>document.querySelector('.file-card img').naturalWidth>0);
   assert.equal(await page.locator('.file-card').count(),32);
-  assert.equal(requests.filter(p=>p.endsWith('.bin')).length,1);
-  assert.equal(requests.filter(p=>/\.(webp|svg|css)$/.test(p)).length,0);
+  assert.equal(requests.filter(p=>p.endsWith('.bin')).length,0);
+  assert(requests.some(p=>p.endsWith('.webp')));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await card.locator('.share button').last().click();assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),base+'/merch/designs/long-way-front.svg');
   const pending=page.waitForEvent('download');await card.locator('button[data-file]').click();const draft=await pending;
   assert.equal(draft.suggestedFilename(),'kaoly-long-way-front.eml');
+  assert.equal(requests.filter(p=>p.endsWith('.bin')).length,1);
   const mime=(await readFile(await draft.path())).toString();assert.equal((mime.match(/Content-Disposition: attachment/g)||[]).length,2);
   assert(mime.includes('.webp"')&&mime.includes('.svg"'));
   if(screenshots)await page.locator('.file-body').first().scrollIntoViewIfNeeded();
@@ -35,9 +36,9 @@ try {
   for(const [slug,count] of [['library',4],['design-files',81]]){
     if(slug!=='library')await page.locator('.library-tabs a[href$="design-files'+suffix+'.html"]').click();
     assert.equal(await page.locator('.files li').count(),count);
-    await page.waitForFunction(()=>[...document.querySelectorAll('img[data-merch-asset]')].every(i=>i.naturalWidth>0));
+    await page.waitForFunction(()=>[...document.querySelectorAll('.tile img')].every(i=>i.naturalWidth>0));
     const packPath=await page.locator('meta[name=kaoly-pack]').getAttribute('content');
-    assert.equal(requests.filter(p=>p===packPath).length>=1,true);
+
     const ref=await page.request.get(base+packPath);assert.equal(ref.status(),200);
     const pack=await ref.body(),start=8+pack.readUInt32LE(4),index=JSON.parse(pack.toString('utf8',8,start));
     assert.equal(Object.keys(index).length,count);
@@ -64,7 +65,7 @@ try {
  }
  const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:360,height:800}});
  await nojs.goto(base+'/merch/designs/library.html');
- assert(await nojs.locator('.tile noscript img').first().evaluate(i=>i.naturalWidth>0));
+ assert(await nojs.locator('.tile img').first().evaluate(i=>i.naturalWidth>0));
  assert.equal(await nojs.locator('.pack-head a').getAttribute('download'),'');
  assert.deepEqual(errors,[]);
  console.log('Direct bytes match both manifests. No browser errors. HTML fallback OK.');

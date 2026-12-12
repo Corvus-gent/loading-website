@@ -29,6 +29,7 @@
     "test:games": "REDIS_URL=redis://127.0.0.1:16380/15 SESSION_SECRET=local-test-only node tests/games.mjs",
     "test:personas": "REDIS_URL=redis://127.0.0.1:16380/14 SESSION_SECRET=local-test-only playwright test",
     "test:performance": "node tools/performance.mjs after",
+    "test:corvus": "node tools/kaoly/corvus-test.mjs",
     "test:lighthouse": "node tools/lighthouse.mjs",
     "test:screenshots": "node tools/screenshots.mjs",
     "test:privacy:data": "REDIS_URL=redis://127.0.0.1:16380/13 SESSION_SECRET=privacy-local-test node tests/privacy-data.mjs",

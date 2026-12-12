@@ -60,7 +60,12 @@ def build(root, catalog, js):
             for key, fr, english in collection["featured"]:
                 file, caption = files[key], l(fr, english)
                 label = f"<strong>{escape(caption)}</strong><small>{Path(key).suffix[1:].upper()} ↓</small>"
-                tiles.append(f"""<figure class="tile"><img width="520" height="520" data-merch-asset="{escape(key)}" alt="{escape(caption)}"><noscript><img width="520" height="520" src="{escape(file["href"])}" alt="{escape(caption)}"></noscript><figcaption>{anchor(file,label)}</figcaption></figure>""")
+                url_path = file["href"]
+                preview = ""
+                if key.startswith("ladder/images/") and key.endswith(".webp"):
+                    small = "/merch/" + key.replace(".webp", "-sm.webp")
+                    preview = f' srcset="{small} 450w, {escape(url_path)} 1600w" sizes="(max-width:600px) 93vw, 44vw"'
+                tiles.append(f'<figure class="tile"><img width="520" height="520" src="{escape(url_path)}"{preview} alt="{escape(caption)}"><figcaption>{anchor(file,label)}</figcaption></figure>')
             cards = "".join(tiles)
             rows = "".join(f"""<li class="entry" data-key="{escape(file["key"]+' '+file["type"])}">{anchor(file,escape(file["key"]))}<small>{number(file["size"])} {unit}</small><small class="range">[{number(file["offset"])}, {number(file["offset"]+file["size"])})</small></li>""" for file in files.values())
             summary = l("Index des fichiers","File index")

@@ -41,3 +41,4 @@ execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});
 execFileSync("node", ["tools/site/cache-kaoly-invite.mjs"], {stdio:"inherit"});
 
 execFileSync("node", ["tools/site/pack-kaoly-merch.mjs"], {stdio:"inherit"});
+execFileSync("node", ["tools/site/kaoly-public-shop.mjs"], {stdio:"inherit"});
