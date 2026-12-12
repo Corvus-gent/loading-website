@@ -1,0 +1,73 @@
+"""Emit the downloadable files and bilingual pages for the built asset libraries."""
+import html
+import json
+from hashlib import sha256
+from pathlib import Path
+import re
+import sys
+from urllib.parse import quote
+from asset_pack import read_pack
+
+def escape(value):
+    return html.escape(value).replace("&#x27;", "&#39;")
+
+def read_collection(root, source):
+    page = (root / source).read_text()
+    url = re.search(r'<meta name="kaoly-pack" content="(/merch/immutable/[\w.-]+\.bin)">', page)[1]
+    path = root / url.removeprefix("/merch/")
+    manifest, data = read_pack(path)
+    files = {}
+    for key, (offset, size, mime) in manifest.items():
+        if type(size) != int or type(offset) != int or min(offset, size) < 0 or offset + size > len(data):
+            raise ValueError(f"Invalid asset window {key}")
+        filename = Path(key).name
+        href = "/merch/" + key
+        if not key.startswith(("designs/", "prints/", "ladder/")):
+            content = data[offset:offset+size]
+            digest = sha256(content).hexdigest()[:20]
+            folder = root / "immutable" / "files" / digest
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / filename).write_bytes(content)
+            href = "/merch/immutable/files/" + digest + "/" + quote(filename, safe="!~*'()")
+        files[key] = dict(key=key, filename=filename, href=href, offset=offset, size=size, type=mime)
+    total = path.stat().st_size
+    return url, total, total-len(data), files
+
+def build(root, catalog, js):
+    directory = root / "designs"
+    style = (directory / "designs.css").read_text()
+    base = "/merch/designs/"
+    collections = json.loads(catalog.read_text())
+    for collection in collections:
+        url, total, payload_start, files = read_collection(root, collection["source"])
+        for en in (False, True):
+            def l(french, english):
+                return english if en else french
+            def number(value):
+                grouped = f"{value:,}"
+                return grouped if en else grouped.replace(",", "\u202f")
+            def page_for(slug, english=en):
+                return base + slug + ("-en" if english else "") + ".html"
+            def anchor(file, inside):
+                return f"""<a data-file-key="{escape(file["key"])}" href="{escape(file["href"])}" download="{escape(file["filename"])}">{inside}</a>"""
+            lang, other = l("fr","en"), l("en","fr")
+            home = "/merch/shop/" + l("","en.html")
+            designs = base + l("","en.html")
+            unit, title = l("octets","bytes"), l("Bibliothèque","Asset library")
+            tabs = "".join(f"""<a href="{page_for(c['page'])}"{current}>{c['names'][en]}</a>"""
+                           for c in collections for current in [' aria-current="page"' if c == collection else ''])
+            tiles = []
+            for key, fr, english in collection["featured"]:
+                file, caption = files[key], l(fr, english)
+                label = f"<strong>{escape(caption)}</strong><small>{Path(key).suffix[1:].upper()} ↓</small>"
+                tiles.append(f"""<figure class="tile"><img width="520" height="520" data-merch-asset="{escape(key)}" alt="{escape(caption)}"><noscript><img width="520" height="520" src="{escape(file["href"])}" alt="{escape(caption)}"></noscript><figcaption>{anchor(file,label)}</figcaption></figure>""")
+            cards = "".join(tiles)
+            rows = "".join(f"""<li class="entry" data-key="{escape(file["key"]+' '+file["type"])}">{anchor(file,escape(file["key"]))}<small>{number(file["size"])} {unit}</small><small class="range">[{number(file["offset"])}, {number(file["offset"]+file["size"])})</small></li>""" for file in files.values())
+            summary = l("Index des fichiers","File index")
+            info = l("Les plages sont mesurées depuis le début des données, après l’index.","Byte ranges start at the beginning of the data, after the index.")
+            expanded = " open" if len(files) <= 4 else ""
+            page = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · {collection['names'][en]} · Kaoly</title><link rel="canonical" href="https://kaoly.corvus.gent{page_for(collection["page"])}"><link rel="alternate" hreflang="{other}" href="{page_for(collection["page"],not en)}"><link rel="icon" href="data:,"><meta name="kaoly-pack" content="{url}"><style>{style}</style><noscript><style>[data-merch-asset]{{display:none}}</style></noscript></head><body><header><a class="brand" href="{home}" aria-label="Kaoly — {l('Boutique','Shop')}">kaoly</a><nav><a href="{home}">{l('Boutique','Shop')}</a><a href="{designs}">Designs</a><a hreflang="{other}" href="{page_for(collection["page"],not en)}">{other.upper()}</a></nav></header><main><div class="intro"><h1>{title}</h1><p>{l('Les fichiers utilisés sur la boutique et la page des motifs.','The files used in the shop and on the designs page.')}</p><nav class="library-tabs" aria-label="{l('Paquets','Packs')}">{tabs}</nav></div><div class="pack-head"><p>{len(files)} {l('fichiers','files')} · {number(total)} {unit}</p><a class="action" download href="{url}">↓ {l('Télécharger le paquet','Download pack')} · BIN</a></div><div class="tiles collection">{cards}</div><details class="manifest"{expanded}><summary>{summary} ({len(files)})</summary><p class="manifest-note">{info} KAP1 · {l('début des données','data starts at')} {number(payload_start)}.</p><label class="search" hidden>{l('Rechercher','Search')}<input type="search" placeholder="{l('Nom ou format','Name or format')}"></label><ul class="files">{rows}</ul><p class="empty" role="status" hidden>{l('Aucun fichier trouvé.','No matching files.')}</p></details></main><footer><nav><a href="{designs}">{l('Fichiers des motifs','Design files')}</a><a href="{home}">{l('Retour à la boutique','Back to shop')} →</a></nav></footer><script type="module">{js}</script></body></html>"""
+            (directory / Path(page_for(collection["page"])).name).write_text(page)
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]), Path(sys.argv[2]), sys.stdin.read())

@@ -1,3 +1,4 @@
+import {kaolyTask} from './compiler.mjs';
 import sharp from 'sharp';
 import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
@@ -19,14 +20,9 @@ try{
     }
     await route.fulfill({body:await readFile(path),contentType:mime[extname(path)]});
   });
-  for(const lang of ['fr','en']){
-    const labels=[
-      ...variants.map(v=>['review/'+v.id,lang==='fr'?'index.html':'en.html',v.id]),
-      ...comparisons.map(c=>['ab',c.id==='ab1'?(lang==='fr'?'index.html':'en.html'):c.id+(lang==='fr'?'':'-en')+'.html',c.id])
-    ];
-    for(const [dir,src,id] of labels){
-      await page.goto('https://print.invalid/merch/'+dir+'/'+src);
-      await page.pdf({path:join(root,dir,id+'-'+lang+'.pdf'),format:'A4',preferCSSPageSize:true,printBackground:true});
-    }
+  const plan = kaolyTask('review_pages', ['print-plan'], JSON.stringify({variants, comparisons}));
+  for (const [dir, source, filename] of JSON.parse(plan)) {
+    await page.goto('https://print.invalid/merch/' + dir + '/' + source);
+    await page.pdf({path:join(root,dir,filename),format:'A4',preferCSSPageSize:true,printBackground:true});
   }
 }finally{await browser.close()}
