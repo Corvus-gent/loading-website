@@ -10,6 +10,24 @@ if (form) {
   const en = language === 'en';
   const notice = form.querySelector('[role="status"]');
   const submit = form.querySelector('button[type="submit"]');
+  const sizes = [...form.querySelectorAll('input[name="size"]')];
+  const summary = form.querySelector('[data-size-summary]');
+  function reflectSize() {
+    const chosen = sizes.find(input => input.checked);
+    if (!chosen) return;
+    summary.textContent = '· ' + chosen.value;
+    for (const link of document.querySelectorAll('a[data-keep-size]')) {
+      const target = new URL(link.href);
+      target.searchParams.set('size', chosen.value);
+      link.href = target.href;
+    }
+  }
+  const requestedSize = new URLSearchParams(location.search).get('size');
+  const matchedSize = sizes.find(input => input.value === requestedSize);
+  if (matchedSize) matchedSize.checked = true;
+  for (const input of sizes) input.addEventListener('change', reflectSize);
+  window.addEventListener('pageshow', reflectSize);
+  reflectSize();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled) return;

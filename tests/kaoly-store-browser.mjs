@@ -48,6 +48,17 @@ try {
     await page.goto(origin+'/merch/shop/'+(en?'en.html':''));
     await page.locator('a.card[href*="hoodie-studio"]').click();
     await page.locator('label[for="size-M"]').click();
+    if (js) {
+      await page.locator('.edition-options a').click();
+      assert.equal(await page.locator('[name=product]').inputValue(), 'hoodie-hack');
+      assert(await page.locator('#size-M').isChecked());
+      await page.locator('a[hreflang][data-keep-size]').click();
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert(await page.locator('#size-M').isChecked());
+      await page.locator('.edition-options a').click();
+      await page.locator('a[hreflang][data-keep-size]').click();
+      assert(await page.locator('#size-M').isChecked());
+    }
     await page.locator('[name=name]').fill('Local fixture');
     await page.locator('[name=email]').fill((en?'en':'fr')+'@example.test');
     await page.locator('[name=pickup]').selectOption('paris');

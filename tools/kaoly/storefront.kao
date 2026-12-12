@@ -63,14 +63,34 @@ def build(source, root, items_file, unpacked, js):
             script = '<script type="module" src="/merch/shop/storefront.js"></script>' if unpacked else f'<script type="module">{js}</script>'
             canonical = "" if filename == "index.html" else "/shop/" + filename
 
-            html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Kaoly</title><link rel="icon" href="data:,"><link rel="alternate" hreflang="{other}" href="{alternate}"><link rel="canonical" href="https://kaoly.corvus.gent/merch{canonical}">{preload}{styles}<noscript><style>img[data-merch-asset]{{display:none}}</style></noscript></head><body><header><a class="logo" href="{home}" aria-label="Kaoly — {l('Boutique', 'Shop')}">kaoly</a><nav class="toplinks"><a href="{home}">{l('Boutique', 'Shop')}</a><a href="{design}">Designs</a><a href="{alternate}" lang="{other}" hreflang="{other}" aria-label="{l('English','Français')}">{other.upper()}</a></nav></header>{body}<footer><nav><a href="{home}">{l('La collection', 'Collection')}</a><a href="{design}">{l('Fichiers des designs', 'Design files')}</a><a href="{config['privacyUrl']}">{l('Confidentialité', 'Privacy')}</a></nav></footer>{script if keys else ''}</body></html>"""
+            html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Kaoly</title><link rel="icon" href="data:,"><link rel="alternate" hreflang="{other}" href="{alternate}"><link rel="canonical" href="https://kaoly.corvus.gent/merch{canonical}">{preload}{styles}<noscript><style>img[data-merch-asset]{{display:none}}</style></noscript></head><body><header><a class="logo" href="{home}" aria-label="Kaoly — {l('Boutique', 'Shop')}">kaoly</a><nav class="toplinks"><a href="{home}">{l('Boutique', 'Shop')}</a><a href="{design}">Designs</a><a data-keep-size href="{alternate}" lang="{other}" hreflang="{other}" aria-label="{l('English','Français')}">{other.upper()}</a></nav></header>{body}<footer><nav><a href="{home}">{l('La collection', 'Collection')}</a><a href="{design}">{l('Fichiers des designs', 'Design files')}</a><a href="/merch/designs/library{l('', '-en')}.html">{l('Bibliothèque', 'Asset library')}</a><a href="{config['privacyUrl']}">{l('Confidentialité', 'Privacy')}</a></nav></footer>{script if keys else ''}</body></html>"""
             (root / "shop" / filename).write_text(html)
 
-        garments = [p for p in items if "single" not in p]
-        cards = "".join(f"""<a class="card" href="{link(p)}"><div class="photo">{img(asset(p,p['cover']),p[lang]+' · '+p['colour'][en])}</div><div class="info"><div><h3>{p[lang]}</h3><small>{p['edition']} · {p['colour'][en]}</small></div><span class="arrow" aria-hidden="true">↗</span></div></a>""" for p in garments)
-        extras = "".join(f"""<a href="{link(p)}">{p[lang]}</a>""" for p in items if "single" in p)
+        products = {p["id"]: p for p in items}
+        hoodies = [products["hoodie-studio"], products["hoodie-hack"]]
+        tees = [products["tee-studio"], products["tee"]]
+        compare = "/merch/studio/compare" + l("", "-en") + ".html"
+
+        def card(p, feature=False):
+            title = p["edition"] if feature else p[lang]
+            detail = p["colour"][en]
+            if feature:
+                detail = (l("Ovale ton sur ton", "Tonal oval") if p["id"] == "hoodie-studio"
+                          else l("Rayures jaunes · dos imprimé", "Yellow stripes · printed back"))
+            photo = img(asset(p, p["cover"]), p[lang] + " · " + p["colour"][en])
+            return f'<a class="card" href="{link(p)}"><div class="photo">{photo}</div><div class="info"><div><h3>{title}</h3><small>{detail}</small></div><span class="arrow" aria-hidden="true">→</span></div></a>'
+
+        features = "".join(card(p, True) for p in hoodies)
+        shirts = "".join(card(p) for p in tees)
+        extras = "".join(f'<a href="{link(p)}"><strong>{p[lang]}</strong><span>{p["colour"][en]} <b aria-hidden="true">→</b></span></a>' for p in items if "single" in p)
+        collection = f"""<main class="collection"><h1 class="sr">{l('La collection', 'The collection')}</h1>
+<section class="hero" aria-labelledby="hoodies"><div class="hero-copy"><h2 id="hoodies">{l('Le hoodie', 'The navy')} <em>{l('marine.', 'hoodie.')}</em></h2>
+<a class="compare-link" href="{compare}">{l('Comparer les deux éditions', 'Compare both editions')} <span aria-hidden="true">↗</span></a></div>
+<div class="hero-pair">{features}</div></section>
+<section class="tees" aria-labelledby="tees"><h2 id="tees">{l('Les t-shirts', 'The tees')}</h2><div class="cards">{shirts}</div></section>
+<section class="accessories" aria-labelledby="extras"><h2 id="extras">{l('Accessoires', 'Accessories')}</h2><div class="extras">{extras}</div></section></main>"""
         page(l("index.html","en.html"), l("La collection","Collection"),shop+l("en.html",""),
-             f"""<main><div class="intro"><h1>{l('La collection', 'The collection')}</h1></div><section class="cards" aria-label="{l('Sweats et t-shirts', 'Hoodies and tees')}">{cards}</section><section class="accessories"><h2>{l('Accessoires', 'Accessories')}</h2><div class="extras">{extras}</div></section></main>""", [asset(p,p["cover"]) for p in garments])
+             collection, [asset(p, p["cover"]) for p in hoodies + tees])
 
         for p in items:
             single = p.get("single")
@@ -85,10 +105,21 @@ def build(source, root, items_file, unpacked, js):
                        f"""<input type="radio" id="front" name="side" {'checked' if p['cover']=='front' else ''}><input type="radio" id="back" name="side" {'checked' if p['cover']=='back' else ''}><div class="photo front">{img(keys[0],p[lang]+' · '+sides[0])}</div><div class="photo rear">{img(keys[1],p[lang]+' · '+sides[1])}</div><div class="views"><label for="front">{sides[0]}</label><label for="back">{sides[1]}</label></div>""")
             choices = "".join(f"""<input id="size-{size}" name="size" type="radio" required value="{size}"><label class="choice" for="size-{size}">{size}</label>""" for size in p["sizes"])
             sizes = f"""<fieldset><legend>{l('Ta taille', 'Your size')}</legend><div class="sizes">{choices}</div></fieldset>""" if choices else ""
-            form = f"""<form data-reservation method="post" action="{config['apiBase']}"><input type="hidden" name="product" value="{p['id']}"><input type="hidden" name="language" value="{lang}">{sizes}<div class="fields"><label>{l('Prénom', 'First name')}<input name="name" autocomplete="given-name" maxlength="100" required></label><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label class="wide">{l('Remise', 'Delivery')}<select name="pickup" required><option value="" selected disabled>{l('Choisir une option', 'Choose an option')}</option><option value="paris">{l('Retrait à Paris', 'Paris pickup')}</option><option value="eu">{l('Envoi dans l’UE', 'EU delivery')}</option></select></label></div><label class="consent"><input type="checkbox" name="consent" value="yes" required><span>{l('Kaoly peut me contacter au sujet de cette demande.', 'Kaoly may contact me about this request.')}</span></label><p class="note">{l('Sans paiement. Le prix et la disponibilité seront confirmés avant commande.', 'No payment now. Price and availability will be confirmed before ordering.')}</p><button class="cta" type="submit">{l('Demander une réservation', 'Request a reservation')} <span aria-hidden="true">→</span></button><div class="feedback" aria-live="polite" role="status"></div></form>"""
+            form = f"""<form data-reservation method="post" action="{config['apiBase']}"><input type="hidden" name="product" value="{p['id']}"><input type="hidden" name="language" value="{lang}">{sizes}<p class="terms">{l('Réservation sans paiement. Prix et disponibilité confirmés par e-mail.', 'Reserve without payment. We’ll confirm price and availability by email.')}</p><div class="fields"><label>{l('Prénom', 'First name')}<input name="name" autocomplete="given-name" maxlength="100" required></label><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label class="wide">{l('Remise', 'Delivery')}<select name="pickup" required><option value="" selected disabled>{l('Choisir une option', 'Choose an option')}</option><option value="paris">{l('Retrait à Paris', 'Paris pickup')}</option><option value="eu">{l('Envoi dans l’UE', 'EU delivery')}</option></select></label></div><label class="consent"><input type="checkbox" name="consent" value="yes" required><span>{l('Kaoly peut me contacter au sujet de cette demande.', 'Kaoly may contact me about this request.')}</span></label><button class="cta" type="submit">{l('Demander une réservation', 'Request a reservation')}<span data-size-summary></span> <span aria-hidden="true">→</span></button><div class="feedback" aria-live="polite" role="status"></div></form>"""
+            options = ""
+            if not single:
+                group = hoodies if kind == "hoodie" else tees
+                links = []
+                for item in group:
+                    label = item["edition"] if kind == "hoodie" else ("Studio" if item["id"] == "tee-studio" else "Long Way Home")
+                    if item["id"] == p["id"]:
+                        links.append(f'<span aria-current="page">{label}</span>')
+                    else:
+                        links.append(f'<a data-keep-size href="{link(item)}">{label}</a>')
+                options = f'<nav class="edition-options" aria-label="{l("Modèle", "Style")}">{"".join(links)}</nav>'
             canvas = '<canvas aria-hidden="true"></canvas>' if not single else ""
             page(p["slug"]+l("", "-en")+".html",p[lang],link(p,not en),
-                 f"""<main><a class="back" href="{home}">← {l('La collection', 'Collection')}</a><div class="detail"><div class="gallery" {viewer} role="group" aria-label="{l('Vues de la pièce', 'Product views')}">{gallery}{canvas}</div><section><p class="caption">{p['edition']} · {p['colour'][en]}</p><h1>{p[lang]}</h1><p class="desc">{p['story'][en]}</p>{form}</section></div></main>""", keys)
+                 f"""<main><a class="back" href="{home}">← {l('La collection', 'Collection')}</a><div class="detail"><div class="product-title"><p class="caption">{p['colour'][en]}</p><h1>{p[lang]}</h1></div><div class="gallery" {viewer} role="group" aria-label="{l('Vues de la pièce', 'Product views')}">{gallery}{canvas}</div><div class="purchase">{options}<p class="desc">{p['story'][en]}</p>{form}</div></div></main>""", keys)
 
         page(l("recu.html","received-en.html"),l("Demande reçue","Request received"),shop+l("received-en.html","recu.html"),
              f"""<main class="received"><h1>{l('Demande reçue.', 'Request received.')}</h1><p>{l('Ta demande est enregistrée. Kaoly te contactera par e-mail pour confirmer le prix et la disponibilité.', 'Your request is saved. Kaoly will contact you by email to confirm the price and availability.')}</p><a class="cta" href="{home}">{l('Retour à la collection', 'Back to the collection')} →</a></main>""")
