@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I chose three avatars from 48 exports · Corvus</title>
+<meta name="description" content="The feature vectors, the exhaustive medoid search and the checks behind the Kaoly shoulder study."><link rel="canonical" href="https://corvus.gent/blog-gtm/1/notes">
+<meta property="og:type" content="article"><meta property="og:title" content="How I chose three avatars from 48 exports"><meta property="og:description" content="The feature vectors, the exhaustive medoid search and the checks behind the Kaoly shoulder study."><meta property="og:url" content="https://corvus.gent/blog-gtm/1/notes"><meta property="og:image" content="https://corvus.gent/blog-gtm/1/shoulder.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon-32.png"><link rel="stylesheet" href="/blog-gtm/1/study.css"></head><body><div class="wrap"><header class="mast"><a href="/blog-gtm/1">Back to the study</a><span>GTM study 01</span></header><main class="notes"><article><h1>How I chose three avatars from 48 exports</h1>
+<p>I wanted you to see my face first and notice the tiny orange figure on my shoulder on a second look. I kept one 1,200 × 1,200 photo fixed and varied twelve properties of the figure. Repeated controls let me compare one change at a time.</p>
+<h2>Measure the shoulder at feed size</h2>
+<p>For each export and for the base photo, I made 96 px and 48 px avatars. At each resolution I extracted the same shoulder window and subtracted the base RGB values, channel by channel. The signed differences are the feature vectors. Of the 48 exports, 38 had distinct signals across the two resolutions.</p>
+<p>For each pair I computed Euclidean distance at each size, divided by the median positive pair distance at that size, and averaged the two results. This gives both avatar sizes equal weight. Moving the same figure sideways can change the distance substantially. That sensitivity makes sense for a placement study.</p>
+<h2>Pick real examples</h2>
+<p>I tried every possible set of three representatives among the 38 distinct signals. Each signal contributed its distance to its nearest representative. The minimum across all 8,436 triples identified exports 4, 14 and 30. Counting all 48 exports again gave 42 around the base contour, one around the 180 px figure and five around the reclining pose.</p>
+<p>The 3D map uses classical multidimensional scaling to display those distances. Rust and base R independently reconstruct the numbers. SQLite checks the exhaustive search on the Rust distance matrix. The cluster assignment uses the full distances before projection.</p>
+<h2>Check the render</h2>
+<p>The loop is 800 × 800 and plays for 21.84 seconds. Both dot moves take 0.25 seconds. The fixed camera, group colors and magnified final shoulder detail make it possible to connect a point on the plot to a real design.</p>
+<p>The renderer caches each frame by content hash. On the measured repeat export, all 262 frames came from cache. The run, including checks, took 4.38 seconds versus 51.35 seconds on the first render. The finished GIF is 416,912 bytes.</p>
+<p>I chose the final pose by eye. This study measures pixel differences. Clicks and audience preferences would require a separate test.</p>
+<p><a href="/blog-gtm/1">Watch the film and explore the study</a></p></article></main></div></body></html>
