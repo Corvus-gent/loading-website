@@ -4,6 +4,7 @@
   ],
   "redirects": [
     {"source": "/kaoly", "destination": "/kaoly/merch", "permanent": false},
+    {"source": "/blog-hub", "destination": "/blog-home", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
     {"source": "/nevermore/", "destination": "/vision", "permanent": false},
     {"source": "/week", "destination": "/recap/2026/w48", "permanent": true},
