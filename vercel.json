@@ -514,6 +514,10 @@
       "destination": "https://thecut-corvus11.vercel.app/:path*"
     },
     {
+      "source": "/support/rates",
+      "destination": "/api/stats?supportRates=1"
+    },
+    {
       "source": "/court",
       "destination": "/api/stats?court=gallery"
     },

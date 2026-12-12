@@ -35,6 +35,11 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  if (url.pathname === '/support/region') {
+    const country = request.headers.get('x-vercel-ip-country') || '';
+    return Response.json({country: /^[A-Z]{2}$/.test(country) ? country : null},
+      {headers:{'Cache-Control':'private, no-store'}});
+  }
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }
