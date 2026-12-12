@@ -1,10 +1,12 @@
 """Build the French and English collection and reservation pages."""
 import json
+from hashlib import sha256
 from pathlib import Path
 import sys
 from asset_pack import read_pack, write_pack
 
-def build(source, root, items_file, unpacked, js):
+def build(source, root, items_file, unpacked, bundle):
+    js, sheet = bundle["js"], bundle["sheet"]
     config = json.loads((source / "shop/config.json").read_text())
     css = (source / "shop/storefront.css").read_text()
     items = json.loads(items_file.read_text())
@@ -19,7 +21,12 @@ def build(source, root, items_file, unpacked, js):
         for kind in ("tee", "hoodie"):
             key = kind + ".mesh"
             offset, length, _ = index[key]
-            meshes[key] = data[offset:offset+length]
+            mesh = data[offset:offset+length]
+            name = "mesh-" + sha256(mesh).hexdigest()[:16] + ".bin"
+            folder = root / "immutable"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(mesh)
+            meshes[kind] = "/merch/immutable/" + name
 
     def asset(p, side):
         return p.get("single") or "ladder/images/" + p[side] + ".webp"
@@ -30,11 +37,8 @@ def build(source, root, items_file, unpacked, js):
         if unique not in packs:
             entries = []
             for key in unique:
-                if key in meshes:
-                    entries.append((key, "application/octet-stream", meshes[key]))
-                else:
-                    mime = "image/svg+xml" if key.endswith(".svg") else "image/webp"
-                    entries.append((key, mime, (root / key).read_bytes()))
+                mime = "image/svg+xml" if key.endswith(".svg") else "image/webp"
+                entries.append((key, mime, (root / key).read_bytes()))
             result = write_pack(root / "immutable", "shop-", 16, entries)
             packs[unique] = "/merch/immutable/" + result["name"]
         return packs[unique]
@@ -77,7 +81,19 @@ def build(source, root, items_file, unpacked, js):
             if feature:
                 detail = (l("Ovale ton sur ton", "Tonal oval") if p["id"] == "hoodie-studio"
                           else l("Rayures jaunes · dos imprimé", "Yellow stripes · printed back"))
-            photo = img(asset(p, p["cover"]), p[lang] + " · " + p["colour"][en])
+            key = asset(p, p["cover"])
+            alt = p[lang] + " · " + p["colour"][en]
+            if sheet:
+                slot = sheet["keys"].index(key)
+                columns = sheet["columns"]
+                variants = sheet["variants"]
+                srcset = ", ".join(f'{v["url"]} {v["width"]}w' for v in variants)
+                style = f'--scale:{columns*100}%;--left:{-(slot%columns)*100}%;--top:{-(slot//columns)*100}%'
+                sizes = "(max-width:720px) 100vw, (max-width:1480px) 91vw, 1340px"
+                priority = ' fetchpriority="high"' if feature else ''
+                photo = f'<span class="sheet-tile"><img src="{variants[0]["url"]}" srcset="{srcset}" sizes="{sizes}" style="{style}" width="{variants[0]["width"]}" height="{variants[0]["width"]}" alt="{alt}"{priority}></span>'
+            else:
+                photo = img(key, alt)
             return f'<a class="card" href="{link(p)}"><div class="photo">{photo}</div><div class="info"><div><h3>{title}</h3><small>{detail}</small></div><span class="arrow" aria-hidden="true">→</span></div></a>'
 
         features = "".join(card(p, True) for p in hoodies)
@@ -90,7 +106,7 @@ def build(source, root, items_file, unpacked, js):
 <section class="tees" aria-labelledby="tees"><h2 id="tees">{l('Les t-shirts', 'The tees')}</h2><div class="cards">{shirts}</div></section>
 <section class="accessories" aria-labelledby="extras"><h2 id="extras">{l('Accessoires', 'Accessories')}</h2><div class="extras">{extras}</div></section></main>"""
         page(l("index.html","en.html"), l("La collection","Collection"),shop+l("en.html",""),
-             collection, [asset(p, p["cover"]) for p in hoodies + tees])
+             collection)
 
         for p in items:
             single = p.get("single")
@@ -98,8 +114,8 @@ def build(source, root, items_file, unpacked, js):
             kind = "hoodie" if p["id"].startswith("hoodie") else "tee"
             reveal = ' data-scroll-reveal' if p["id"] == "hoodie-studio" else ""
             viewer = "" if single else f'data-kind="{kind}"{reveal} data-front="{keys[0]}" data-back="{keys[1]}"'
-            if not single:
-                keys.append(kind+".mesh")
+            if not single and not unpacked:
+                viewer += f' data-mesh="{meshes[kind]}"'
             sides = [l("Devant","Front"), l("Dos","Back")]
             gallery = (f"""<div class="photo single">{img(single,p[lang])}</div>""" if single else
                        f"""<input type="radio" id="front" name="side" {'checked' if p['cover']=='front' else ''}><input type="radio" id="back" name="side" {'checked' if p['cover']=='back' else ''}><div class="photo front">{img(keys[0],p[lang]+' · '+sides[0])}</div><div class="photo rear">{img(keys[1],p[lang]+' · '+sides[1])}</div><div class="views"><label for="front">{sides[0]}</label><label for="back">{sides[1]}</label></div>""")
@@ -127,4 +143,4 @@ def build(source, root, items_file, unpacked, js):
 
 if __name__ == "__main__":
     source, root, items, mode = sys.argv[1:]
-    build(Path(source), Path(root), Path(items), mode == "unpacked", sys.stdin.read())
+    build(Path(source), Path(root), Path(items), mode == "unpacked", json.load(sys.stdin))

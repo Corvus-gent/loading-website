@@ -104,3 +104,24 @@ footer nav { flex-wrap: wrap; row-gap: 10px; }
   .gallery .views { padding-top: 6px; }
   .detail form { margin-top: 16px; }
 }
+
+/* Crop one square out of the shared sheet using the same cover framing as a photo. */
+.collection .card .photo { position: relative; container-type: size; }
+.sheet-tile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  width: max(100cqw, 100cqh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+}
+.collection .sheet-tile img {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--scale);
+  height: auto;
+  max-width: none;
+}
