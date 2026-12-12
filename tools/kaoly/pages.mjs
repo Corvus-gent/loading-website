@@ -27,7 +27,7 @@ for(const lang of ['fr','en']){
   const pageLink=url=>url+t('','en.html');
   const testFile=(test,l)=>test.id==='ab1'?(l==='fr'?'':'en.html'):test.id+(l==='fr'?'':'-en')+'.html';
   function shell(title,alternate,body){
-    return '<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · Kaoly</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/merch/ladder/style.css"><header><a class="brand" href="'+pageLink('/merch/ladder/')+'">kaoly</a><nav><a href="'+pageLink('/merch/ladder/')+'">'+t('Variantes','Variants')+'</a><a href="'+pageLink('/merch/ab/')+'">'+t('Voter','Vote')+'</a><a href="/merch/shop/">'+t('Boutique','Shop')+'</a><a href="/merch/designs/">Designs</a></nav><a class="language" hreflang="'+t('en','fr')+'" href="'+alternate+'">'+t('English','Français')+'</a></header><main>'+body+'</main></html>';
+    return '<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · Kaoly</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/merch/ladder/style.css"><header><a class="brand" href="'+pageLink('/merch/ladder/')+'">kaoly</a><nav><a href="'+pageLink('/merch/ladder/')+'">'+t('Variantes','Variants')+'</a><a href="'+pageLink('/merch/ab/')+'">'+t('Voter','Vote')+'</a><a href="/merch/studio/'+t('','en.html')+'">'+t('Atelier 3D','3D studio')+'</a><a href="/merch/shop/">'+t('Boutique','Shop')+'</a><a href="/merch/designs/">Designs</a></nav><a class="language" hreflang="'+t('en','fr')+'" href="'+alternate+'">'+t('English','Français')+'</a></header><main>'+body+'</main></html>';
   }
   async function save(dir,file,content){await mkdir(local(dir),{recursive:true});await writeFile(join(local(dir),file),content)}
   const other=t('en.html','index.html');
@@ -47,7 +47,7 @@ for(const lang of ['fr','en']){
     for(const side of ['front','back'])html+='<figure>'+img(shot(v,side),garment(v)+' · '+face(side),'width="1600" height="1600"')+'<figcaption>'+face(side)+'</figcaption></figure>';
     html+='</div>';
     if(crop.has(v.id))html+='<figure>'+img(crop.get(v.id),v[lang],'class="zoom"')+'</figure>';
-    html+='<div class="actions"><a download href="'+review(v.id)+pdf+'">PDF · A4</a>'+['front','back'].map(side=>'<a download href="'+shot(v,side)+'">'+face(side)+' · WebP</a>').join('')+'</div>';
+    html+='<div class="actions"><a href="/merch/studio/'+v.id+t('','-en')+'.html">'+t('Voir en 3D','View in 3D')+'</a><a download href="'+review(v.id)+pdf+'">PDF · A4</a>'+['front','back'].map(side=>'<a download href="'+shot(v,side)+'">'+face(side)+' · WebP</a>').join('')+'</div>';
     const tests=comparisons.filter(c=>[...c.a,...c.b].includes(v.id));
     if(tests.length)html+='<p class="screen">'+t('Comparer','Compare')+' · '+tests.map(c=>'<a href="/merch/ab/'+testFile(c,lang)+'">'+c.id.toUpperCase()+'</a>').join(' · ')+'</p>';
     html+='<footer class="print">'+t('Étude de placement · maquette numérique','Placement study · digital mock-up')+'</footer>';

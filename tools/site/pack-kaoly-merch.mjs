@@ -14,7 +14,7 @@ async function collect(dir = '') {
   for (const name of (await readdir(join(root, dir), {withFileTypes:true})).sort((a,b)=>a.name < b.name ? -1 : 1)) {
     const key = dir + name.name;
     if (name.isDirectory()) {
-      if (!['immutable','mock','ladder','ab','review'].includes(key)) await collect(key + '/');
+      if (!['immutable','mock','ladder','ab','review','objets'].includes(key)) await collect(key + '/');
     } else if (name.isFile() && (types[extname(key)] || key.startsWith('library/'))) {
       const bytes = await readFile(join(root, key));
       index[key] = [offset, bytes.length, types[extname(key)] || 'application/octet-stream'];
@@ -33,14 +33,16 @@ const packPath = 'immutable/merch.' + hash + '.bin';
 await mkdir(join(root, 'immutable'), {recursive:true});
 await writeFile(join(root, packPath), packed);
 
+const designCss = await readFile(join(root,'designs/designs.css'),'utf8');
 const css = (await readFile(join(root, 'shop/style.css'),'utf8')).replace(/@font-face\s*\{[^}]*\}/g,'');
-for (const [page, entry, name='index.html'] of [['','lab.js'],['shop/','shop/shop.js'],['designs/','designs/email.js'],['designs/','designs/email.js','en.html']]) {
+for (const [page, entry, name='index.html'] of [['','lab.js'],['designs/','designs/email.js'],['designs/','designs/email.js','en.html']]) {
   const file = join(root,page,name);
   let html = await readFile(file,'utf8');
   // Replace generated blocks as well, so consecutive builds use the latest sources.
   html = html.replace(/<script type="module" data-merch-entry>[\s\S]*?<\/script>/, '<script type="module"></script>');
   html = html.replace(/<meta name="kaoly-pack"[^>]*>/g,'').replace(/<link rel="icon" href="data:,">/g,'');
   html = html.replace('</head>', '<meta name="kaoly-pack" content="/merch/'+packPath+'"><link rel="icon" href="data:,"></head>');
+  html = html.replace(/<link rel="stylesheet" href="\/merch\/designs\/designs\.css">|<style data-design-style>[\s\S]*?<\/style>/, () => '<style data-design-style>'+designCss+'</style>');
   html = html.replace(/<link rel="preload"[^>]*as="font"[^>]*>/g,'');
   html = html.replace(/<link rel="stylesheet" href="(?:shop\/)?style\.css">|<style data-merch-style>[\s\S]*?<\/style>/, () => '<style data-merch-style>'+css+'</style>');
   html = html.replace(/<img\b[^>]*?\ssrc="([^"]+)"[^>]*>/g,(tag,src,position) => {
@@ -57,3 +59,6 @@ for (const [page, entry, name='index.html'] of [['','lab.js'],['shop/','shop/sho
   await writeFile(file,html);
 }
 console.log('Kaoly merch:',Object.keys(index).length,'assets,',packed.length,'bytes,',packPath);
+
+await import('./kaoly-storefront.mjs');
+await import('./kaoly-asset-library.mjs');

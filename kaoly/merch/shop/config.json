@@ -96,6 +96,57 @@
       "asset": null,
       "price": null,
       "sizes": []
+    },
+    {
+      "id": "hoodie-studio",
+      "name": {
+        "fr": "Hoodie Studio",
+        "en": "Studio hoodie"
+      },
+      "stock": null,
+      "price": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "id": "hoodie-hack",
+      "name": {
+        "fr": "Hoodie Hack",
+        "en": "Hack hoodie"
+      },
+      "stock": null,
+      "price": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
+      "id": "tee-studio",
+      "name": {
+        "fr": "T-shirt Studio",
+        "en": "Studio tee"
+      },
+      "stock": null,
+      "price": null,
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     }
   ]
 }

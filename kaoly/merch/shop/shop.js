@@ -35,14 +35,17 @@ function renderEvent(){
    const edition=document.getElementById('editionLabel');
    document.getElementById('eventHoodie')?.remove();
    edition.hidden=!eventApproved;
-   if(!eventApproved)return;
    const card=document.createElement('article'),well=document.createElement('div'),image=new Image(),link=document.createElement('a');
    card.id='eventHoodie';well.className='well';image.src=library.url('shop/event-hoodie.webp');
-   image.alt=lang==='fr'?'Sweat événement, dos imprimé':'Event hoodie, full back print';
-   link.href='/merch/review/h4/'+(lang==='fr'?'':'en.html');link.textContent=image.alt;
+   image.alt=lang==='fr'?'Le hoodie marine · Hack edition':'The navy hoodie · Hack edition';
+   link.href='/merch/studio/hoodie-hack'+(lang==='fr'?'':'-en')+'.html';link.textContent=image.alt;
    well.append(image);card.append(well,link);$('hackProducts').append(card);
 }
 function render(){
+ $('objectsLink').href='/merch/objets/'+(lang==='fr'?'':'en.html');
+ $('objectsLink').textContent=lang==='fr'?'Objets à imprimer':'Printable objects';
+ $('studioLink').href='/merch/studio/'+(lang==='fr'?'':'en.html');
+ $('studioLink').textContent=lang==='fr'?'Atelier 3D':'3D studio';
  $('ladderLink').href=lang==='fr'?'/merch/ladder/':'/merch/ladder/en.html';
  $('ladderLink').textContent=lang==='fr'?'Variantes':'Variants';
  $('eventReview').href='/merch/ab/ab4'+(lang==='fr'?'':'-en')+'.html';
@@ -70,13 +73,14 @@ function render(){
    el.append(well,h,desc,btn);return el;
  }
  const hoodie=document.createElement('article'),well=document.createElement('div'),image=new Image(),link=document.createElement('a');
- well.className='well';image.src=library.url('shop/hoodie.webp');image.alt=lang==='fr'?'Sweat vierge marine':'Blank navy hoodie';
- well.append(image);link.href='/merch/review/h0/'+(lang==='fr'?'':'en.html');link.textContent=image.alt;hoodie.append(well,link);
+ well.className='well';image.src=library.url('shop/hoodie.webp');image.alt=lang==='fr'?'Le hoodie marine · Studio':'The navy hoodie · Studio';
+ well.append(image);link.href='/merch/studio/hoodie-studio'+(lang==='fr'?'':'-en')+'.html';link.textContent=image.alt;hoodie.append(well,link);
  $('products').replaceChildren(...products.filter(p=>p.id!=='stickers').map(card),hoodie);
  $('hackProducts').replaceChildren(...products.filter(p=>p.id==='stickers').map(card));
  renderEvent();selectProduct();
 }
 async function refresh(){try{const r=await fetch(api);if(!r.ok)throw Error();stock=(await r.json()).stock}catch{stock=null}updateStock()}
+$('fr').disabled=false;$('en').disabled=false;
 $('en').onclick=()=>{lang='en';render()};$('fr').onclick=()=>{lang='fr';render()};fields.product.onchange=selectProduct;
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;busy=true;updateStock();

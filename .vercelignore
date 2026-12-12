@@ -63,3 +63,6 @@ output/
 
 !tools/site/cache-kaoly-invite.mjs
 !tools/site/pack-kaoly-merch.mjs
+
+!tools/site/kaoly-storefront.mjs
+!tools/site/kaoly-asset-library.mjs
