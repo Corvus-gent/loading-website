@@ -3,15 +3,24 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 import assert from 'node:assert/strict';
+import middleware from '../../middleware.js';
 
 const remote = process.argv[2];
 const browserType = process.env.KAOLY_WEBKIT ? webkit : chromium;
 const root = new URL('../../kaoly/', import.meta.url);
 const server = createServer(async (req,res) => {
   try {
-    let path = new URL(req.url,'http://localhost').pathname;
-    if (path === '/3d') path = '/merch/studio/index.html';
-    if (path === '/en/3d') path = '/merch/studio/en.html';
+    const url = new URL(req.url,'https://kaoly.corvus.gent');
+    const result = await middleware(new Request(url, {method:req.method}));
+    const location = result.headers.get('location');
+    if (location) {
+      const target = new URL(location);
+      if (target.origin !== url.origin) throw Error('Redirect outside fixture');
+      res.writeHead(result.status,{Location:target.pathname+target.search+target.hash}).end();
+      return;
+    }
+    const rewritten = result.headers.get('x-middleware-rewrite');
+    let path = rewritten ? new URL(rewritten).pathname.replace(/^\/kaoly(?=\/)/,'') : url.pathname;
     if (path.endsWith('/')) path += 'index.html';
     const file = new URL('.'+path,root);
     if (!file.href.startsWith(root.href)) throw Error('Outside fixture');
