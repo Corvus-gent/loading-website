@@ -1,19 +1,16 @@
 import sharp from 'sharp';
-import {writeFile,mkdir} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
-import {createHash} from 'node:crypto';
+import {writeAssetPack} from './asset-pack.mjs';
 import {garmentMesh} from './studio-mesh.mjs';
 import {variants,imageKey} from '../../kaoly/merch/mock/catalog.mjs';
 export async function packStudio(){
   const root=fileURLToPath(new URL('../../kaoly/merch/',import.meta.url));
   const dir=join(root,'studio');
   const size=768;
-  const index={},chunks=[];
-  let offset=0;
-  function add(key,bytes,type){
-   index[key]=[offset,bytes.length,type];chunks.push(bytes);offset+=bytes.length;
-  }
+  const entries = [];
+  const add = (key, bytes, mime) => entries.push([key, mime, bytes]);
   async function raw(file){return sharp(file).resize(size,size).removeAlpha().raw().toBuffer()}
   function nearestFabric(base,kind){
    const count=size*size,nearest=new Int32Array(count).fill(-1),dist=new Uint16Array(count).fill(65535);
@@ -58,12 +55,7 @@ export async function packStudio(){
   }
   const meta=variants.map(v=>({id:v.id,fr:v.fr,en:v.en,kind:v.garment,front:imageKey(v,'front')+'.webp',back:imageKey(v,'back')+'.webp'}));
   add('variants.json',Buffer.from(JSON.stringify(meta)),'application/json');
-  const manifest=Buffer.from(JSON.stringify(index)),header=Buffer.from('KAP1....');
-  header.writeUInt32LE(manifest.length,4);
-  const pack=Buffer.concat([header,manifest,...chunks]);
-  const hash=createHash('sha256').update(pack).digest('hex').slice(0,16);
-  await mkdir(join(dir,'immutable'),{recursive:true});
-  await writeFile(join(dir,'immutable','studio.'+hash+'.bin'),pack);
-  console.log('studio.'+hash+'.bin',pack.length+' bytes');
-  return 'studio.'+hash+'.bin';
+  const pack = writeAssetPack(join(dir, 'immutable'), 'studio.', 16, {entries});
+  console.log(pack.name, pack.bytes + ' bytes');
+  return pack.name;
 }

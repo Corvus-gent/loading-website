@@ -1,0 +1,42 @@
+"""Embed the bundled browser code and attach KAP1 asset windows to the three source pages."""
+import json
+from pathlib import Path
+import re
+import sys
+from asset_pack import collect, write_pack
+
+def build(root, scripts):
+    pack = write_pack(root/"immutable", "merch.", 20, collect(root, root))
+    meta = '<meta name="kaoly-pack" content="/merch/immutable/'+pack["name"]+'"><link rel="icon" href="data:,">'
+    design = (root/"designs/designs.css").read_text()
+    css = re.sub(r"@font-face\s*\{[^}]*\}", "", (root/"shop/style.css").read_text())
+    for directory, filename, entry in [("", "index.html", "lab"), ("designs/", "index.html", "design"), ("designs/", "en.html", "design")]:
+        page = root / directory / filename
+        source = page.read_text()
+        source = re.sub(r'<script type="module" data-merch-entry>[\s\S]*?</script>', '<script type="module"></script>', source, count=1)
+        source = re.sub(r'<meta name="kaoly-pack"[^>]*>|<link rel="icon" href="data:,">', '', source)
+        source = source.replace('</head>', meta+'</head>', 1)
+        source = re.sub(r'<link rel="stylesheet" href="/merch/designs/designs\.css">|<style data-design-style>[\s\S]*?</style>', lambda _: '<style data-design-style>'+design+'</style>', source, count=1)
+        source = re.sub(r'<link rel="preload"[^>]*as="font"[^>]*>', '', source)
+        source = re.sub(r'<link rel="stylesheet" href="(?:shop/)?style\.css">|<style data-merch-style>[\s\S]*?</style>', lambda _: '<style data-merch-style>'+css+'</style>', source, count=1)
+        def image(match):
+            tag, src = match[0], match[1]
+            if source[:match.start()].endswith("<noscript>"):
+                return tag
+            key = src[7:] if src.startswith("/merch/") else directory+src
+            if key not in pack["index"]:
+                raise ValueError(f"Unpacked image {src}")
+            return tag.replace('src="'+src+'"','data-merch-asset="'+key+'"',1)+'<noscript>'+tag+'</noscript>'
+        source = re.sub(r'<img\b[^>]*?\ssrc="([^"]+)"[^>]*>', image, source)
+        script = re.sub(r'</script', lambda _: r'<\/script', scripts[entry], flags=re.I)
+        source, count = re.subn(r'<script\b[^>]*(?:type="module"|data-merch-entry)[^>]*>[\s\S]*?</script>',
+                                lambda _: '<script type="module" data-merch-entry>'+script+'</script>', source, count=1)
+        if count is equal to 0:
+            raise ValueError(f"Missing module in {page}")
+        page.write_text(source)
+    return pack
+
+
+if __name__ == "__main__":
+    result = build(Path(sys.argv[1]), json.load(sys.stdin))
+    print(f"Kaoly merch: {len(result['index'])} assets, {result['bytes']} bytes, immutable/{result['name']}")

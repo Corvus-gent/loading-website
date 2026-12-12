@@ -1,0 +1,101 @@
+[
+  {
+    "id": "hoodie-hack",
+    "fr": "Le Hoodie Hack",
+    "en": "The Hack Hoodie",
+    "edition": "Hack edition",
+    "colour": [
+      "Marine / jaune",
+      "Navy / yellow"
+    ],
+    "story": [
+      "Deux lignes jaunes le long des manches. « Need money for tokens » au dos.",
+      "Two yellow lines down the sleeves. “Need money for tokens” across the back."
+    ],
+    "front": "hoodie-front-double-front-chest-yellow",
+    "back": "hoodie-back-double-back-hood-full",
+    "cover": "back"
+  },
+  {
+    "id": "tee",
+    "slug": "long-way-home",
+    "fr": "Long Way Home",
+    "en": "Long Way Home",
+    "edition": "Studio",
+    "colour": [
+      "T-shirt écru / cobalt",
+      "Ecru tee / cobalt"
+    ],
+    "story": [
+      "Une signature cobalt sur la poitrine. Au dos, trois mots sur deux lignes.",
+      "A small cobalt signature on the chest. Three words across two lines on the back."
+    ],
+    "front": "tee-front-tee-signature",
+    "back": "tee-back-tee-full",
+    "cover": "back"
+  },
+  {
+    "id": "hoodie-studio",
+    "fr": "Le Hoodie Studio",
+    "en": "The Studio Hoodie",
+    "edition": "Studio",
+    "colour": [
+      "Marine / ton sur ton",
+      "Navy / tonal"
+    ],
+    "story": [
+      "Un ovale marine sur la poitrine. Manches et dos unis.",
+      "A tonal navy oval on the chest. Plain sleeves and back."
+    ],
+    "front": "hoodie-front-chest-tonal",
+    "back": "hoodie-back",
+    "cover": "front"
+  },
+  {
+    "id": "tee-studio",
+    "fr": "Le T-shirt Studio",
+    "en": "The Studio Tee",
+    "edition": "Studio",
+    "colour": [
+      "Écru / cobalt",
+      "Ecru / cobalt"
+    ],
+    "story": [
+      "Un signe cobalt sur la poitrine et un dos entièrement uni.",
+      "A single cobalt signature on the chest and a plain back."
+    ],
+    "front": "tee-front-tee-signature",
+    "back": "tee-back",
+    "cover": "front"
+  },
+  {
+    "id": "socks",
+    "fr": "Chaussettes Décembre",
+    "en": "December socks",
+    "edition": "Studio",
+    "colour": [
+      "Taille unique",
+      "One size"
+    ],
+    "story": [
+      "Les rayures Décembre, en taille unique.",
+      "December stripes, in one size."
+    ],
+    "single": "shop/socks.svg"
+  },
+  {
+    "id": "stickers",
+    "fr": "Planche de stickers",
+    "en": "Sticker sheet",
+    "edition": "Hack edition",
+    "colour": [
+      "Six motifs",
+      "Six designs"
+    ],
+    "story": [
+      "Six stickers découpés, dont le koala et « Ça va ».",
+      "Six die-cut stickers, including the koala and “Ça va”."
+    ],
+    "single": "shop/sheet.svg"
+  }
+]

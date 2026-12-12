@@ -1,0 +1,62 @@
+[
+  {
+    "page": "library",
+    "source": "shop/index.html",
+    "names": [
+      "Collection",
+      "Collection"
+    ],
+    "featured": [
+      [
+        "ladder/images/hoodie-front-chest-tonal.webp",
+        "Hoodie Studio",
+        "Studio hoodie"
+      ],
+      [
+        "ladder/images/hoodie-back-double-back-hood-full.webp",
+        "Hoodie Hack",
+        "Hack hoodie"
+      ],
+      [
+        "ladder/images/tee-front-tee-signature.webp",
+        "T-shirt Studio",
+        "Studio tee"
+      ],
+      [
+        "ladder/images/tee-back-tee-full.webp",
+        "Long Way Home",
+        "Long Way Home"
+      ]
+    ]
+  },
+  {
+    "page": "design-files",
+    "source": "designs/index.html",
+    "names": [
+      "Motifs et ressources",
+      "Designs and resources"
+    ],
+    "featured": [
+      [
+        "designs/long-way-front.webp",
+        "Long Way Home · devant",
+        "Long Way Home · front"
+      ],
+      [
+        "designs/long-way-back.webp",
+        "Long Way Home · dos",
+        "Long Way Home · back"
+      ],
+      [
+        "designs/ink-A.svg",
+        "Ink blur · A",
+        "Ink blur · A"
+      ],
+      [
+        "designs/ink-B.svg",
+        "Ink blur · B",
+        "Ink blur · B"
+      ]
+    ]
+  }
+]

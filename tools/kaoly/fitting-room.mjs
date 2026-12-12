@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto';
+import {writeAssetPack} from './asset-pack.mjs';
 import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import sharp from 'sharp';
@@ -28,16 +28,10 @@ export async function fittingRoom(root, studioPack) {
     models.push(model);
   }
   entries['models.json'] = [Buffer.from(JSON.stringify(models)), 'application/json'];
-  const windows = {}, chunks = [];
-  let offset = 0;
-  for (const [key, [bytes, type]] of Object.entries(entries)) {
-    windows[key] = [offset, bytes.length, type]; chunks.push(bytes); offset += bytes.length;
-  }
-  const header = Buffer.from('KAP1....'), manifest = Buffer.from(JSON.stringify(windows));
-  header.writeUInt32LE(manifest.length, 4);
-  const payload = Buffer.concat([header, manifest, ...chunks]);
-  const name = 'hoodie.' + createHash('sha256').update(payload).digest('hex').slice(0,16) + '.bin';
-  await writeFile(join(dir, 'immutable', name), payload);
+  const pack = writeAssetPack(join(dir, 'immutable'), 'hoodie.', 16, {
+    entries: Object.entries(entries).map(([key, [bytes, mime]]) => [key, mime, bytes])
+  });
+  const name = pack.name;
   const atlases = await Promise.all([[0,1],[0],[1]].map(rows => sharp({
     create:{width:size*2,height:size*rows.length,channels:3,background:'#dfded8'}
   }).composite(rows.flatMap((row,i) => posters.slice(row*2,row*2+2).map(p=>({...p,top:i*size}))))
@@ -90,5 +84,5 @@ export async function fittingRoom(root, studioPack) {
       await writeFile(join(dir,slug+(fr?'':'-en')+'.html'),html);
     }
   }
-  console.log('Hoodie studio:',payload.length,'pack bytes,',Buffer.byteLength(js),'JS bytes');
+  console.log('Hoodie studio:',pack.bytes,'pack bytes,',Buffer.byteLength(js),'JS bytes');
 }

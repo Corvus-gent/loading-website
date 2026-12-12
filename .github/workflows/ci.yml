@@ -39,6 +39,10 @@ jobs:
               - 'tests/salesforce.sha256'
               - 'docs/SALESFORCE*'
             basic:
+              - 'kaoly/merch/**'
+              - 'tools/kaoly/**'
+              - 'api/kaoly-*.js'
+              - 'tests/kaoly-*.mjs'
               - '.github/workflows/ci.yml'
               - '**/*.html'
               - 'site*'
@@ -94,6 +98,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tools/site/build-all.mjs
+        env:
+          KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
+      - run: node tests/kaoly-reservations.mjs
+        env:
+          KAOLY_TEST_REDIS_URL: redis://127.0.0.1:16380/4
       - name: Verify Corgi deployed source bytes
         run: |
           sha256sum -c tests/corgi.sha256
@@ -123,6 +132,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tools/site/build-all.mjs
+        env:
+          KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
       - run: npx playwright install --with-deps chromium
       - name: Run legacy browser and performance tests
         run: |
@@ -146,6 +157,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tools/site/build-all.mjs
+        env:
+          KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
       - name: Salesforce static-page browser smoke
         if: needs.changes.outputs.salesforce_only == 'true'
         run: npm run test:e2e -- salesforce
@@ -177,6 +190,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tools/site/build-all.mjs
+        env:
+          KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
       - run: npx playwright test -c playwright.mobile-entry.config.mjs --project="$MOBILE_PROJECT"
         env:
           MOBILE_PROJECT: ${{ matrix.project }}

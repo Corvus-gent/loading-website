@@ -66,3 +66,12 @@ output/
 
 !tools/site/kaoly-storefront.mjs
 !tools/site/kaoly-asset-library.mjs
+
+!tools/kaoly
+tools/kaoly/*
+!tools/kaoly/run.py
+!tools/kaoly/asset-pack.mjs
+!tools/kaoly/*.kao
+!tools/kaoly/compiler.mjs
+!tools/kaoly/storefront-items.json
+!tools/kaoly/library-collections.json

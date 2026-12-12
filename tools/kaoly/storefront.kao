@@ -1,0 +1,99 @@
+"""Build the French and English collection and reservation pages."""
+import json
+from pathlib import Path
+import sys
+from asset_pack import read_pack, write_pack
+
+def build(source, root, items_file, unpacked, js):
+    config = json.loads((source / "shop/config.json").read_text())
+    css = (source / "shop/storefront.css").read_text()
+    items = json.loads(items_file.read_text())
+    sizes_by_id = {p["id"]: p["sizes"] for p in config["products"]}
+    for p in items:
+        p.setdefault("slug", p["id"])
+        p["sizes"] = sizes_by_id[p["id"]]
+
+    meshes = {}
+    if not unpacked:
+        index, data = read_pack(next((root / "studio/immutable").glob("studio.*.bin")))
+        for kind in ("tee", "hoodie"):
+            key = kind + ".mesh"
+            offset, length, _ = index[key]
+            meshes[key] = data[offset:offset+length]
+
+    def asset(p, side):
+        return p.get("single") or "ladder/images/" + p[side] + ".webp"
+
+    packs = {}
+    def pack_assets(keys):
+        unique = tuple(sorted(set(keys)))
+        if unique not in packs:
+            entries = []
+            for key in unique:
+                if key in meshes:
+                    entries.append((key, "application/octet-stream", meshes[key]))
+                else:
+                    mime = "image/svg+xml" if key.endswith(".svg") else "image/webp"
+                    entries.append((key, mime, (root / key).read_bytes()))
+            result = write_pack(root / "immutable", "shop-", 16, entries)
+            packs[unique] = "/merch/immutable/" + result["name"]
+        return packs[unique]
+
+    def img(key, alt):
+        fallback = f'<img width="720" height="720" src="/merch/{key}" alt="{alt}">'
+        if unpacked:
+            return fallback
+        return f'<img width="720" height="720" data-merch-asset="{key}" alt="{alt}"><noscript>{fallback}</noscript>'
+
+    shop = "/merch/shop/"
+    for lang in ("fr", "en"):
+        en = lang == "en"
+        def l(french, english):
+            return english if en else french
+        other = l("en", "fr")
+        home = shop + l("", "en.html")
+        design = "/merch/designs/" + l("", "en.html")
+        def link(p, english=en):
+            return shop + p["slug"] + ("-en" if english else "") + ".html"
+
+        def page(filename, title, alternate, body, keys=()):
+            packed = pack_assets(keys) if keys and not unpacked else ""
+            preload = f'<meta name="kaoly-pack" content="{packed}"><link rel="preload" as="fetch" crossorigin href="{packed}">' if packed else ""
+            styles = '<link rel="stylesheet" href="/merch/shop/storefront.css">' if unpacked else f"<style>{css}</style>"
+            script = '<script type="module" src="/merch/shop/storefront.js"></script>' if unpacked else f'<script type="module">{js}</script>'
+            canonical = "" if filename == "index.html" else "/shop/" + filename
+
+            html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Kaoly</title><link rel="icon" href="data:,"><link rel="alternate" hreflang="{other}" href="{alternate}"><link rel="canonical" href="https://kaoly.corvus.gent/merch{canonical}">{preload}{styles}<noscript><style>img[data-merch-asset]{{display:none}}</style></noscript></head><body><header><a class="logo" href="{home}" aria-label="Kaoly — {l('Boutique', 'Shop')}">kaoly</a><nav class="toplinks"><a href="{home}">{l('Boutique', 'Shop')}</a><a href="{design}">Designs</a><a href="{alternate}" lang="{other}" hreflang="{other}" aria-label="{l('English','Français')}">{other.upper()}</a></nav></header>{body}<footer><nav><a href="{home}">{l('La collection', 'Collection')}</a><a href="{design}">{l('Fichiers des designs', 'Design files')}</a><a href="{config['privacyUrl']}">{l('Confidentialité', 'Privacy')}</a></nav></footer>{script if keys else ''}</body></html>"""
+            (root / "shop" / filename).write_text(html)
+
+        garments = [p for p in items if "single" not in p]
+        cards = "".join(f"""<a class="card" href="{link(p)}"><div class="photo">{img(asset(p,p['cover']),p[lang]+' · '+p['colour'][en])}</div><div class="info"><div><h3>{p[lang]}</h3><small>{p['edition']} · {p['colour'][en]}</small></div><span class="arrow" aria-hidden="true">↗</span></div></a>""" for p in garments)
+        extras = "".join(f"""<a href="{link(p)}">{p[lang]}</a>""" for p in items if "single" in p)
+        page(l("index.html","en.html"), l("La collection","Collection"),shop+l("en.html",""),
+             f"""<main><div class="intro"><h1>{l('La collection', 'The collection')}</h1></div><section class="cards" aria-label="{l('Sweats et t-shirts', 'Hoodies and tees')}">{cards}</section><section class="accessories"><h2>{l('Accessoires', 'Accessories')}</h2><div class="extras">{extras}</div></section></main>""", [asset(p,p["cover"]) for p in garments])
+
+        for p in items:
+            single = p.get("single")
+            keys = [single] if single else [asset(p, "front"), asset(p, "back")]
+            kind = "hoodie" if p["id"].startswith("hoodie") else "tee"
+            reveal = ' data-scroll-reveal' if p["id"] == "hoodie-studio" else ""
+            viewer = "" if single else f'data-kind="{kind}"{reveal} data-front="{keys[0]}" data-back="{keys[1]}"'
+            if not single:
+                keys.append(kind+".mesh")
+            sides = [l("Devant","Front"), l("Dos","Back")]
+            gallery = (f"""<div class="photo single">{img(single,p[lang])}</div>""" if single else
+                       f"""<input type="radio" id="front" name="side" {'checked' if p['cover']=='front' else ''}><input type="radio" id="back" name="side" {'checked' if p['cover']=='back' else ''}><div class="photo front">{img(keys[0],p[lang]+' · '+sides[0])}</div><div class="photo rear">{img(keys[1],p[lang]+' · '+sides[1])}</div><div class="views"><label for="front">{sides[0]}</label><label for="back">{sides[1]}</label></div>""")
+            choices = "".join(f"""<input id="size-{size}" name="size" type="radio" required value="{size}"><label class="choice" for="size-{size}">{size}</label>""" for size in p["sizes"])
+            sizes = f"""<fieldset><legend>{l('Ta taille', 'Your size')}</legend><div class="sizes">{choices}</div></fieldset>""" if choices else ""
+            form = f"""<form data-reservation method="post" action="{config['apiBase']}"><input type="hidden" name="product" value="{p['id']}"><input type="hidden" name="language" value="{lang}">{sizes}<div class="fields"><label>{l('Prénom', 'First name')}<input name="name" autocomplete="given-name" maxlength="100" required></label><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label class="wide">{l('Remise', 'Delivery')}<select name="pickup" required><option value="" selected disabled>{l('Choisir une option', 'Choose an option')}</option><option value="paris">{l('Retrait à Paris', 'Paris pickup')}</option><option value="eu">{l('Envoi dans l’UE', 'EU delivery')}</option></select></label></div><label class="consent"><input type="checkbox" name="consent" value="yes" required><span>{l('Kaoly peut me contacter au sujet de cette demande.', 'Kaoly may contact me about this request.')}</span></label><p class="note">{l('Sans paiement. Le prix et la disponibilité seront confirmés avant commande.', 'No payment now. Price and availability will be confirmed before ordering.')}</p><button class="cta" type="submit">{l('Demander une réservation', 'Request a reservation')} <span aria-hidden="true">→</span></button><div class="feedback" aria-live="polite" role="status"></div></form>"""
+            canvas = '<canvas aria-hidden="true"></canvas>' if not single else ""
+            page(p["slug"]+l("", "-en")+".html",p[lang],link(p,not en),
+                 f"""<main><a class="back" href="{home}">← {l('La collection', 'Collection')}</a><div class="detail"><div class="gallery" {viewer} role="group" aria-label="{l('Vues de la pièce', 'Product views')}">{gallery}{canvas}</div><section><p class="caption">{p['edition']} · {p['colour'][en]}</p><h1>{p[lang]}</h1><p class="desc">{p['story'][en]}</p>{form}</section></div></main>""", keys)
+
+        page(l("recu.html","received-en.html"),l("Demande reçue","Request received"),shop+l("received-en.html","recu.html"),
+             f"""<main class="received"><h1>{l('Demande reçue.', 'Request received.')}</h1><p>{l('Ta demande est enregistrée. Kaoly te contactera par e-mail pour confirmer le prix et la disponibilité.', 'Your request is saved. Kaoly will contact you by email to confirm the price and availability.')}</p><a class="cta" href="{home}">{l('Retour à la collection', 'Back to the collection')} →</a></main>""")
+
+
+if __name__ == "__main__":
+    source, root, items, mode = sys.argv[1:]
+    build(Path(source), Path(root), Path(items), mode == "unpacked", sys.stdin.read())

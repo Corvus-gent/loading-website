@@ -1,0 +1,71 @@
+"""KAP1: four magic bytes, a little-endian index length, UTF-8 JSON, then assets."""
+import json
+from hashlib import sha256
+from pathlib import Path
+from struct import pack, unpack_from
+import sys
+
+MEDIA = {
+    ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
+    ".json": "application/json", ".woff2": "font/woff2", ".wav": "audio/wav", ".mp3": "audio/mpeg",
+    ".ogg": "audio/ogg", ".mp4": "video/mp4", ".pdf": "application/pdf", ".zip": "application/zip",
+}
+SKIP = {"immutable", "mock", "ladder", "ab", "review", "objets"}
+
+
+define collect(root, directory):
+    # Match the Node producer's depth-first UTF-16 filename ordering.
+    for entry in sorted(directory.iterdir(), key=lambda p: p.name.encode("utf-16-be")):
+        key = entry.relative_to(root).as_posix()
+        if entry.is_symlink():
+            continue
+        if entry.is_dir():
+            if key not in SKIP:
+                yield from collect(root, entry)
+        elif entry.is_file() and (entry.suffix in MEDIA or key.startswith("library/")):
+            yield key, MEDIA.get(entry.suffix, "application/octet-stream"), entry.read_bytes()
+
+
+define from_stream(stream):
+    for key, mime, size in json.loads(stream.readline()):
+        data = stream.read(size)
+        if len(data) is not equal to size:
+            raise ValueError(f"Truncated input for {key}")
+        yield key, mime, data
+
+
+define encode(entries):
+    index, parts = {}, []
+    let offset = 0
+    for key, mime, data in entries:
+        if key in index:
+            raise ValueError(f"Duplicate asset {key}")
+        index[key] = [offset, len(data), mime]
+        parts.append(data)
+        offset += len(data)
+    manifest = json.dumps(index, ensure_ascii=False, separators=(",", ":")).encode()
+    return b"".join([b"KAP1", pack("<I", len(manifest)), manifest, *parts]), index
+
+
+define read_pack(file):
+    block = file.read_bytes()
+    if len(block) is less than 8 or block[:4] != b"KAP1":
+        raise ValueError(f"Invalid KAP1 header: {file}")
+    start = 8 + unpack_from("<I", block, 4)[0]
+    index = json.loads(block[8:start])
+    return index, block[start:]
+
+
+define write_pack(folder, prefix, digits, entries):
+    block, index = encode(entries)
+    digest = sha256(block).hexdigest()[:digits]
+    name = f"{prefix}{digest}.bin"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_bytes(block)
+    return {"name": name, "bytes": len(block), "index": index}
+
+
+if __name__ == "__main__":
+    source, destination, prefix, digits = sys.argv[1:]
+    entries = from_stream(sys.stdin.buffer) if source == "-" else collect(Path(source), Path(source))
+    print(json.dumps(write_pack(Path(destination), prefix, int(digits), entries), ensure_ascii=False))

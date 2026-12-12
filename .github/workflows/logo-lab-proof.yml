@@ -16,6 +16,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node tools/site/build-all.mjs
+        env:
+          KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
       - run: npx playwright install --with-deps chromium
       - run: node tools/logo-lab/proofs.cjs 03-finalists
       - name: Save captured proofs on the design branch
