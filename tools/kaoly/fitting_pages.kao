@@ -1,0 +1,98 @@
+"""Generate the landing, comparison and individual edition pages for the fitting room."""
+import json
+from pathlib import Path
+import sys
+
+
+define radio(group, value, label, checked=False):
+    selected = " checked" if checked else ""
+    return f'<label><input type="radio" name="{group}" value="{value}"{selected}><span>{label}</span></label>'
+
+
+define build(directory, pack, assets, french):
+    def t(fr, en):
+        return fr if french else en
+
+    lang = t("fr", "en")
+    suffix = t("", "-en")
+    other_suffix = t("-en", "")
+    edition_ids = ("studio", "hack")
+    names = ("Studio", "Hack edition")
+    descriptions = (
+        t("Petit ovale ton sur ton sur la poitrine. Dos uni.", "A small tonal oval on the chest. Plain back."),
+        t("Deux rayures par manche. « Need money for tokens » au dos.", "Two stripes per sleeve. “Need money for tokens” on the back."),
+    )
+    sides = (t("Devant", "Front"), t("Dos", "Back"))
+    objects = "/merch/objets/" + t("", "en.html")
+    prefix = "/merch/ladder/" + t("", "en.html")
+    hoodie = t("Le hoodie marine", "The navy hoodie")
+    css = (directory / "fitting.css").read_text()
+    script = assets["script"]
+
+    def page(slug, ending=suffix):
+        return f"/merch/studio/{slug}{ending}.html"
+
+    def header(other):
+        return (f'<header><a class="brand" href="/merch/shop/">kaoly</a><nav><a href="{objects}">{t("Objets 3D","3D objects")}</a>'
+                f'<a href="/merch/shop/{t("","en.html")}">{t("Boutique","Shop")}</a>'
+                f'<a id="language" lang="{t("en","fr")}" href="{other}">{t("English","Français")}</a></nav></header>')
+
+    def head(title):
+        return (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                f'<meta name="theme-color" content="#f6f4ee"><link rel="icon" href="data:,"><title>{title} · Kaoly</title>')
+
+    cards = "".join(
+        f'<a class="edition-card" href="{page("hoodie-"+slug)}"><img src="{item["photo"]}" width="450" height="450" alt="{side} · {description}">'
+        f'<h2>{name} <span aria-hidden="true">↗</span></h2></a>'
+        for slug, item, name, side, description in zip(edition_ids, assets["editions"], names, sides, descriptions)
+    )
+    landing = head(hoodie) + f'''<style>{css}</style></head><body>{header(t("en.html","index.html"))}<main>
+<div class="heading"><h1>{t("Le hoodie <em>marine.</em>","The navy <em>hoodie.</em>")}</h1></div>
+<div class="edition-grid">{cards}</div><footer><a href="{page("compare")}">{t("Comparer les éditions","Compare editions")}</a><a href="{objects}">{t("Objets à imprimer","Printable objects")} ↗</a></footer>
+</main><script>const q=new URLSearchParams(location.search),id=q.get('edition');if(['studio','hack','both'].includes(id)){{const u=new URL(id==='both'?'compare{suffix}.html':'hoodie-'+id+'{suffix}.html',location.href);if(['front','back'].includes(q.get('side')))u.searchParams.set('side',q.get('side'));location.replace(u)}}</script></body></html>'''
+    (directory / t("index.html", "en.html")).write_text(landing, encoding="utf-8")
+
+    for which, edition in enumerate(("both", *edition_ids)):
+        solo = edition != "both"
+        idx = which - 1
+        slug = "hoodie-" + edition if solo else "compare"
+        first_side = "front" if edition == "studio" else "back"
+        compare_title = t("Comparer les éditions", "Compare editions")
+        title = hoodie + " · " + names[idx] if solo else compare_title
+        figures = "".join(
+            f'<figure data-edition="{key}"><div class="photo {key}" role="img" aria-label="{description}"></div><figcaption>{name}</figcaption></figure>'
+            for key, name, description in zip(edition_ids, names, descriptions) if not solo or key == edition
+        )
+        switches = ""
+        if solo:
+            buy = "/merch/shop/" + slug + suffix + ".html"
+            item = assets["editions"][idx]["id"]
+            footer = (f'<a href="{buy}">{t("Réserver ma taille","Reserve my size")} ↗</a>'
+                      f'<a href="/merch/review/{item}/{item}-{lang}.pdf">{t("Fiche A4","A4 sheet")} ↓</a>'
+                      f'<a href="{page("hoodie-"+edition_ids[1-idx])}">{names[1-idx]} ↗</a>')
+            heading = f'{hoodie} <em>{names[idx]}.</em>'
+            intro = f'<p>{descriptions[idx]}</p>'
+        else:
+            switches = (f'<fieldset class="editions"><legend>{t("Édition","Edition")}</legend>'
+                        + radio("edition", "both", t("Comparer", "Compare"), True)
+                        + radio("edition", "studio", names[0]) + radio("edition", "hack", names[1]) + "</fieldset>")
+            footer = "".join(f'<a href="{page("hoodie-"+key)}">{name} ↗</a>' for key, name in zip(edition_ids, names))
+            heading, intro = title, ""
+        atlas = assets["atlases"][which]
+        reveal = ' data-scroll-reveal' if edition == "studio" else ""
+        html = head(title) + f'''<meta name="kaoly-pack" content="/merch/studio/immutable/{pack}"><style>{css}
+.photos{{--atlas:url(data:image/webp;base64,{atlas})}}</style></head>
+<body data-edition="{edition}" data-default-side="{first_side}">{header(page(slug, other_suffix))}<main>
+<div class="heading"><h1>{heading}</h1>{intro}</div>{switches}
+<section class="stage"{reveal} aria-label="{t("Cabine d’essayage","Fitting room")}"><div class="photos">{figures}</div><canvas hidden aria-hidden="true" aria-label="{t("Tourner avec les flèches du clavier","Rotate with the arrow keys")}"></canvas></section>
+<div class="tools"><fieldset class="angles"><legend>Angle</legend>{radio("side","back",t("Dos","Back"),first_side=="back")}{radio("side","front",t("Face","Front"),first_side=="front")}</fieldset>
+<div class="actions"><button id="detail" hidden aria-pressed="false">{t("Détail","Detail")}</button></div></div>
+<p role="status" id="status"></p><footer><div>{footer}</div><a href="{prefix}">{t("Toutes les variantes","All variants")} ↗</a></footer>
+</main><script type="module">{script}</script></body></html>'''
+        (directory / (slug + suffix + ".html")).write_text(html, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    assets = json.load(sys.stdin)
+    for french in (True, False):
+        build(Path(sys.argv[1]), sys.argv[2], assets, french)

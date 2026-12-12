@@ -1,0 +1,161 @@
+"""Generate the garment ladder, comparison ballots and paths for their A4 sheets."""
+from pathlib import Path
+import json
+import sys
+
+
+define ballot_file(test_id, lang):
+    if test_id is equal to "ab1":
+        return "" if lang == "fr" else "en.html"
+    return test_id + (".html" if lang == "fr" else "-en.html")
+
+
+define print_jobs(variants, comparisons):
+    for lang in ("fr", "en"):
+        for variant in variants:
+            slug = variant["id"]
+            yield [f"review/{slug}", "index.html" if lang == "fr" else "en.html", f"{slug}-{lang}.pdf"]
+        for test in comparisons:
+            slug = test["id"]
+            yield ["ab", ballot_file(slug, lang) or "index.html", f"{slug}-{lang}.pdf"]
+
+
+class ReviewPages:
+    def __init__(self, root, catalog, lang):
+        self.root = root
+        self.lang = lang
+        self.page_file = self.t("index.html", "en.html")
+        self.other_file = self.t("en.html", "index.html")
+        self.variants = {item["id"]: item for item in catalog["variants"]}
+        self.ladders = catalog["ladder"]
+        self.tests = catalog["comparisons"]
+
+    def t(self, fr, en):
+        return fr if self.lang == "fr" else en
+
+    def link(self, folder):
+        return folder + self.t("", "en.html")
+
+    def face(self, side):
+        return self.t("Devant", "Front") if side == "front" else self.t("Dos", "Back")
+
+    def garment(self, variant):
+        return "T-shirt" if variant["garment"] == "tee" else self.t("Sweat à capuche", "Hoodie")
+
+    def photo(self, variant, side, small=False):
+        suffix = "-sm.webp" if small else ".webp"
+        return "/merch/ladder/images/" + variant["images"][side] + suffix
+
+    def save(self, folder, filename, title, alternate, body):
+        directory = self.root / folder
+        directory.mkdir(parents=True, exist_ok=True)
+        ladder = self.link("/merch/ladder/")
+        html = (f'<!doctype html><html lang="{self.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                f'<title>{title} · Kaoly</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/merch/ladder/style.css">'
+                f'<header><a class="brand" href="{ladder}">kaoly</a><nav><a href="{ladder}">{self.t("Variantes","Variants")}</a>'
+                f'<a href="{self.link("/merch/ab/")}">{self.t("Voter","Vote")}</a>'
+                f'<a href="{self.link("/merch/studio/")}">{self.t("Atelier 3D","3D studio")}</a>'
+                f'<a href="/merch/shop/">{self.t("Boutique","Shop")}</a><a href="/merch/designs/">Designs</a></nav>'
+                f'<a class="language" hreflang="{self.t("en","fr")}" href="{alternate}">{self.t("English","Français")}</a>'
+                f'</header><main>{body}</main></html>')
+        (directory / filename).write_text(html, encoding="utf-8")
+
+    def grid(self, ids):
+        cards = []
+        for slug in ids:
+            item = self.variants[slug]
+            label = item[self.lang]
+            path = self.photo(item, item["focus"], True)
+            cards.append(f'<a href="{self.link("/merch/review/"+slug+"/")}"><img src="{path}" alt="{label}" width="450" height="450" loading="lazy">'
+                         f'<strong>{slug.upper()}</strong><span>{label}</span></a>')
+        return '<div class="grid">' + "".join(cards) + "</div>"
+
+    def ladder(self):
+        title = self.t("Les variantes", "The variants")
+        intro = self.t("Du vêtement vierge au dos imprimé. Chaque étape change un seul détail.",
+                       "From blank cloth to a full back print. Each step changes one detail.")
+        body = (f'<h1>{title}</h1><p>{intro}</p><div class="actions"><a href="{self.link("/merch/ab/")}">{self.t("Comparer et voter","Compare and vote")}</a>'
+                f'<a href="/merch/ladder/contact.webp">{self.t("Planche complète","Contact sheet")}</a></div>')
+        ladder_ids = set()
+        for ids in self.ladders:
+            ladder_ids.update(ids)
+            body += f"<h2>{self.garment(self.variants[ids[0]])}</h2>" + self.grid(ids)
+        body += "<h2>" + self.t("Variantes de comparaison", "Comparison variants") + "</h2>"
+        body += self.grid(slug for slug in self.variants if slug not in ladder_ids)
+        self.save("ladder", self.page_file, title, "/merch/ladder/" + self.other_file, body)
+
+    def review(self, variant):
+        slug = variant["id"]
+        label = variant[self.lang]
+        garment = self.garment(variant)
+        title = slug.upper() + " · " + label
+        folder = "/merch/review/" + slug + "/"
+        body = [f'<h1>{label}</h1><p>{slug.upper()} · {garment}</p><div class="pair review-grid">']
+        for side in ("front", "back"):
+            face = self.face(side)
+            body.append(f'<figure><img src="{self.photo(variant,side)}" alt="{garment} · {face}" width="1600" height="1600"><figcaption>{face}</figcaption></figure>')
+        body.append("</div>")
+        if variant["crop"]:
+            body.append(f'<figure><img src="{variant["crop"]}" alt="{label}" class="zoom"></figure>')
+        body.append(f'<div class="actions"><a href="/merch/studio/{slug}{self.t("","-en")}.html">{self.t("Voir en 3D","View in 3D")}</a>'
+                    f'<a download href="{folder}{slug}-{self.lang}.pdf">PDF · A4</a>')
+        for side in ("front", "back"):
+            body.append(f'<a download href="{self.photo(variant,side)}">{self.face(side)} · WebP</a>')
+        body.append("</div>")
+        tests = [test["id"] for test in self.tests if slug in test["a"] or slug in test["b"]]
+        if tests:
+            links = " · ".join(f'<a href="/merch/ab/{ballot_file(test, self.lang)}">{test.upper()}</a>' for test in tests)
+            body.append(f'<p class="screen">{self.t("Comparer","Compare")} · {links}</p>')
+        body.append('<footer class="print">' + self.t("Étude de placement · maquette numérique", "Placement study · digital mock-up") + "</footer>")
+        self.save("review/" + slug, self.page_file, title, folder + self.other_file, "".join(body))
+
+    def ballot(self, test):
+        slug = test["id"]
+        name = slug.upper()
+        nav = []
+        for item in self.tests:
+            code = item["id"]
+            current = 'aria-current="page"' if code == slug else ""
+            nav.append(f'<a {current} href="/merch/ab/{ballot_file(code, self.lang)}">{code.upper()}</a>')
+        note = ""
+        if slug == "ab4":
+            note = " · " + self.t("Le grand dos est candidat à l’unique pièce événement.", "The full back is the candidate for the single event garment.")
+        body = [f'<div id="tests">{"".join(nav)}</div><h1>{test[self.lang]}</h1><p>{name}{note}</p><div class="pair">']
+        for choice in ("a", "b"):
+            body.append(f'<div><h2>{choice.upper()}</h2>')
+            for variant_id in test[choice]:
+                item = self.variants[variant_id]
+                face = self.face(test["side"])
+                shot = self.photo(item, test["side"], True)
+                link = self.link(f"/merch/review/{variant_id}/")
+                body.append(f'<figure><a href="{link}"><img src="{shot}" alt="{self.garment(item)} · {face}" width="450" height="450"></a>')
+                if slug == "ab1" or slug.startswith("ab8"):
+                    body.append(f'<img src="{item["crop"]}" alt="{item[self.lang]}" class="zoom">')
+                body.append(f'<figcaption class="side">{variant_id.upper()} · {item[self.lang]}</figcaption></figure>')
+            body.append("</div>")
+        unsure = self.t("Indécis", "Can’t tell")
+        body.append(f'</div><div class="voting" data-test="{slug}"><label>{self.t("Je vote comme","Voting as")} <select id="role">'
+                    f'<option value="">{self.t("Choisir","Choose")}</option><option>Tom</option><option>Gabe</option>'
+                    f'<option value="team">{self.t("Équipe","Team")}</option><option value="guest">{self.t("Invité","Guest")}</option></select></label>'
+                    f'<div class="actions"><button data-vote="A">← A</button><button data-vote="B">B →</button><button data-vote="N">↓ {unsure}</button></div>'
+                    '<output id="message" aria-live="polite"></output><p id="tally"></p><p id="decision"></p></div>'
+                    f'<div class="actions"><a href="/merch/ab/{slug}-{self.lang}.pdf" download>PDF · A4</a></div>'
+                    f'<p class="print">□ A　　 □ B　　 □ {unsure}　　 {self.t("Nom","Name")} ___________________</p>'
+                    f'<noscript>{self.t("Pour voter sur papier, téléchargez le PDF.","Download the PDF to vote on paper.")}</noscript>'
+                    '<script type="module" src="/merch/ab/vote.js"></script>')
+        alternate = "/merch/ab/" + ballot_file(slug, self.t("en", "fr"))
+        self.save("ab", ballot_file(slug, self.lang) or "index.html", name, alternate, "".join(body))
+
+
+if __name__ == "__main__":
+    catalog = json.load(sys.stdin)
+    if sys.argv[1] == "print-plan":
+        print(json.dumps(list(print_jobs(catalog["variants"], catalog["comparisons"]))))
+    else:
+        for lang in ("fr", "en"):
+            pages = ReviewPages(Path(sys.argv[1]), catalog, lang)
+            pages.ladder()
+            for item in pages.variants.values():
+                pages.review(item)
+            for test in pages.tests:
+                pages.ballot(test)

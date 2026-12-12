@@ -1,0 +1,78 @@
+"""Write bilingual WebGL studio pages with static front and back photographs."""
+from base64 import b64encode
+import json
+from pathlib import Path
+import sys
+from asset_pack import read_pack
+
+
+define route(slug, french):
+    return "/merch/studio/" + slug + ("" if french else "-en") + ".html"
+
+
+define build(root, filename, script):
+    directory = root / "studio"
+    index, data = read_pack(directory / "immutable" / filename)
+    offset, length, _ = index["variants.json"]
+    variants = json.loads(data[offset:offset + length])
+    css = (directory / "studio.css").read_text()
+    pack = "/merch/studio/immutable/" + filename
+    images = {}
+
+    def thumbnail(file):
+        if file not in images:
+            path = root / "ladder/images" / (Path(file).stem + "-sm.webp")
+            images[file] = "data:image/webp;base64," + b64encode(path.read_bytes()).decode("ascii")
+        return images[file]
+
+    for french in (True, False):
+        def t(fr, en):
+            return fr if french else en
+
+        lang = t("fr", "en")
+        title = t("Atelier 3D", "3D studio")
+        links = " ".join(f'<a href="{route(v["id"], french)}">{v["id"].upper()}</a>' for v in variants)
+        for variant in variants:
+            slug = variant["id"]
+            review = "/merch/review/" + slug + "/"
+            options = "".join(
+                f'<option value="{v["id"]}" {"selected" if v["id"] == slug else ""}>{v["id"].upper()} · {v[lang]}</option>'
+                for v in variants
+            )
+            html = (
+                f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'''
+                f'''<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="kaoly-pack" content="{pack}">'''
+                f'''<link rel="icon" href="data:,"><title>{title} · {slug.upper()} · KAOLY</title><style>{css}</style></head><body data-initial="{slug}">'''
+                f'''<header><a class="brand" href="/merch/ladder/{t('','en.html')}">kaoly</a>'''
+                f'''<nav><a href="/merch/shop/">{t('Boutique','Shop')}</a><a href="/merch/ladder/{t('','en.html')}">{t('Variantes','Variants')}</a><a id="language" hreflang="{t('en','fr')}" href="{route(slug, not french)}">{t('English','Français')}</a></nav></header>'''
+                f'''<main><div class="layout"><div><div class="stage" id="stage">'''
+                f'''<div class="stage-label"><strong id="code">{slug.upper()}</strong><span id="name">{variant[lang]}</span></div>'''
+                f'''<div id="fallback" class="fallback">'''
+                f'''<figure><img width="450" height="450" src="{thumbnail(variant["front"])}" alt="{t('Vue de face','Front view')}"><figcaption>{t('Devant','Front')}</figcaption></figure>'''
+                f'''<figure><img width="450" height="450" src="{thumbnail(variant["back"])}" alt="{t('Vue de dos','Back view')}"><figcaption>{t('Dos','Back')}</figcaption></figure></div>'''
+                f'''<canvas id="viewport" hidden tabindex="0" aria-label="{t('Vue en trois dimensions. Faites tourner la pièce avec les flèches.','Three-dimensional view. Use arrow keys to rotate the garment.')}"></canvas></div>'''
+                f'''<p id="help" class="hint" hidden>{t('Faites glisser pour tourner la pièce.','Drag to rotate the garment.')}</p><p id="status" role="status"></p></div>'''
+                f'''<section><h1>{title}</h1>'''
+                f'''<label>{t('Pièce','Garment')}<select id="variant">{options}</select></label>'''
+                f'''<div id="controls" class="controls" hidden><h2>{t('Point de vue','View')}</h2><nav id="angles">'''
+                f'''<button data-yaw="0">{t('Face','Front')}</button>'''
+                f'''<button data-yaw="1.5708">{t('Profil','Side')}</button>'''
+                f'''<button data-yaw="3.14159">{t('Dos','Back')}</button></nav>'''
+                f'''<label class="field">Zoom<input id="zoom" type="range" min="75" max="170" value="100"></label>'''
+                f'''<label class="field">{t('Éclairage','Light angle')}<input id="light" type="range" min="-180" max="180" value="-33"></label>'''
+                f'''<div class="toggles">'''
+                f'''<button id="soft" aria-pressed="true">{t('Lumière douce','Soft light')}</button>'''
+                f'''<button id="wire" aria-pressed="false">{t('Maillage','Wireframe')}</button>'''
+                f'''<button id="spin" aria-pressed="false">{t('Rotation auto','Auto rotate')}</button></div></div>'''
+                f'''<footer><a id="review" href="{review}{t('','en.html')}">{t('Fiche de la pièce','Review sheet')}</a>'''
+                f'''<a id="pdf" href="{review}{slug}-{lang}.pdf">PDF · A4</a></footer>'''
+                f'''<noscript><div class="noscript">{links}</div></noscript></section></div></main>'''
+                f'''<script type="module">{script}</script></body></html>'''
+            )
+            (directory / Path(route(slug, french)).name).write_text(html, encoding="utf-8")
+    return len(variants) * 2
+
+
+if __name__ == "__main__":
+    total = build(Path(sys.argv[1]), sys.argv[2], sys.stdin.read())
+    print(total)

@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       basic: ${{ steps.filter.outputs.basic }}
+      merch_pages: ${{ steps.filter.outputs.merch_pages }}
       e2e: ${{ steps.filter.outputs.e2e }}
       mobile_entry: ${{ steps.filter.outputs.mobile_entry }}
       salesforce_only: ${{ steps.filter.outputs.all_count == steps.filter.outputs.salesforce_count && steps.filter.outputs.salesforce_count != '0' }}
@@ -38,6 +39,10 @@ jobs:
               - 'tests/e2e/salesforce*.spec.js'
               - 'tests/salesforce.sha256'
               - 'docs/SALESFORCE*'
+            merch_pages:
+              - 'kaoly/merch/**'
+              - 'tools/kaoly/**'
+              - '.github/workflows/ci.yml'
             basic:
               - 'kaoly/merch/**'
               - 'tools/kaoly/**'
@@ -100,6 +105,13 @@ jobs:
       - run: node tools/site/build-all.mjs
         env:
           KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
+      - name: Regenerate and verify merch review pages
+        if: needs.changes.outputs.merch_pages == 'true'
+        run: |
+          node tools/kaoly/pages.mjs
+          node tools/kaoly/studio-pages.mjs
+          node tools/kaoly/object-pages.mjs
+          node tools/kaoly/studio-check.mjs
       - run: node tests/kaoly-reservations.mjs
         env:
           KAOLY_TEST_REDIS_URL: redis://127.0.0.1:16380/4

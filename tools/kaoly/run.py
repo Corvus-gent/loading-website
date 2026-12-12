@@ -54,7 +54,7 @@ def run(module, *args):
         generated = Path(tmp) / (module + ".py")
         compiler_env = dict(os.environ, PYTHONPATH=str(install()))
         sources = [source]
-        if module in {"storefront", "library", "design_pages"}:
+        if module in {"storefront", "library", "design_pages", "studio_pages"}:
             sources.insert(0, HERE / "asset_pack.kao")
         for path in sources:
             output = Path(tmp) / (path.stem + ".py")
