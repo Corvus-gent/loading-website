@@ -135,6 +135,9 @@ jobs:
         env:
           KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
       - run: npx playwright install --with-deps chromium
+      - run: node tests/kaoly-store-browser.mjs
+        env:
+          KAOLY_TEST_REDIS_URL: redis://127.0.0.1:16380/4
       - name: Run legacy browser and performance tests
         run: |
           node tools/serve.mjs &
