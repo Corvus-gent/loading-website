@@ -56,7 +56,7 @@
 .web a:hover circle, .web a:focus-visible circle {transform: scale(1.2)}
 .web .hub .star {fill: #c9962e; stroke: #8f6a1d; stroke-width: 1; stroke-linejoin: round}
 .snow {position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0}
-.snow i {position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #c4bcad; opacity: .6; animation: snowfall 19s linear infinite}
+.snow i {position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #c4bcad; opacity: .7; animation: snowfall 19s linear infinite}
 .snow i:nth-child(1) {left: 4%; animation-delay: -2s}
 .snow i:nth-child(2) {left: 11%; width: 4px; height: 4px; animation-duration: 23s; animation-delay: -15s}
 .snow i:nth-child(3) {left: 19%; animation-duration: 16s; animation-delay: -7s}
@@ -71,7 +71,22 @@
 .snow i:nth-child(12) {left: 85%; animation-duration: 18s; animation-delay: -11s}
 .snow i:nth-child(13) {left: 91%; width: 4px; height: 4px; animation-duration: 26s; animation-delay: -20s}
 .snow i:nth-child(14) {left: 97%; animation-delay: -6s}
+.snow i:nth-child(15) {left: 8%; width: 5px; height: 5px; animation-duration: 20s; animation-delay: -8s}
+.snow i:nth-child(16) {left: 23%; width: 4px; height: 4px; animation-duration: 24s; animation-delay: -19s}
+.snow i:nth-child(17) {left: 38%; width: 6px; height: 6px; animation-duration: 18s; animation-delay: -4s}
+.snow i:nth-child(18) {left: 47%; width: 4px; height: 4px; animation-duration: 22s; animation-delay: -13s}
+.snow i:nth-child(19) {left: 61%; width: 5px; height: 5px; animation-duration: 19s; animation-delay: -21s}
+.snow i:nth-child(20) {left: 74%; width: 4px; height: 4px; animation-duration: 25s; animation-delay: -10s}
+.snow i:nth-child(21) {left: 82%; width: 6px; height: 6px; animation-duration: 17s; animation-delay: -2s}
+.snow i:nth-child(22) {left: 94%; width: 5px; height: 5px; animation-duration: 21s; animation-delay: -17s}
 .snow i:nth-child(even) {--drift: -24px}
+.sky {position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2}
+.sleigh {position: absolute; left: 0; top: 29vh; width: 230px; will-change: transform}
+.sleigh svg {display: block; width: 100%; height: auto; overflow: visible; animation: sleighbob 1.4s ease-in-out infinite alternate}
+.gift {position: absolute; width: 16px; height: 16px; will-change: transform}
+.gift svg {display: block; width: 100%; height: 100%}
+@keyframes sleighbob {from {transform: translateY(-5px)} to {transform: translateY(5px)}}
+@media (max-width: 640px) {.sleigh {width: 160px; top: 15.5vh} .gift {width: 13px; height: 13px}}
 @keyframes snowfall {to {transform: translate3d(var(--drift, 24px), 105vh, 0)}}
 @media (prefers-reduced-motion: reduce) {.snow {display: none}}
-@media print {.snow {display: none}}
+@media print {.snow, .sky {display: none}}
