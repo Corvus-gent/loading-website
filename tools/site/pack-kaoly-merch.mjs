@@ -34,7 +34,7 @@ await mkdir(join(root, 'immutable'), {recursive:true});
 await writeFile(join(root, packPath), packed);
 
 const css = (await readFile(join(root, 'shop/style.css'),'utf8')).replace(/@font-face\s*\{[^}]*\}/g,'');
-for (const [page, entry, name='index.html'] of [['','lab.js'],['shop/','shop/shop.js'],['designs/','designs/email.js'],['designs/','designs/email.js','en.html']]) {
+for (const [page, entry, name='index.html'] of [['','lab.js'],['designs/','designs/email.js'],['designs/','designs/email.js','en.html']]) {
   const file = join(root,page,name);
   let html = await readFile(file,'utf8');
   // Replace generated blocks as well, so consecutive builds use the latest sources.
@@ -57,3 +57,5 @@ for (const [page, entry, name='index.html'] of [['','lab.js'],['shop/','shop/sho
   await writeFile(file,html);
 }
 console.log('Kaoly merch:',Object.keys(index).length,'assets,',packed.length,'bytes,',packPath);
+
+await import('./kaoly-storefront.mjs');

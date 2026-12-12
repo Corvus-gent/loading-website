@@ -40,7 +40,7 @@ export default async function handle(req,res){
   try{
     if(req.method==='POST'){
       const origin=req.headers.origin;
-      if(!origin || new URL(origin).host!==req.headers.host || !/^application\/json\b/.test(req.headers['content-type']||''))return res.status(403).json({error:'origin'});
+      if(!origin || (new URL(origin).host!==req.headers.host && origin!=='https://kaoly.corvus.gent') || !/^application\/json\b/.test(req.headers['content-type']||''))return res.status(403).json({error:'origin'});
       const {role,choice,code}=req.body||{};
       if(!roles.has(role)||!choices.has(choice))return res.status(400).json({error:'ballot'});
       if(role==='Tom'&&!verifiedTom(code))return res.status(403).json({error:'tom-code'});

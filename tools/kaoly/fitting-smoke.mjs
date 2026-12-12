@@ -38,7 +38,7 @@ try {
       WebGL2RenderingContext.prototype.drawElements=function(...args){window.drawCount++; return draw.apply(this,args);};
     });
     await page.goto(origin+'/merch/studio/compare.html');
-    await page.locator('#enter').waitFor();
+    await page.locator('.stage[tabindex]').waitFor();
     assert.equal(packs.length,0);
     assert(await page.locator('[name=side][value=back]').isChecked());
     assert.equal(await page.locator('figure:visible').count(),2);
@@ -52,12 +52,12 @@ try {
     }));
     if(process.env.KAOLY_SCREEN_DIR) await page.screenshot({path:process.env.KAOLY_SCREEN_DIR+'/hoodies-'+width+'.png'});
     await page.evaluate(()=>performance.mark('activate'));
-    await page.locator('#enter').click();
+    await page.locator('.stage').press('Enter');
     await page.waitForFunction(()=>window.drawCount>=2);
     const first3DMs = await page.evaluate(()=>Math.round(performance.now()-performance.getEntriesByName('activate')[0].startTime));
     const canvas=page.locator('canvas');
     const frame=await canvas.screenshot();
-    await canvas.press('ArrowRight');
+    await page.locator('.stage').press('ArrowRight');
     assert(!frame.equals(await canvas.screenshot()));
     await page.locator('#detail').click();
     assert.equal(await page.locator('#detail').getAttribute('aria-pressed'),'true');
@@ -68,6 +68,7 @@ try {
     await page.mouse.down();await page.mouse.move(box.x+box.width*.6,box.y+box.height*.45,{steps:5});await page.mouse.up();
     assert(new URL(await page.locator('#language').evaluate(el=>el.href)).searchParams.get('edition')==='hack');
     await page.locator('label:has([name=side][value=back])').click();
+    await page.locator('.stage').press('Enter');
     await page.locator('#detail').click();
     await page.locator('label:has([name=edition][value=both])').click();
     await canvas.screenshot();
@@ -75,8 +76,8 @@ try {
     const before = await page.evaluate(()=>window.drawCount);
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(()=>window.drawCount),before);
-    await page.locator('#enter').click();assert(!(await canvas.isVisible()));
-    await page.locator('#enter').click();await canvas.waitFor();
+    await page.locator('.stage').press('Escape');assert.equal(await page.locator('.stage.live').count(),0);
+    await page.locator('.stage').press('Enter');await canvas.waitFor();
     assert.equal(packs.length,1);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.locator('#language').click();
@@ -95,7 +96,7 @@ try {
       assert.equal(await page.locator('figure').count(),1);
       assert(await page.locator('[name=side][value='+side+']').isChecked());
       assert.equal((await page.request.get(await page.getByRole('link',{name:'Fiche A4'}).evaluate(el=>el.href))).status(),200);
-      await page.locator('#enter').click();
+      await page.locator('.stage').press('Enter');
       await page.locator('canvas:visible').waitFor();
       await page.locator('#detail').click();
       await page.locator('#language').click();
@@ -126,12 +127,12 @@ try {
   await nojs.locator('label:has([name=edition][value=hack])').click();
   assert.equal(await nojs.locator('figure:visible').count(),1);
   assert(await nojs.locator('figure:visible').innerText()==='Hack edition');
-  assert(!(await nojs.locator('#enter').isVisible()));
+  assert.equal(await nojs.locator('.stage[tabindex]').count(),0);
   await nojs.close();
   const nogpu=await browser.newPage();
   await nogpu.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
-  await nogpu.goto(origin+'/merch/studio/compare.html');await nogpu.locator('#enter').click();
-  assert.match(await nogpu.locator('#status').innerText(),/indisponible/);
+  await nogpu.goto(origin+'/merch/studio/compare.html');await nogpu.locator('.stage').press('Enter');
+  assert.match(await nogpu.locator('#status').innerText(),/photo/);
   assert.equal(await nogpu.locator('figure:visible').count(),2);
   console.log('Photo selection with JS disabled and fallback with GPU disabled passed.');
 } finally { await browser?.close(); if (!remote) await new Promise(resolve=>server.close(resolve)); }

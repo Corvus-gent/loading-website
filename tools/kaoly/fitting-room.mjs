@@ -59,7 +59,7 @@ export async function fittingRoom(root, studioPack) {
       'Two stripes per sleeve. “Need money for tokens” on the back.')];
     const sides = [t('Devant','Front'),t('Dos','Back')];
     const photos = ids.map((_,i)=>'/merch/ladder/images/'+imageKey(editions[i],i===0?'front':'back')+'-sm.webp');
-    const header = other => `<header><a class="brand" href="/merch/shop/">kaoly</a><nav><a href="${objects}">${t('Objets 3D','3D objects')}</a><a href="/merch/shop/">${t('Boutique','Shop')}</a><a id="language" lang="${t('en','fr')}" href="${other}">${t('English','Français')}</a></nav></header>`;
+    const header = other => `<header><a class="brand" href="/merch/shop/">kaoly</a><nav><a href="${objects}">${t('Objets 3D','3D objects')}</a><a href="/merch/shop/${fr?'':'en.html'}">${t('Boutique','Shop')}</a><a id="language" lang="${t('en','fr')}" href="${other}">${t('English','Français')}</a></nav></header>`;
     const head = title => `<!doctype html><html lang="${t('fr','en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f4ee"><link rel="icon" href="data:,"><title>${title} · Kaoly</title>`;
     const hoodie = t('Le hoodie marine','The navy hoodie');
     const cards = ids.map((id,i)=>`<a class="edition-card" href="${page('hoodie-'+id)}"><img src="${photos[i]}" width="450" height="450" alt="${sides[i]} · ${descriptions[i]}"><h2>${titles[i]} <span aria-hidden="true">↗</span></h2></a>`).join('');
@@ -75,15 +75,16 @@ export async function fittingRoom(root, studioPack) {
       const title=solo?hoodie+' · '+titles[idx]:t('Comparer les éditions','Compare editions');
       const figures=ids.map((id,i)=>solo && i!==idx?'':`<figure data-edition="${id}"><div class="photo ${id}" role="img" aria-label="${descriptions[i]}"></div><figcaption>${titles[i]}</figcaption></figure>`).join('');
       const switches=solo?'':`<fieldset class="editions"><legend>${t('Édition','Edition')}</legend>${radio('edition','both',t('Comparer','Compare'),true)}${radio('edition','studio','Studio')}${radio('edition','hack','Hack edition')}</fieldset>`;
-      const footer=solo?`<a href="/merch/review/${editions[idx].id}/${editions[idx].id}-${fr?'fr':'en'}.pdf">${t('Fiche A4','A4 sheet')} ↓</a><a href="${page('hoodie-'+ids[1-idx])}">${titles[1-idx]} ↗</a>`:
+      const buy = '/merch/shop/hoodie-'+edition+(fr?'':'-en')+'.html';
+      const footer=solo?`<a href="${buy}">${t('Réserver ma taille','Reserve my size')} ↗</a><a href="/merch/review/${editions[idx].id}/${editions[idx].id}-${fr?'fr':'en'}.pdf">${t('Fiche A4','A4 sheet')} ↓</a><a href="${page('hoodie-'+ids[1-idx])}">${titles[1-idx]} ↗</a>`:
         ids.map((id,i)=>`<a href="${page('hoodie-'+id)}">${titles[i]} ↗</a>`).join('');
       const html=head(title)+`<meta name="kaoly-pack" content="/merch/studio/immutable/${name}"><style>${css}
 .photos{--atlas:url(data:image/webp;base64,${atlases[which].toString('base64')})}</style></head>
 <body data-edition="${edition}" data-default-side="${firstSide}">${header(page(slug,fr))}<main>
 <div class="heading"><h1>${solo?`${hoodie} <em>${titles[idx]}.</em>`:title}</h1>${solo?`<p>${descriptions[idx]}</p>`:''}</div>${switches}
-<section class="stage" aria-label="${t('Cabine d’essayage','Fitting room')}"><div class="photos">${figures}</div><canvas hidden tabindex="0" aria-label="${t('Tourner avec les flèches du clavier','Rotate with the arrow keys')}"></canvas></section>
+<section class="stage" aria-label="${t('Cabine d’essayage','Fitting room')}"><div class="photos">${figures}</div><canvas hidden aria-hidden="true" aria-label="${t('Tourner avec les flèches du clavier','Rotate with the arrow keys')}"></canvas></section>
 <div class="tools"><fieldset class="angles"><legend>Angle</legend>${radio('side','back',t('Dos','Back'),firstSide==='back')}${radio('side','front',t('Face','Front'),firstSide==='front')}</fieldset>
-<div class="actions"><button id="detail" hidden aria-pressed="false">${t('Détail','Detail')}</button><button id="enter" class="enter" hidden>${t('Tourner en 3D','Rotate in 3D')}</button></div></div>
+<div class="actions"><button id="detail" hidden aria-pressed="false">${t('Détail','Detail')}</button></div></div>
 <p role="status" id="status"></p><footer><div>${footer}</div><a href="${prefix}">${t('Toutes les variantes','All variants')} ↗</a></footer>
 </main><script type="module">${js}</script></body></html>`;
       await writeFile(join(dir,slug+(fr?'':'-en')+'.html'),html);
