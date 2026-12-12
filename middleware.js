@@ -55,7 +55,7 @@ export default function middleware(request) {
   if (kaolyHost) {
     const path = url.pathname.replace(/\/$/, '') || '/';
     const aliases = new Map([
-      ['/3d', '/merch/studio'], ['/merch/3d', '/merch/studio'],
+      ['/3d', '/merch/studio'], ['/merch/3d', '/merch/studio'], ['/en/3d', '/merch/studio/en.html'],
       ['/hoodie', '/merch/review/navy-stripe'], ['/shop', '/merch/shop'], ['/m', '/merch'],
       ['/merch/design', '/merch/designs'], ['/merch/d', '/merch/designs'],
       ['/d', '/merch/designs'], ['/designs', '/merch/designs'],
