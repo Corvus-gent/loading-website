@@ -15,3 +15,5 @@ h3{font-size:clamp(1.05rem,2.2vw,1.9rem);line-height:1.15;letter-spacing:-.045em
 .gallery[data-kind]{touch-action:pan-y pinch-zoom;cursor:grab}.gallery[data-kind]:active{cursor:grabbing}.gallery:focus-visible{outline:2px solid #617899;outline-offset:3px}
 .gallery canvas{display:block;position:absolute;inset:0 auto auto 0;width:100%;height:auto;aspect-ratio:1.12;background:radial-gradient(ellipse at 42% 34%,#444b58,#1a1e26 72%);opacity:0;pointer-events:none;transition:opacity 240ms ease-out}
 .gallery.live canvas{opacity:1}@media(max-width:720px){.gallery canvas{aspect-ratio:1.38}}@media(prefers-reduced-motion:reduce){.gallery canvas{transition:none}}
+
+[data-scroll-reveal]:not(.live),[data-scroll-reveal]:not(.live):active{cursor:auto}

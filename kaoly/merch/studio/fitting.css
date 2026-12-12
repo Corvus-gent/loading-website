@@ -20,3 +20,5 @@ button{color:inherit;border:1px solid #b1b2ac;background:transparent;cursor:poin
 
 .edition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2.4vw,36px)}.edition-card{display:block;text-decoration:none}.edition-card img{width:100%;height:auto;display:block;border-radius:4px}.edition-card h2{display:flex;justify-content:space-between;font-size:clamp(1.05rem,3vw,2.4rem);font-weight:500;letter-spacing:-.04em;margin:.45em 0}.edition-card:hover h2{text-decoration:underline}
 body[data-edition=studio] .photo,body[data-edition=hack] .photo{background-size:200% 100%}
+
+[data-scroll-reveal]:not(.live),[data-scroll-reveal]:not(.live):active{cursor:auto}

@@ -71,7 +71,7 @@ for(const lang of languages){
   for(const p of items){
     const keys=p.single?[p.single]:[asset(p,'front'),asset(p,'back')];
     const kind=p.id.startsWith('hoodie')?'hoodie':'tee';
-    const viewer=p.single?'':`data-kind="${kind}" data-front="${keys[0]}" data-back="${keys[1]}"`;
+    const viewer=p.single?'':`data-kind="${kind}"${p.id==='hoodie-studio'?' data-scroll-reveal':''} data-front="${keys[0]}" data-back="${keys[1]}"`;
     if(!p.single)keys.push(kind+'.mesh');
     const sides=[l('Devant','Front'),l('Dos','Back')];
     const gallery=p.single?`<div class="photo single">${img(p.single,p[lang])}</div>`:`<input type="radio" id="front" name="side" ${p.cover==='front'?'checked':''}><input type="radio" id="back" name="side" ${p.cover==='back'?'checked':''}><div class="photo front">${img(keys[0],p[lang]+' · '+sides[0])}</div><div class="photo rear">${img(keys[1],p[lang]+' · '+sides[1])}</div><div class="views"><label for="front">${sides[0]}</label><label for="back">${sides[1]}</label></div>`;

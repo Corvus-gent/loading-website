@@ -50,7 +50,7 @@ function schedule() {
   });
 }
 let loading, wanted = false;
-function photos(message='') {
+function photos(message=initialHint) {
   wanted = false; live = false;
   stage.classList.remove('live');
   detail.hidden = true;
@@ -89,7 +89,11 @@ async function engage() {
     status.textContent = '';
   } catch { unavailable(); }
 }
-const hint=t('Survolez ou faites glisser la pièce pour la tourner.','Hover or drag the garment to turn it.');
+const initialHint=stage.hasAttribute('data-scroll-reveal')
+  ? t('Faites défiler rapidement vers le bas pour voir le hoodie en 3D.','Scroll down briskly to see the hoodie in 3D.')
+  : '';
+status.textContent=initialHint;
+const hint=initialHint||t('Survolez ou faites glisser la pièce pour la tourner.','Hover or drag the garment to turn it.');
 stage.setAttribute('aria-label',hint+' '+t('Au clavier, utilisez les flèches.','Use the arrow keys on a keyboard.'));
 const gestures=orbitGestures(stage,{activate:engage,deactivate:()=>{photos();setAngle();},rotate,commit:storeChoices});
 detail.addEventListener('click', () => {

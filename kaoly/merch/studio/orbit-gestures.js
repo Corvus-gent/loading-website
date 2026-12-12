@@ -1,28 +1,34 @@
+import {scrollReveal} from './scroll-reveal.js';
+
 // The same gestures drive the photo stage and the shop gallery. Vertical touch
 // movement stays with the page; the viewer captures only a horizontal drag.
 export function orbitGestures(stage,{activate,deactivate,rotate,commit=()=>{}}) {
   let drag, timer, pinned=false;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const control=e=>e.target.closest('label,input,button,a');
-  const reset=()=>{clearTimeout(timer);pinned=false;deactivate();};
-  const engage=()=>{pinned=true;activate();};
+  const engage=()=>{pinned=true;return activate();};
+  const scrollEntry=stage.hasAttribute('data-scroll-reveal');
+  const stopReveal=scrollEntry?scrollReveal(stage,engage,rotate,()=>pinned):()=>{};
+  const reset=()=>{clearTimeout(timer);stopReveal();pinned=false;deactivate();};
   stage.tabIndex=0;
   stage.addEventListener('pointerenter',e=>{
-    if(e.pointerType==='mouse'&&!reduced.matches)timer=setTimeout(activate,130);
+    if(!scrollEntry&&e.pointerType==='mouse'&&!reduced.matches)timer=setTimeout(activate,130);
   });
   stage.addEventListener('pointerleave',e=>{
     clearTimeout(timer);
-    if(!pinned&&!drag&&!e.relatedTarget?.closest?.('.actions'))reset();
+    if(!scrollEntry&&!pinned&&!drag&&!e.relatedTarget?.closest?.('.actions'))reset();
   });
   stage.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey||control(e))return;
+    if(e.ctrlKey||e.metaKey||control(e)||scrollEntry&&(!pinned||Math.abs(e.deltaY)>=Math.abs(e.deltaX)))return;
+    stopReveal();
     engage();
     const scale=e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1;
     const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     rotate(Math.max(-100,Math.min(100,delta*scale))*.005);
   },{passive:true});
   stage.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||control(e))return;
+    if(!e.isPrimary||e.button!==0||control(e)||(scrollEntry&&!pinned))return;
+    stopReveal();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
   });
   stage.addEventListener('pointermove',e=>{
@@ -47,7 +53,7 @@ export function orbitGestures(stage,{activate,deactivate,rotate,commit=()=>{}}) 
     if(e.target!==stage)return;
     if(e.key==='Escape'){reset();return;}
     if(!['ArrowLeft','ArrowRight','Enter',' '].includes(e.key))return;
-    e.preventDefault();engage();
+    e.preventDefault();stopReveal();engage();
     if(e.key.startsWith('Arrow'))rotate(e.key==='ArrowLeft'?-.18:.18);
     commit();
   });

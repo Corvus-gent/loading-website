@@ -82,7 +82,7 @@ export async function fittingRoom(root, studioPack) {
 .photos{--atlas:url(data:image/webp;base64,${atlases[which].toString('base64')})}</style></head>
 <body data-edition="${edition}" data-default-side="${firstSide}">${header(page(slug,fr))}<main>
 <div class="heading"><h1>${solo?`${hoodie} <em>${titles[idx]}.</em>`:title}</h1>${solo?`<p>${descriptions[idx]}</p>`:''}</div>${switches}
-<section class="stage" aria-label="${t('Cabine d’essayage','Fitting room')}"><div class="photos">${figures}</div><canvas hidden aria-hidden="true" aria-label="${t('Tourner avec les flèches du clavier','Rotate with the arrow keys')}"></canvas></section>
+<section class="stage"${edition==='studio'?' data-scroll-reveal':''} aria-label="${t('Cabine d’essayage','Fitting room')}"><div class="photos">${figures}</div><canvas hidden aria-hidden="true" aria-label="${t('Tourner avec les flèches du clavier','Rotate with the arrow keys')}"></canvas></section>
 <div class="tools"><fieldset class="angles"><legend>Angle</legend>${radio('side','back',t('Dos','Back'),firstSide==='back')}${radio('side','front',t('Face','Front'),firstSide==='front')}</fieldset>
 <div class="actions"><button id="detail" hidden aria-pressed="false">${t('Détail','Detail')}</button></div></div>
 <p role="status" id="status"></p><footer><div>${footer}</div><a href="${prefix}">${t('Toutes les variantes','All variants')} ↗</a></footer>
