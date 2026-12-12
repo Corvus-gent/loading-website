@@ -21,12 +21,15 @@ for (const section of document.querySelectorAll('section:has(button[data-file])'
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(artwork.href);
-      copy.textContent = (fr?'Lien copié':'Link copied');
+      copy.textContent = (fr?'Lien copié ✓':'Link copied ✓');
+      document.querySelector('#status').textContent=copy.textContent;
     } catch {
       window.prompt((fr?'Copier le lien du motif':'Copy artwork link'), artwork.href);
     }
   };
-  section.append(copy);
+  const actions=section.querySelector('.share');
+  actions.append(copy);
+  actions.hidden=false;
 }
 async function attachment(url,name,type) {
   const res=await fetch(library.url(url.slice('/merch/'.length)));
