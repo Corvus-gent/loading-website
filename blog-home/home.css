@@ -1,18 +1,14 @@
 .intro {padding: clamp(24px, 4vw, 48px) 0 0; text-align: center}
 .intro .desk {display: inline-flex; align-items: center; gap: .7rem; margin-bottom: 14px}
-.intro .desk span {width: 28px; height: 2px; background: var(--red)}
 .intro h2 {font-size: clamp(42px, 5.4vw, 72px); line-height: .98}
 .intro .standfirst {margin: 18px auto 0}
 
 .web {display: block; width: 100%; max-width: 880px; height: auto; margin: 8px auto 0; overflow: visible}
 .web .threads {fill: none; stroke: var(--line); stroke-width: 1.1; stroke-linecap: round}
 .web a {text-decoration: none}
-.web a circle {fill: var(--paper); stroke: var(--red); stroke-width: 2.5; transition: fill .15s}
 .web a text {fill: var(--ink); font: 700 19px Arial, Helvetica, sans-serif; letter-spacing: .1em}
-.web a:hover circle, .web a:focus-visible circle {fill: var(--red)}
 .web a:hover text, .web a:focus-visible text {fill: var(--red)}
 .web a:focus-visible {outline: none}
-.web .hub circle {fill: var(--red)}
 .web .hub rect {fill: var(--paper); stroke: var(--ink); stroke-width: 1.2}
 .web .hub text {font: 400 25px "Gazette Blackletter", Georgia, serif; letter-spacing: -.01em}
 
@@ -45,3 +41,37 @@
 @media print {
   .web a text {fill: black}
 }
+
+/* Christmas edition: delete this block after 6 January */
+.paper {position: relative; z-index: 1}
+.intro .holly {width: 30px; height: 15px}
+.holly path {fill: #2f5a3c}
+.holly circle {fill: var(--red)}
+.web a circle {stroke: none; transform-box: fill-box; transform-origin: center; transition: transform .2s}
+.web .b0 circle {fill: var(--red)}
+.web .b1 circle {fill: #2f5a3c}
+.web .b2 circle {fill: #b8892b}
+.web a circle.shine {fill: #fff; opacity: .75}
+.web a .cap {fill: #8a8378}
+.web a:hover circle, .web a:focus-visible circle {transform: scale(1.2)}
+.web .hub .star {fill: #c9962e; stroke: #8f6a1d; stroke-width: 1; stroke-linejoin: round}
+.snow {position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0}
+.snow i {position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #c4bcad; opacity: .6; animation: snowfall 19s linear infinite}
+.snow i:nth-child(1) {left: 4%; animation-delay: -2s}
+.snow i:nth-child(2) {left: 11%; width: 4px; height: 4px; animation-duration: 23s; animation-delay: -15s}
+.snow i:nth-child(3) {left: 19%; animation-duration: 16s; animation-delay: -7s}
+.snow i:nth-child(4) {left: 26%; width: 5px; height: 5px; animation-delay: -12s}
+.snow i:nth-child(5) {left: 34%; width: 4px; height: 4px; animation-duration: 25s; animation-delay: -3s}
+.snow i:nth-child(6) {left: 42%; animation-duration: 21s; animation-delay: -18s}
+.snow i:nth-child(7) {left: 50%; width: 5px; height: 5px; animation-delay: -9s}
+.snow i:nth-child(8) {left: 57%; animation-duration: 17s; animation-delay: -14s}
+.snow i:nth-child(9) {left: 64%; width: 4px; height: 4px; animation-duration: 24s; animation-delay: -5s}
+.snow i:nth-child(10) {left: 71%; animation-delay: -16s}
+.snow i:nth-child(11) {left: 78%; width: 5px; height: 5px; animation-duration: 22s; animation-delay: -1s}
+.snow i:nth-child(12) {left: 85%; animation-duration: 18s; animation-delay: -11s}
+.snow i:nth-child(13) {left: 91%; width: 4px; height: 4px; animation-duration: 26s; animation-delay: -20s}
+.snow i:nth-child(14) {left: 97%; animation-delay: -6s}
+.snow i:nth-child(even) {--drift: -24px}
+@keyframes snowfall {to {transform: translate3d(var(--drift, 24px), 105vh, 0)}}
+@media (prefers-reduced-motion: reduce) {.snow {display: none}}
+@media print {.snow {display: none}}
