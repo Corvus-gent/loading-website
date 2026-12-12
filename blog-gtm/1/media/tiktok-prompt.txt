@@ -1,0 +1,20 @@
+# Compound prompt · TikTok
+
+Open the project in this folder. Edit the existing scene `tiktok`. The opening is a tight crop of the orange figure and the film runs 19 seconds. My tone is first person, dry and specific. The joke is how seriously I tested a tiny detail.
+
+## Make the challenger
+
+The delivered MP4 uses Hook B. In the project’s format menu, open Experiment → Hook and switch it to A. The same control is the `hook` constant at the top of `index.tsx`. Change only that value. Both lines are already typeset.
+
+- Hook A — “48 versions of this little orange guy.”
+- Hook B — “Why is this guy falling off my shoulder?”
+
+Keep the first image, its crop and the opening’s 2.5-second duration fixed. From 2.5 seconds onward the two cuts should match frame for frame. Keep the closing joke and the same silent soundtrack. Export the challenger as `kaoly-tiktok-a.mp4`, 1080 × 1920, H.264, 30 fps, SDR. Keep the delivered version for comparison.
+
+## Check the edit
+
+Run the scene check. Capture 1 second and 6 seconds from each version. The headline should differ in the first pair and the second pair should match. Check the wordmark, captions, three counts and shoulder against the vertical safe area. The measured orbit is in `assets/cluster-orbit.mp4`. Its three groups contain 42, 1 and 5 exports. The full study contains 48 exports and 38 distinct signals. Gabriel chose the final slipping pose by eye.
+
+## What to learn
+
+Does asking why the figure is slipping hold attention better than leading with the number of versions? Compare A and B on TikTok. Use viewer retention at 3 seconds as the primary measure when available. Record starts, measurement window and completion rate for context. Use the same cover, caption, audience settings and placement for both variants. A randomized audience split supports an A/B conclusion. Separate organic posts provide a directional comparison. Leave the audience result open until both have observations.
