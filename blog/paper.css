@@ -59,6 +59,7 @@ h2 em {font: italic 500 1.03em/.98 Georgia, serif; letter-spacing: -.05em}
 .read {display: inline-flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--red); padding: 3px 0; color: var(--red); text-decoration: none; letter-spacing: .07em}
 .read:hover {color: var(--ink); border-color: currentColor}
 .read span {font-size: 1rem; line-height: 1}
+.read + .read {margin-left: 22px}
 .engraving {align-self: center}
 .engraving img {display: block; width: 100%; height: auto; mix-blend-mode: multiply}
 .engraving figcaption {display: flex; align-items: baseline; gap: 9px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); font: italic .82rem/1.35 Georgia, serif}
