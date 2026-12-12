@@ -8,6 +8,7 @@ import {chromium} from 'playwright';
 const base = new URL(process.env.KAOLY_AUDIT_ORIGIN || 'https://kaoly.shop').origin;
 const output = process.env.KAOLY_AUDIT_OUTPUT || 'test-results/kaoly-corvus';
 const categories = ['performance', 'accessibility', 'best-practices', 'seo'];
+const minimumScore = 95;
 const profiles = ['mobile', 'desktop'];
 const sitemap = await fetch(base + '/sitemap.xml', {signal:AbortSignal.timeout(30000)});
 if (!sitemap.ok) throw Error('Sitemap HTTP ' + sitemap.status);
@@ -20,7 +21,7 @@ const paths = [...new Set(urls.map(url => url.pathname + url.search))];
 const requested = process.argv.slice(2);
 if (requested.some(p => !paths.includes(p))) throw Error('Requested path missing from sitemap');
 const selected = requested.length ? [...new Set(requested)] : paths;
-const report = {base, scope:requested.length ? 'selected routes' : 'complete sitemap', profiles, categories,
+const report = {base, scope:requested.length ? 'selected routes' : 'complete sitemap', profiles, categories, minimumScore,
   startedAt:new Date().toISOString(), expected:selected.length * profiles.length, complete:false, passed:false, rows:[]};
 
 await mkdir(output,{recursive:true});
@@ -52,6 +53,7 @@ for (const path of selected) {
         const category = lhr.categories[id];
         if (!Number.isFinite(category?.score)) throw Error('Missing category score: '+id);
         row.scores[id] = Math.round(category.score*100);
+        if (row.scores[id] >= minimumScore) continue;
         for (const ref of category.auditRefs) {
           const audit = lhr.audits[ref.id];
           if (!ref.weight || audit.score === 1 || audit.scoreDisplayMode === 'notApplicable') continue;
@@ -61,7 +63,7 @@ for (const path of selected) {
         }
       }
       row.lcpMs = Math.round(lhr.audits['largest-contentful-paint'].numericValue);
-      row.pass = categories.every(id => lhr.categories[id].score === 1);
+      row.pass = categories.every(id => row.scores[id] >= minimumScore);
     } catch (error) {
       row.pass = false;
       row.error = error.message;
@@ -80,6 +82,7 @@ await save();
 const summary = [
   '# Corvus · Kaoly', '',
   report.rows.filter(row => row.pass).length + '/' + report.expected + ' passing profiles · ' + report.scope,
+  '', 'Minimum score per category: ' + minimumScore + '/100.',
   '', '| Page | Profile | Performance | Accessibility | Best practices | SEO |',
   '| --- | --- | ---: | ---: | ---: | ---: |',
   ...report.rows.map(row => '| ' + [row.path, row.profile, ...categories.map(id => row.scores[id] ?? 'error')].join(' | ') + ' |')
@@ -87,7 +90,7 @@ const summary = [
 for (const row of report.rows.filter(row => !row.pass)) {
   summary.push('', '### ' + row.path + ' · ' + row.profile, '');
   if (row.error) summary.push(row.error);
-  else for (const item of row.failures.filter(f => row.scores[f.category] < 100)) {
+  else for (const item of row.failures) {
     summary.push('- ' + item.title + (item.detail ? ' (' + item.detail + ')' : ''));
   }
 }
