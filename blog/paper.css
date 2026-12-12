@@ -1,0 +1,110 @@
+@font-face {
+  font-family: Gazette Blackletter;
+  src: url("/blog/assets/masthead.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Bodoni Moda;
+  src: url("/kaoly/invite/assets/fonts/bodoni-moda-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --paper: #f7f3e8;
+  --ink: #211e19;
+  --red: #94391f;
+  --line: #938b7f;
+  --display: "Bodoni Moda", Georgia, serif;
+  font: 100%/1.5 Georgia, "Times New Roman", serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* {box-sizing: border-box}
+body, figure, h1, h2, p {margin: 0}
+a {color: inherit; text-underline-offset: .2em}
+a:hover {color: var(--red)}
+a:focus-visible {outline: 2px solid var(--red); outline-offset: 4px}
+.skip {position: absolute; left: 1rem; top: -5rem; padding: .5rem; background: var(--paper); z-index: 1}
+.skip:focus {top: .5rem}
+.paper {max-width: 80rem; margin: auto; padding: 0 clamp(16px, 5vw, 80px) 2rem}
+.utility, .folio, .desk, .read, footer a {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: .71rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.utility, .folio, footer {display: flex; justify-content: space-between; align-items: baseline; gap: .75rem}
+.utility {padding: 20px 0 11px; border-bottom: 1px solid var(--ink); letter-spacing: .07em}
+.utility a, .lead h2 a, .columns h2 a {text-decoration: none}
+h1 {
+  font: 400 clamp(36px, 10.1vw, 140px)/1.07 "Gazette Blackletter", Georgia, serif;
+  text-align: center;
+  padding: .19em 0 .11em;
+  letter-spacing: -.037em;
+}
+.folio {border-top: 4px double var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0; font-size: .65rem}
+.place {letter-spacing: .2em}
+.lead {display: grid; grid-template-columns: 1fr 1.03fr; gap: 2.5rem; align-items: center; padding: clamp(24px, 4vw, 55px) 0}
+.desk {color: var(--red); font-size: .67rem; letter-spacing: .17em}
+.lead .desk {display: flex; align-items: center; gap: .7rem; margin-bottom: 15px}
+.lead .desk span {width: 28px; height: 2px; background: var(--red)}
+h2 {font: 600 2.15rem/1.06 var(--display); letter-spacing: -.045em; text-wrap: balance}
+h2 em {font: italic 500 1.03em/.98 Georgia, serif; letter-spacing: -.05em}
+.lead h2 {font-size: clamp(50px, 5.85vw, 82px); line-height: .98}
+.standfirst {font-size: clamp(1.14rem, 1.65vw, 1.45rem); line-height: 1.35; max-width: 36ch; margin-top: 22px}
+.byline {margin: 16px 0 20px; font-size: .84rem; font-style: italic}
+.byline a {font-style: normal; font-weight: bold; text-decoration: none}
+.read {display: inline-flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--red); padding: 3px 0; color: var(--red); text-decoration: none; letter-spacing: .07em}
+.read:hover {color: var(--ink); border-color: currentColor}
+.read span {font-size: 1rem; line-height: 1}
+.engraving {align-self: center}
+.engraving img {display: block; width: 100%; height: auto; mix-blend-mode: multiply}
+.engraving figcaption {display: flex; align-items: baseline; gap: 9px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); font: italic .82rem/1.35 Georgia, serif}
+.engraving figcaption span {font: bold .62rem Arial, sans-serif; color: var(--red); letter-spacing: .12em; text-transform: uppercase}
+.columns {display: grid; grid-template-columns: 1.08fr 1fr .82fr; border-top: 4px double var(--ink); padding: 23px 0 29px}
+.columns > * {min-width: 0; padding: 0 clamp(14px, 2vw, 30px)}
+.columns > :first-child {padding-left: 0}
+.columns > :last-child {padding-right: 0}
+.columns > * + * {border-left: 1px solid var(--line)}
+.columns h2 {margin-top: 10px; font-size: clamp(26px, 2.45vw, 36px)}
+.columns p:not(.desk) {font-size: 1.03rem; line-height: 1.45; margin-top: 12px}
+.columns .read {margin-top: 15px}
+.field-photo {margin-top: 15px; width: 100%; height: auto; display: block; filter: grayscale(1); mix-blend-mode: multiply}
+.proofs {margin-top: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px}
+.proofs img {width: 100%; height: auto; display: block}
+.press-note .last-line {font-style: italic}
+footer {padding: 12px 0; border-top: 2px solid var(--ink)}
+footer span {font-family: "Gazette Blackletter", Georgia, serif; font-size: 1.7rem}
+footer a {font-size: .64rem}
+@media (max-width: 800px) {
+  .lead {gap: 1.15rem}
+  .columns {grid-template-columns: 1fr 1fr}
+  .columns > :nth-child(2) {padding-right: 0}
+  .columns > .press-note {grid-column: 1 / -1; margin-top: 20px; padding: 18px 0 0; border: 0; border-top: 1px solid var(--line)}
+  .press-note br {display: none}
+}
+@media (max-width: 640px) {
+  .utility {font-size: .6rem; padding: 13px 0 9px}
+  .folio {font-size: .58rem; letter-spacing: .045em}
+  .place {display: none}
+  h1 {font-size: clamp(35px, 10.8vw, 69px); padding: .28em 0 .17em}
+  .lead, .columns {display: block}
+  .lead {padding: 24px 0 20px}
+  .lead h2 {font-size: clamp(47px, 11vw, 66px)}
+  .standfirst {margin-top: 14px}
+  .byline {margin: 12px 0 10px}
+  .engraving {margin: 14px auto 0; max-width: 440px}
+  .columns {padding: 0}
+  .columns > *, .columns > .press-note {padding: 20px 0; margin: 0; border: 0}
+  .columns > * + * {border-top: 1px solid var(--line)}
+  .columns h2 {font-size: 2rem; text-wrap: initial}
+  .proofs {max-width: 320px}
+}
+@media print {
+  :root {background: white; color: black}
+  .utility, .read, footer a {display: none}
+  .paper {max-width: none; padding: 0}
+  figure, .columns article, .press-note {break-inside: avoid}
+}

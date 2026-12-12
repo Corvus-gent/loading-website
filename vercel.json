@@ -489,6 +489,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/blog", "destination": "/blog/index.html"},
+    {"source": "/blog/", "destination": "/blog/index.html"},
     {"source": "/blog-gtm/1", "destination": "/blog-gtm/1/index.html"},
     {"source": "/blog-gtm/1/notes", "destination": "/blog-gtm/1/notes/index.html"},
     {"source": "/kaoly/preview", "destination": "/kaoly/preview/index.html"},
