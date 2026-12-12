@@ -1,10 +1,12 @@
-import {garmentSVG} from './art.js';
-const $=id=>document.getElementById(id),config=await fetch('config.json').then(r=>r.json());
-const api=new URL(config.apiBase,new URL(config.baseUrl,document.baseURI));
+import {assets} from '../assets.js';
+const library=await assets();
+
+const $=id=>document.getElementById(id),config=await library.json('shop/config.json');
+const api=new URL(config.apiBase,location.origin);
 const form=$('reserve'),fields=form.elements;
 const copy={
- en:{lead:'Reserve your numbered Paris hack tee. Choose your size and how to receive it.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'Numbered 001–100 · white tee',stickers:'Six die-cut designs · one sheet',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},
- fr:{lead:'Réserve ton t-shirt numéroté du hack parisien. Choisis ta taille et ton mode de retrait.',stockLabel:'Stock en direct',stockInfo:'',formTitle:'Réserve ton article',productLabel:'Article',sizeLabel:'Taille',nameLabel:'Nom',emailLabel:'E-mail',pickupLabel:'Livraison',gdpr:'Ces informations servent à gérer ta réservation et la livraison.',privacy:'Confidentialité',submit:'Réserver',paris:'Retrait au hack à Paris',eu:'Livraison dans l’UE',left:'restants',offline:'Stock indisponible. Réessaie bientôt.',done:'Réservation confirmée',full:'Épuisé',limit:'Trop de tentatives. Réessaie plus tard.',failed:'Réservation non confirmée. Réessaie avec les mêmes informations.',tee:'Numéroté de 001 à 100 · t-shirt blanc',stickers:'Six motifs découpés · une planche',socks:'Rayures Wada Décembre · taille unique',cap:'Écusson brodé · taille unique',choose:'Choisir'}
+ en:{lead:'Small chest signature. Cobalt lettering across the back.',stockLabel:'Live inventory',stockInfo:'',formTitle:'Reserve your item',productLabel:'Item',sizeLabel:'Size',nameLabel:'Name',emailLabel:'Email',pickupLabel:'Delivery',gdpr:'We use these details to manage your reservation and arrange delivery.',privacy:'Privacy',submit:'Reserve',paris:'Pick up at the Paris hack',eu:'EU shipping',left:'left',offline:'Inventory unavailable. Try again shortly.',done:'Reservation confirmed',full:'Sold out',limit:'Too many attempts. Try again later.',failed:'Reservation could not be confirmed. Retry with the same details.',tee:'White tee · cobalt print',stickers:'Six die-cut designs · one sheet',socks:'Wada December stripes · one size',cap:'Embroidered patch · one size',choose:'Select'},
+ fr:{lead:'Une signature sur la poitrine. Un lettrage bleu cobalt dans le dos.',stockLabel:'Stock en direct',stockInfo:'',formTitle:'Réserve ton article',productLabel:'Article',sizeLabel:'Taille',nameLabel:'Nom',emailLabel:'E-mail',pickupLabel:'Livraison',gdpr:'Ces informations servent à gérer ta réservation et la livraison.',privacy:'Confidentialité',submit:'Réserver',paris:'Retrait au hack à Paris',eu:'Livraison dans l’UE',left:'restants',offline:'Stock indisponible. Réessaie bientôt.',done:'Réservation confirmée',full:'Épuisé',limit:'Trop de tentatives. Réessaie plus tard.',failed:'Réservation non confirmée. Réessaie avec les mêmes informations.',tee:'T-shirt blanc · imprimé cobalt',stickers:'Six motifs découpés · une planche',socks:'Rayures Wada Décembre · taille unique',cap:'Écusson brodé · taille unique',choose:'Choisir'}
 };
 let lang=navigator.language.toLowerCase().startsWith('fr')?'fr':'en',stock=null,busy=false;
 const products=config.products.filter(p=>config.flags[p.id]!==false);
@@ -14,7 +16,7 @@ const variant=/^[AB]$/.test(cookie('km_ab'))?cookie('km_ab'):persist('km_ab',cry
 const visitor=/^[a-f0-9-]{36}$/.test(cookie('km_vid'))?cookie('km_vid'):persist('km_vid',crypto.randomUUID());
 const post=body=>fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,variant,visitor})});
 for(const [k,v] of Object.entries(config.colors))document.documentElement.style.setProperty('--'+k,v);
-$('logo').src=config.logo;$('credit').textContent=config.credit;$('event').textContent=config.event;
+$('logo').src=library.url('shop/'+config.logo);$('credit').textContent=config.credit;$('event').textContent=config.event;
 function updateStock(){
  const product=products.find(p=>p.id===fields.product.value),left=stock?.[product.id];
  $('stock').textContent=(left==null?'—':String(left).padStart(3,'0'))+'/'+product.stock+' '+copy[lang].left;
@@ -39,8 +41,8 @@ function render(){
  fields.pickup.replaceChildren(new Option(t.paris,'paris'),new Option(t.eu,'eu'));if(mode)fields.pickup.value=mode;
  $('products').replaceChildren(...products.map(p=>{
    const el=document.createElement('article'),well=document.createElement('div');well.className='well';
-   if(p.id==='tee')well.innerHTML=garmentSVG('drop',config.palettes[variant]);
-   else if(p.asset){const img=new Image();img.src=p.asset;img.alt=p.name[lang];well.append(img)}
+   if(p.id==='tee'){const img=new Image();img.src=library.url('designs/long-way-back.webp');img.alt=p.name[lang];well.append(img)}
+   else if(p.asset){const img=new Image();img.src=library.url('shop/'+p.asset);img.alt=p.name[lang];well.append(img)}
    const h=document.createElement('h3'),desc=document.createElement('p'),btn=document.createElement('button');h.textContent=p.name[lang];desc.textContent=t[p.id];btn.textContent=t.choose+' · '+p.name[lang];
    btn.onclick=()=>{fields.product.value=p.id;selectProduct();form.scrollIntoView();fields.product.focus()};
    el.append(well,h,desc,btn);return el;

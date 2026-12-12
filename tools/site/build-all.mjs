@@ -39,3 +39,5 @@ execFileSync("node", ["app/raygifts/build.mjs"], {stdio:'inherit'});
 execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});
 
 execFileSync("node", ["tools/site/cache-kaoly-invite.mjs"], {stdio:"inherit"});
+
+execFileSync("node", ["tools/site/pack-kaoly-merch.mjs"], {stdio:"inherit"});

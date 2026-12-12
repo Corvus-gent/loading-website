@@ -5,7 +5,7 @@ import {basename,dirname,extname,join,relative,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../../kaoly/invite/",import.meta.url));
 const dir=join(root,"immutable");mkdirSync(dir,{recursive:true});
-const prefix="/kaoly/invite/", cache=new Map();
+const prefix="/invite/", cache=new Map();
 function rewrite(body,parent) {
   return body.replace(/(["'])([^"'\n]+?\.(?:css|js|woff2|gif|webp))\1/g,(whole,q,ref)=>{
     if(ref.startsWith(prefix+"immutable/")) return whole;

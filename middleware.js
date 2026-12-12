@@ -8,7 +8,14 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/:path*", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+
+// Other hosts previously skipped these static and API paths in Vercel's matcher.
+function skipSharedMiddleware(path) {
+  if (/^\/(?:the6cube|project-cto|api\/_(?:openrisk|court|leads))(?:\/|$)/.test(path) ||
+      path === '/data/warm-contacts.json') return false;
+  return /^\/(?:api|js|img|cv|papers)\//.test(path) || /\.(?:css|js|png|jpg|svg|pdf|json|ico)$/.test(path);
+}
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -38,6 +45,56 @@ export default function middleware(request) {
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }
+  const kaolyHost = url.hostname === 'kaoly.corvus.gent';
+  if ((kaolyHost || ['corvus.gent', 'www.corvus.gent'].includes(url.hostname)) &&
+      /^\/kaoly(?:\/|$)/.test(url.pathname)) {
+    url.host = 'kaoly.corvus.gent';
+    url.pathname = url.pathname.slice('/kaoly'.length) || '/';
+    return Response.redirect(url, 308);
+  }
+  if (kaolyHost) {
+    const path = url.pathname.replace(/\/$/, '') || '/';
+    const aliases = new Map([
+      ['/hoodie', '/merch/review/navy-stripe'], ['/shop', '/merch/shop'], ['/m', '/merch'],
+      ['/merch/design', '/merch/designs'], ['/merch/d', '/merch/designs'],
+      ['/d', '/merch/designs'], ['/designs', '/merch/designs'],
+    ]);
+    if (aliases.has(path)) {
+      url.pathname = aliases.get(path);
+      return Response.redirect(url, 308);
+    }
+    if (path === '/' || /^\/(?:_next\/static|landing)\//.test(path) ||
+        ['/icon.svg', '/apple-icon.png'].includes(path)) {
+      if (!['GET', 'HEAD'].includes(request.method)) {
+        return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
+      }
+      const source = new URL('https://kaoly.fr');
+      source.pathname = url.pathname;
+      source.search = path === '/' ? '' : url.search;
+      return fetch(source, {method: request.method}).then(upstream => {
+        const headers = new Headers();
+        for (const key of ['content-type', 'cache-control', 'etag', 'last-modified']) {
+          if (upstream.headers.has(key)) headers.set(key, upstream.headers.get(key));
+        }
+        return new Response(upstream.body, {status: upstream.status, headers});
+      });
+    }
+    if (/^\/(?:en|blog|mentions-legales|reponses)(?:\/|$)/.test(path)) {
+      url.host = 'kaoly.fr';
+      return Response.redirect(url, 307);
+    }
+    if (url.pathname === '/sitemap.xml') {
+      url.pathname = '/kaoly/sitemap.xml';
+      return rewrite(url);
+    }
+    if (/^\/api(?:\/|$)/.test(url.pathname)) return skipSharedMiddleware(url.pathname) ? next() : routeRequest(request, url);
+    if (/^\/(?:js|css|img|public|vendor)(?:\/|$)/.test(url.pathname) ||
+        /^\/[^/]+\.[^/]+$/.test(url.pathname)) return next();
+    const page = /^\/(?:merch(?:\/(?:shop|designs|review\/navy-stripe))?|preview|invite\/(?:approved|view))\/?$/.test(url.pathname);
+    url.pathname = '/kaoly' + (page ? url.pathname.replace(/\/$/, '') + '/index.html' : url.pathname);
+    return rewrite(url);
+  }
+  if (skipSharedMiddleware(url.pathname)) return next();
   const invite = channelInvite(url);
   if (invite) return Response.redirect(invite, 307);
   if (url.pathname.startsWith('/lend-api/')) {

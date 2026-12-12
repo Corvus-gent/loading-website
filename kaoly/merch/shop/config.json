@@ -1,16 +1,16 @@
 {
   "brand": "Kaoly",
   "credit": "Kaoly × Corvus",
-  "event": "KAOLY · PARIS 2026",
+  "event": "Kaoly Studio",
   "currency": "EUR",
-  "baseUrl": "./",
+  "baseUrl": "https://kaoly.corvus.gent/merch/shop",
   "apiBase": "/api/kaoly-merch",
-  "privacyUrl": "/privacy",
+  "privacyUrl": "https://corvus.gent/privacy",
   "logo": "mark.svg",
   "colors": {
-    "bg": "#171719",
-    "fg": "#FBFAF6",
-    "accent": "#FC762F"
+    "bg": "#f8f6f0",
+    "fg": "#21201d",
+    "accent": "#203fa4"
   },
   "flags": {
     "cap": false,
@@ -49,8 +49,8 @@
     {
       "id": "tee",
       "name": {
-        "en": "Drop #1 tee",
-        "fr": "T-shirt Drop #1"
+        "en": "Long Way Home tee",
+        "fr": "T-shirt Long Way Home"
       },
       "stock": 100,
       "asset": null,
