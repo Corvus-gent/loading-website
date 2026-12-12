@@ -66,6 +66,7 @@ output/
 
 !tools/site/kaoly-storefront.mjs
 !tools/site/kaoly-asset-library.mjs
+!tools/site/kaoly-public-shop.mjs
 
 !tools/kaoly
 tools/kaoly/*
