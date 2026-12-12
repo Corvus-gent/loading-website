@@ -8,6 +8,7 @@ const stage = document.querySelector('.stage');
 const enter = document.querySelector('#enter');
 const detail = document.querySelector('#detail');
 const status = document.querySelector('#status');
+const fixedEdition = document.body.dataset.edition;
 const language = document.querySelector('#language');
 const query = new URLSearchParams(location.search);
 const state = {yaw:Math.PI, pitch:.09, zoom:1, soft:true, wire:false, light:-.57,
@@ -18,7 +19,7 @@ function choice(name) {
 }
 function storeChoices() {
   const url = new URL(location.href);
-  for (const [name, defaultValue] of [['edition','both'],['side','back']]) {
+  for (const [name, defaultValue] of [['edition','both'],['side',document.body.dataset.defaultSide]]) {
     const value = choice(name);
     if (!value || value === defaultValue) url.searchParams.delete(name);
     else url.searchParams.set(name,value);
@@ -44,8 +45,8 @@ function schedule() {
   frame = requestAnimationFrame(() => {
     frame = 0;
     if (!live || !visible || document.hidden) return;
-    const edition = choice('edition');
-    engine3d.draw(state,edition === 'both' ? models : [models[edition === 'studio' ? 0 : 1]]);
+    const edition = choice('edition') || fixedEdition;
+    engine3d.draw(state,edition === 'both' ? Object.values(models) : [models[edition]]);
   });
 }
 function photos(message='') {
@@ -73,7 +74,8 @@ enter.addEventListener('click', async () => {
       // A missing pack must fall back to the photos without fetching individual assets.
       const variants = JSON.parse(new TextDecoder().decode(library.windowFor('models.json')));
       engine3d = engine(canvas,gl,library);
-      models = await Promise.all(variants.map(v => engine3d.prepare(v)));
+      const chosen = ['studio','hack'].flatMap((key,i) => fixedEdition === 'both' || key === fixedEdition ? [[key,variants[i]]] : []);
+      models = Object.fromEntries(await Promise.all(chosen.map(async ([key,v]) => [key,await engine3d.prepare(v)])));
     }
     if (lost) return;
     live = true;

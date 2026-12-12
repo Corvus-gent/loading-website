@@ -14,7 +14,7 @@ async function collect(dir = '') {
   for (const name of (await readdir(join(root, dir), {withFileTypes:true})).sort((a,b)=>a.name < b.name ? -1 : 1)) {
     const key = dir + name.name;
     if (name.isDirectory()) {
-      if (!['immutable','mock','ladder','ab','review'].includes(key)) await collect(key + '/');
+      if (!['immutable','mock','ladder','ab','review','objets'].includes(key)) await collect(key + '/');
     } else if (name.isFile() && (types[extname(key)] || key.startsWith('library/'))) {
       const bytes = await readFile(join(root, key));
       index[key] = [offset, bytes.length, types[extname(key)] || 'application/octet-stream'];
