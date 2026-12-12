@@ -147,6 +147,9 @@ jobs:
         env:
           KAOLY_WHEEL_URL: ${{ secrets.KAOLY_WHEEL_URL }}
       - run: npx playwright install --with-deps chromium
+      - name: Test studio edition links and gestures
+        if: needs.changes.outputs.merch_pages == 'true'
+        run: node tools/kaoly/fitting-smoke.mjs
       - run: node tests/kaoly-store-browser.mjs
         env:
           KAOLY_TEST_REDIS_URL: redis://127.0.0.1:16380/4

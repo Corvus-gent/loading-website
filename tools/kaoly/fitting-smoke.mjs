@@ -10,6 +10,8 @@ const root = new URL('../../kaoly/', import.meta.url);
 const server = createServer(async (req,res) => {
   try {
     let path = new URL(req.url,'http://localhost').pathname;
+    if (path === '/3d') path = '/merch/studio/index.html';
+    if (path === '/en/3d') path = '/merch/studio/en.html';
     if (path.endsWith('/')) path += 'index.html';
     const file = new URL('.'+path,root);
     if (!file.href.startsWith(root.href)) throw Error('Outside fixture');
@@ -26,6 +28,22 @@ try {
     args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
   });
   const errors = [];
+  const shared = await browser.newPage();
+  const failed = [];
+  shared.on('response', r => { if (r.request().isNavigationRequest() && r.status() >= 400) failed.push(r.url()); });
+  for (const [prefix, lang] of [['', 'fr'], ['/en', 'en']]) {
+    for (const [edition, side] of [['studio', 'back'], ['hack', 'front'], ['both', 'front']]) {
+      await shared.goto(origin + prefix + '/3d?edition=' + edition + '&side=' + side + '&utm_source=tom#photo');
+      await shared.locator('body[data-edition="' + edition + '"]').waitFor();
+      assert.equal(await shared.locator('html').getAttribute('lang'), lang);
+      assert(await shared.locator('input[name=side][value=' + side + ']').isChecked());
+      const url = new URL(shared.url());
+      assert.equal(url.searchParams.get('utm_source'), 'tom');
+      assert.equal(url.hash, '#photo');
+    }
+  }
+  assert.deepEqual(failed, []);
+  await shared.close();
   for (const width of [360,1280]) {
     const page = await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
     const packs = [];

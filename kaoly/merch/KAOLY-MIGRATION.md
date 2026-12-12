@@ -25,7 +25,7 @@ Run `npm ci`, set `KAOLY_WHEEL` to the official local `kaoly-1.2.0-py3-none-any.
 
 The local release check compares 166 HTML and packaged outputs to a clean baseline build at `b3db228f`. Tests exercise the storefront on 360 and 1280 px, 3D interaction and fallback, email drafts, downloads and the binary windows. Both offline garment meshes and the lighter fitting mesh match their previous binary outputs. STL, previews and the uncompressed 3MF entries match the Python reference with identical dependencies. ZIP timestamps may differ.
 
-The offline page commands reproduced all 181 compared HTML, WebP and binary files byte for byte on the reference machine. All 62 A4 files matched after excluding the PDF creation and modification timestamps. The CI basic job regenerates the offline pages when merch sources change and validates their pack references and JavaScript size.
+Before the shared-link correction, all 181 compared offline HTML, WebP and binary files matched the reference build byte for byte. The two fitting-room landing pages now follow the selected edition’s actual link on short and long URLs. The other 179 outputs still match. All 62 A4 files matched after excluding the PDF creation and modification timestamps. The CI basic job regenerates the offline pages when merch sources change and validates their pack references and JavaScript size.
 
 For API fixtures, point `KAOLY_TEST_REDIS_URL` at an empty disposable loopback Redis database and run `node tests/kaoly-reservations.mjs`. For the browser form test use a separate empty database and run `node tests/kaoly-store-browser.mjs` after the build with Playwright Chromium installed. Both exercise the real handler with synthetic records. No live payment or reservation is required.
 
