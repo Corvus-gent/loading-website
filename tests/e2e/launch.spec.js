@@ -100,6 +100,8 @@ test('lantern reveals Diogenes and the door, and Wing offers a hint', async ({pa
 test('entering sets the realm cookie and opens the ring home', async ({page}) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
+  await expect(page.locator('.site-skip-link')).toBeFocused();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(door(page)).toBeFocused();
   await page.keyboard.press('Enter');
@@ -171,6 +173,8 @@ test('Legion presents its four backer doors', async ({page}) => {
 
 test('keyboard reaches the lantern, door, room links and home waitlist in order', async ({page}) => {
   await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.site-skip-link')).toBeFocused();
   await page.keyboard.press('Tab');
   await expectFocus(lantern(page));
   await page.keyboard.press('Shift+ArrowRight');
