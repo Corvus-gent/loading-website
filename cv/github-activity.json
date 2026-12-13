@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-11-30T11:54:16+00:00",
+  "asOf": "2026-12-13T16:39:55+00:00",
   "profile": "https://github.com/gabe-maxxing",
   "method": "Non-merge, default-branch authored source-file commits; commit-date grouping; selected public repositories; source additions are gross churn, not unique lines. HTML, JSON, notebooks, lockfiles, dependencies, generated and build output excluded.",
   "periods": {
-    "2026-11": {
-      "commits": 514,
-      "added": 163417,
-      "deleted": 10247,
-      "sourceAdded": 152252,
-      "sourceDeleted": 10225
+    "2026-12": {
+      "commits": 18,
+      "added": 2239,
+      "deleted": 162,
+      "sourceAdded": 2237,
+      "sourceDeleted": 162
     },
     "2026": {
-      "commits": 5,
-      "added": 3896,
-      "deleted": 451,
-      "sourceAdded": 3896,
-      "sourceDeleted": 451
+      "commits": 549,
+      "added": 170315,
+      "deleted": 10994,
+      "sourceAdded": 159149,
+      "sourceDeleted": 10971
     },
     "2025": {
       "commits": 166,
@@ -36,21 +36,21 @@
   "repositories": [
     {
       "repo": "Corvus-gent/loading-website",
-      "ref": "cf5875c20a9fbc1c146de8de1b20eae33c19d57b",
+      "ref": "35bc40d35084ee788fc5f2aaccfa3dfc5f54fcee",
       "periods": {
-        "2026-11": {
-          "commits": 502,
-          "added": 162315,
-          "deleted": 10244,
-          "sourceAdded": 151150,
-          "sourceDeleted": 10222
+        "2026-12": {
+          "commits": 18,
+          "added": 2239,
+          "deleted": 162,
+          "sourceAdded": 2237,
+          "sourceDeleted": 162
         },
         "2026": {
-          "commits": 4,
-          "added": 2463,
-          "deleted": 0,
-          "sourceAdded": 2463,
-          "sourceDeleted": 0
+          "commits": 536,
+          "added": 167780,
+          "deleted": 10540,
+          "sourceAdded": 156614,
+          "sourceDeleted": 10517
         },
         "2025": {
           "commits": 1,
@@ -62,15 +62,15 @@
       }
     },
     {
-      "repo": "Gabriellvl/homebrew-tap",
+      "repo": "gabe-maxxing/homebrew-tap",
       "ref": "011ddbd8c7119dbcf13b47392a5309714d95d82a",
       "periods": {}
     },
     {
-      "repo": "Gabriellvl/stayawake",
+      "repo": "gabe-maxxing/stayawake",
       "ref": "4f1b5d9027ed3a79662e7fa8b9b33cc575c7ae56",
       "periods": {
-        "2026-11": {
+        "2026": {
           "commits": 2,
           "added": 34,
           "deleted": 1,
@@ -80,10 +80,10 @@
       }
     },
     {
-      "repo": "Gabriellvl/Gabriellvl",
-      "ref": "f8f97dcc959155e74ee32a13cf0d374057f9f7af",
+      "repo": "gabe-maxxing/gabe-maxxing",
+      "ref": "4e775db4fa958968678868467e7e35a4fd6ad474",
       "periods": {
-        "2026-11": {
+        "2026": {
           "commits": 8,
           "added": 974,
           "deleted": 2,
@@ -101,7 +101,7 @@
       "repo": "Corvus-gent/hackthefeed",
       "ref": "65269f747804ab91a724cc54051d1619a00996ef",
       "periods": {
-        "2026-11": {
+        "2026": {
           "commits": 1,
           "added": 44,
           "deleted": 0,
@@ -111,7 +111,7 @@
       }
     },
     {
-      "repo": "Gabriellvl/AD3",
+      "repo": "gabe-maxxing/AD3",
       "ref": "dab8aa0baf97f0b1c1fa510996496875ec938eba",
       "periods": {
         "2024": {
@@ -137,10 +137,10 @@
       }
     },
     {
-      "repo": "Gabriellvl/nightjar-mcp",
+      "repo": "gabe-maxxing/nightjar-mcp",
       "ref": "4269bd712392120a9cc6622d1da8ea29380753f2",
       "periods": {
-        "2026-11": {
+        "2026": {
           "commits": 1,
           "added": 50,
           "deleted": 0,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "repo": "Gabriellvl/FlowSOM",
+      "repo": "gabe-maxxing/FlowSOM",
       "ref": "5f42b72ad0df68891f5a7b1c4a8014bb60ce78f1",
       "periods": {
         "2024": {
@@ -177,36 +177,76 @@
     }
   ],
   "pending": {
-    "asOf": "2026-11-30T11:54:16+00:00",
-    "method": "Open pull requests I authored in public repositories, measured from merge-base to PR head with the same source-file rules. Not merged yet; a PR can still change or be closed. Private repositories and the never-merge relay PR are excluded.",
-    "pullRequests": 55,
-    "repositories": 14,
-    "sourceAdded": 72346,
-    "sourceDeleted": 1937,
+    "asOf": "2026-12-13T16:39:55+00:00",
+    "method": "Open public pull requests authored by the profile owner, excluding the permanent relay PR. Source lines are measured against each PR merge-base.",
+    "pullRequests": 108,
+    "repositories": 18,
+    "sourceAdded": 92053,
+    "sourceDeleted": 5128,
     "items": [
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 87,
-        "added": 158501,
-        "deleted": 61,
-        "sourceAdded": 53989,
-        "sourceDeleted": 59
+        "pr": 1,
+        "added": 2287,
+        "deleted": 19,
+        "sourceAdded": 1388,
+        "sourceDeleted": 3
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 161,
-        "added": 7698,
-        "deleted": 260,
-        "sourceAdded": 3343,
-        "sourceDeleted": 229
+        "pr": 17,
+        "added": 536,
+        "deleted": 175,
+        "sourceAdded": 472,
+        "sourceDeleted": 141
       },
       {
-        "repo": "gabe-maxxing/corvus-noctis",
-        "pr": 8,
-        "added": 2655,
-        "deleted": 68,
-        "sourceAdded": 2574,
-        "sourceDeleted": 67
+        "repo": "Corvus-gent/loading-website",
+        "pr": 18,
+        "added": 34224,
+        "deleted": 1680,
+        "sourceAdded": 12752,
+        "sourceDeleted": 581
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 19,
+        "added": 99,
+        "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 27,
+        "added": 37,
+        "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 32,
+        "added": 59,
+        "deleted": 17,
+        "sourceAdded": 11,
+        "sourceDeleted": 9
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 34,
+        "added": 160,
+        "deleted": 19,
+        "sourceAdded": 100,
+        "sourceDeleted": 10
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 36,
+        "added": 8,
+        "deleted": 7,
+        "sourceAdded": 5,
+        "sourceDeleted": 4
       },
       {
         "repo": "Corvus-gent/loading-website",
@@ -218,98 +258,26 @@
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 1,
-        "added": 2287,
-        "deleted": 19,
-        "sourceAdded": 1388,
-        "sourceDeleted": 3
+        "pr": 67,
+        "added": 212,
+        "deleted": 99,
+        "sourceAdded": 53,
+        "sourceDeleted": 2
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 177,
-        "added": 70047,
-        "deleted": 1696,
-        "sourceAdded": 1297,
-        "sourceDeleted": 1111
+        "pr": 70,
+        "added": 84,
+        "deleted": 15,
+        "sourceAdded": 76,
+        "sourceDeleted": 8
       },
       {
-        "repo": "gabe-maxxing/corvus-brain-mcp",
-        "pr": 1,
-        "added": 4885,
-        "deleted": 2,
-        "sourceAdded": 842,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "gabe-maxxing/gabe-maxxing",
-        "pr": 13,
-        "added": 4310,
+        "repo": "Corvus-gent/loading-website",
+        "pr": 76,
+        "added": 178,
         "deleted": 0,
-        "sourceAdded": 771,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 101,
-        "added": 9104,
-        "deleted": 1,
-        "sourceAdded": 587,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 175,
-        "added": 1093,
-        "deleted": 115,
-        "sourceAdded": 585,
-        "sourceDeleted": 94
-      },
-      {
-        "repo": "gabe-maxxing/stayawake",
-        "pr": 13,
-        "added": 1532,
-        "deleted": 60,
-        "sourceAdded": 546,
-        "sourceDeleted": 1
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 81,
-        "added": 679,
-        "deleted": 13,
-        "sourceAdded": 513,
-        "sourceDeleted": 5
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 17,
-        "added": 536,
-        "deleted": 175,
-        "sourceAdded": 472,
-        "sourceDeleted": 141
-      },
-      {
-        "repo": "gabe-maxxing/crowzip",
-        "pr": 10,
-        "added": 7367,
-        "deleted": 0,
-        "sourceAdded": 431,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "gabe-maxxing/stayawake",
-        "pr": 11,
-        "added": 1063,
-        "deleted": 53,
-        "sourceAdded": 403,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "gabe-maxxing/stayawake",
-        "pr": 12,
-        "added": 1026,
-        "deleted": 53,
-        "sourceAdded": 403,
+        "sourceAdded": 178,
         "sourceDeleted": 0
       },
       {
@@ -322,10 +290,10 @@
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 186,
-        "added": 395,
-        "deleted": 12,
-        "sourceAdded": 345,
+        "pr": 81,
+        "added": 119,
+        "deleted": 2,
+        "sourceAdded": 113,
         "sourceDeleted": 2
       },
       {
@@ -337,76 +305,28 @@
         "sourceDeleted": 90
       },
       {
-        "repo": "gabe-maxxing/corvus-brain",
-        "pr": 2,
-        "added": 342,
-        "deleted": 5,
-        "sourceAdded": 253,
-        "sourceDeleted": 5
+        "repo": "Corvus-gent/loading-website",
+        "pr": 87,
+        "added": 158501,
+        "deleted": 61,
+        "sourceAdded": 40364,
+        "sourceDeleted": 59
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 76,
-        "added": 178,
-        "deleted": 0,
-        "sourceAdded": 178,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "gabe-maxxing/corvus-noctis",
-        "pr": 10,
-        "added": 199,
-        "deleted": 7,
-        "sourceAdded": 154,
-        "sourceDeleted": 5
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 170,
-        "added": 321,
-        "deleted": 5,
-        "sourceAdded": 100,
+        "pr": 101,
+        "added": 9104,
+        "deleted": 1,
+        "sourceAdded": 587,
         "sourceDeleted": 0
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 34,
-        "added": 160,
-        "deleted": 19,
-        "sourceAdded": 100,
-        "sourceDeleted": 10
-      },
-      {
-        "repo": "gabe-maxxing/gabe-maxxing",
-        "pr": 8,
-        "added": 139,
-        "deleted": 90,
-        "sourceAdded": 79,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 70,
-        "added": 84,
-        "deleted": 15,
-        "sourceAdded": 76,
-        "sourceDeleted": 8
-      },
-      {
-        "repo": "gabe-maxxing/stayawake",
-        "pr": 8,
-        "added": 184,
-        "deleted": 21,
-        "sourceAdded": 75,
-        "sourceDeleted": 1
-      },
-      {
-        "repo": "gabe-maxxing/stayawake",
-        "pr": 9,
-        "added": 118,
-        "deleted": 0,
-        "sourceAdded": 66,
-        "sourceDeleted": 0
+        "pr": 161,
+        "added": 7698,
+        "deleted": 260,
+        "sourceAdded": 3343,
+        "sourceDeleted": 229
       },
       {
         "repo": "Corvus-gent/loading-website",
@@ -418,83 +338,35 @@
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 67,
-        "added": 212,
-        "deleted": 99,
-        "sourceAdded": 53,
-        "sourceDeleted": 2
-      },
-      {
-        "repo": "gabe-maxxing/corvus-noctis",
-        "pr": 7,
-        "added": 67,
-        "deleted": 65,
-        "sourceAdded": 18,
-        "sourceDeleted": 16
-      },
-      {
-        "repo": "gabe-maxxing/corvus-noctis",
-        "pr": 11,
-        "added": 59,
-        "deleted": 33,
-        "sourceAdded": 16,
-        "sourceDeleted": 33
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 32,
-        "added": 59,
-        "deleted": 17,
-        "sourceAdded": 11,
-        "sourceDeleted": 9
-      },
-      {
-        "repo": "gabe-maxxing/FlowSOM",
-        "pr": 5,
-        "added": 10,
-        "deleted": 3,
-        "sourceAdded": 6,
-        "sourceDeleted": 2
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 36,
-        "added": 8,
-        "deleted": 7,
-        "sourceAdded": 5,
-        "sourceDeleted": 4
-      },
-      {
-        "repo": "gabe-maxxing/the-hackers-bay",
-        "pr": 1,
-        "added": 39,
-        "deleted": 39,
-        "sourceAdded": 3,
-        "sourceDeleted": 3
-      },
-      {
-        "repo": "gabe-maxxing/crowzip",
-        "pr": 1,
-        "added": 285,
-        "deleted": 112,
-        "sourceAdded": 1,
-        "sourceDeleted": 1
-      },
-      {
-        "repo": "Corvus-gent/loading-website",
-        "pr": 18,
-        "added": 0,
-        "deleted": 0,
-        "sourceAdded": 0,
+        "pr": 170,
+        "added": 321,
+        "deleted": 5,
+        "sourceAdded": 100,
         "sourceDeleted": 0
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 19,
-        "added": 99,
-        "deleted": 0,
-        "sourceAdded": 0,
-        "sourceDeleted": 0
+        "pr": 175,
+        "added": 1093,
+        "deleted": 115,
+        "sourceAdded": 585,
+        "sourceDeleted": 94
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 177,
+        "added": 70047,
+        "deleted": 1696,
+        "sourceAdded": 1297,
+        "sourceDeleted": 1111
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 186,
+        "added": 395,
+        "deleted": 12,
+        "sourceAdded": 345,
+        "sourceDeleted": 2
       },
       {
         "repo": "Corvus-gent/loading-website",
@@ -506,8 +378,360 @@
       },
       {
         "repo": "Corvus-gent/loading-website",
-        "pr": 27,
-        "added": 37,
+        "pr": 226,
+        "added": 204,
+        "deleted": 27,
+        "sourceAdded": 180,
+        "sourceDeleted": 13
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 227,
+        "added": 391,
+        "deleted": 0,
+        "sourceAdded": 387,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 228,
+        "added": 254,
+        "deleted": 0,
+        "sourceAdded": 73,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 232,
+        "added": 16,
+        "deleted": 7,
+        "sourceAdded": 3,
+        "sourceDeleted": 3
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 233,
+        "added": 1,
+        "deleted": 1,
+        "sourceAdded": 1,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 234,
+        "added": 5,
+        "deleted": 5,
+        "sourceAdded": 5,
+        "sourceDeleted": 5
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 235,
+        "added": 3,
+        "deleted": 1,
+        "sourceAdded": 3,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 236,
+        "added": 33,
+        "deleted": 5,
+        "sourceAdded": 33,
+        "sourceDeleted": 5
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 238,
+        "added": 4290,
+        "deleted": 111,
+        "sourceAdded": 2846,
+        "sourceDeleted": 104
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 239,
+        "added": 73,
+        "deleted": 9,
+        "sourceAdded": 66,
+        "sourceDeleted": 6
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 240,
+        "added": 1965,
+        "deleted": 0,
+        "sourceAdded": 1295,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 241,
+        "added": 28,
+        "deleted": 7,
+        "sourceAdded": 28,
+        "sourceDeleted": 7
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 242,
+        "added": 35,
+        "deleted": 12,
+        "sourceAdded": 34,
+        "sourceDeleted": 11
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 243,
+        "added": 6609,
+        "deleted": 176,
+        "sourceAdded": 4424,
+        "sourceDeleted": 157
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 244,
+        "added": 3,
+        "deleted": 2,
+        "sourceAdded": 3,
+        "sourceDeleted": 2
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 245,
+        "added": 13,
+        "deleted": 3,
+        "sourceAdded": 13,
+        "sourceDeleted": 3
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 246,
+        "added": 2,
+        "deleted": 1,
+        "sourceAdded": 2,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 247,
+        "added": 1,
+        "deleted": 0,
+        "sourceAdded": 1,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 248,
+        "added": 2,
+        "deleted": 0,
+        "sourceAdded": 2,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 249,
+        "added": 3346,
+        "deleted": 407,
+        "sourceAdded": 2513,
+        "sourceDeleted": 273
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 250,
+        "added": 411,
+        "deleted": 86,
+        "sourceAdded": 265,
+        "sourceDeleted": 85
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 251,
+        "added": 902,
+        "deleted": 649,
+        "sourceAdded": 717,
+        "sourceDeleted": 646
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 252,
+        "added": 4148,
+        "deleted": 411,
+        "sourceAdded": 3054,
+        "sourceDeleted": 277
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 255,
+        "added": 108,
+        "deleted": 44,
+        "sourceAdded": 107,
+        "sourceDeleted": 41
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 257,
+        "added": 1,
+        "deleted": 1,
+        "sourceAdded": 1,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 263,
+        "added": 9,
+        "deleted": 3,
+        "sourceAdded": 9,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 266,
+        "added": 23,
+        "deleted": 14,
+        "sourceAdded": 15,
+        "sourceDeleted": 9
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 268,
+        "added": 2,
+        "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 269,
+        "added": 674,
+        "deleted": 1,
+        "sourceAdded": 326,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 270,
+        "added": 370,
+        "deleted": 54,
+        "sourceAdded": 261,
+        "sourceDeleted": 20
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 271,
+        "added": 2,
+        "deleted": 1,
+        "sourceAdded": 2,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 272,
+        "added": 115,
+        "deleted": 1,
+        "sourceAdded": 93,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 273,
+        "added": 94,
+        "deleted": 1,
+        "sourceAdded": 92,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 274,
+        "added": 72,
+        "deleted": 0,
+        "sourceAdded": 32,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 275,
+        "added": 145,
+        "deleted": 3,
+        "sourceAdded": 123,
+        "sourceDeleted": 3
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 276,
+        "added": 66,
+        "deleted": 25,
+        "sourceAdded": 52,
+        "sourceDeleted": 14
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 277,
+        "added": 58,
+        "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 278,
+        "added": 4977,
+        "deleted": 105,
+        "sourceAdded": 348,
+        "sourceDeleted": 26
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 279,
+        "added": 2,
+        "deleted": 1,
+        "sourceAdded": 2,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 282,
+        "added": 1,
+        "deleted": 1,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 284,
+        "added": 1,
+        "deleted": 1,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 285,
+        "added": 1607,
+        "deleted": 663,
+        "sourceAdded": 361,
+        "sourceDeleted": 656
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 286,
+        "added": 13,
+        "deleted": 4,
+        "sourceAdded": 13,
+        "sourceDeleted": 4
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 287,
+        "added": 516,
+        "deleted": 55,
+        "sourceAdded": 310,
+        "sourceDeleted": 20
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 288,
+        "added": 1,
         "deleted": 0,
         "sourceAdded": 0,
         "sourceDeleted": 0
@@ -530,10 +754,154 @@
       },
       {
         "repo": "gabe-maxxing/FlowSOM",
+        "pr": 5,
+        "added": 10,
+        "deleted": 3,
+        "sourceAdded": 6,
+        "sourceDeleted": 2
+      },
+      {
+        "repo": "gabe-maxxing/FlowSOM",
         "pr": 6,
         "added": 2,
         "deleted": 2,
         "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/corvus-brain",
+        "pr": 2,
+        "added": 342,
+        "deleted": 5,
+        "sourceAdded": 253,
+        "sourceDeleted": 5
+      },
+      {
+        "repo": "gabe-maxxing/corvus-brain-mcp",
+        "pr": 1,
+        "added": 4885,
+        "deleted": 2,
+        "sourceAdded": 842,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/corvus-hub",
+        "pr": 13,
+        "added": 47,
+        "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/corvus-hub",
+        "pr": 14,
+        "added": 577,
+        "deleted": 52,
+        "sourceAdded": 516,
+        "sourceDeleted": 52
+      },
+      {
+        "repo": "gabe-maxxing/corvus-hub",
+        "pr": 15,
+        "added": 2056,
+        "deleted": 145,
+        "sourceAdded": 2002,
+        "sourceDeleted": 143
+      },
+      {
+        "repo": "gabe-maxxing/corvus-noctis",
+        "pr": 7,
+        "added": 67,
+        "deleted": 65,
+        "sourceAdded": 18,
+        "sourceDeleted": 16
+      },
+      {
+        "repo": "gabe-maxxing/corvus-noctis",
+        "pr": 8,
+        "added": 2655,
+        "deleted": 68,
+        "sourceAdded": 2574,
+        "sourceDeleted": 67
+      },
+      {
+        "repo": "gabe-maxxing/corvus-noctis",
+        "pr": 10,
+        "added": 199,
+        "deleted": 7,
+        "sourceAdded": 154,
+        "sourceDeleted": 5
+      },
+      {
+        "repo": "gabe-maxxing/corvus-noctis",
+        "pr": 11,
+        "added": 59,
+        "deleted": 33,
+        "sourceAdded": 16,
+        "sourceDeleted": 33
+      },
+      {
+        "repo": "gabe-maxxing/corvus-stats-macOS",
+        "pr": 2,
+        "added": 589,
+        "deleted": 1,
+        "sourceAdded": 220,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "gabe-maxxing/crowzip",
+        "pr": 1,
+        "added": 285,
+        "deleted": 112,
+        "sourceAdded": 1,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "gabe-maxxing/crowzip",
+        "pr": 10,
+        "added": 7367,
+        "deleted": 0,
+        "sourceAdded": 431,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/crowzip",
+        "pr": 14,
+        "added": 542,
+        "deleted": 5,
+        "sourceAdded": 309,
+        "sourceDeleted": 2
+      },
+      {
+        "repo": "gabe-maxxing/gabe-maxxing",
+        "pr": 5,
+        "added": 8,
+        "deleted": 9,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/gabe-maxxing",
+        "pr": 6,
+        "added": 9,
+        "deleted": 9,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/gabe-maxxing",
+        "pr": 8,
+        "added": 139,
+        "deleted": 90,
+        "sourceAdded": 79,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/gabe-maxxing",
+        "pr": 13,
+        "added": 4310,
+        "deleted": 0,
+        "sourceAdded": 771,
         "sourceDeleted": 0
       },
       {
@@ -554,17 +922,9 @@
       },
       {
         "repo": "gabe-maxxing/gabe-maxxing",
-        "pr": 5,
-        "added": 8,
-        "deleted": 9,
-        "sourceAdded": 0,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "gabe-maxxing/gabe-maxxing",
-        "pr": 6,
-        "added": 9,
-        "deleted": 9,
+        "pr": 23,
+        "added": 1,
+        "deleted": 1,
         "sourceAdded": 0,
         "sourceDeleted": 0
       },
@@ -574,6 +934,14 @@
         "added": 7,
         "deleted": 0,
         "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/invitation-16-12-winter-edition",
+        "pr": 1,
+        "added": 648,
+        "deleted": 0,
+        "sourceAdded": 628,
         "sourceDeleted": 0
       },
       {
@@ -594,14 +962,6 @@
       },
       {
         "repo": "gabe-maxxing/stayawake",
-        "pr": 10,
-        "added": 8,
-        "deleted": 8,
-        "sourceAdded": 0,
-        "sourceDeleted": 0
-      },
-      {
-        "repo": "gabe-maxxing/stayawake",
         "pr": 2,
         "added": 25,
         "deleted": 10,
@@ -613,6 +973,70 @@
         "pr": 7,
         "added": 8,
         "deleted": 18,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/stayawake",
+        "pr": 8,
+        "added": 184,
+        "deleted": 21,
+        "sourceAdded": 75,
+        "sourceDeleted": 1
+      },
+      {
+        "repo": "gabe-maxxing/stayawake",
+        "pr": 9,
+        "added": 118,
+        "deleted": 0,
+        "sourceAdded": 66,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/stayawake",
+        "pr": 10,
+        "added": 8,
+        "deleted": 8,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/stayawake",
+        "pr": 11,
+        "added": 37,
+        "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/stayawake",
+        "pr": 12,
+        "added": 1026,
+        "deleted": 53,
+        "sourceAdded": 403,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "gabe-maxxing/stayawake",
+        "pr": 13,
+        "added": 549,
+        "deleted": 50,
+        "sourceAdded": 159,
+        "sourceDeleted": 17
+      },
+      {
+        "repo": "gabe-maxxing/the-hackers-bay",
+        "pr": 1,
+        "added": 39,
+        "deleted": 39,
+        "sourceAdded": 3,
+        "sourceDeleted": 3
+      },
+      {
+        "repo": "ludwigdumont/planets",
+        "pr": 1,
+        "added": 1060,
+        "deleted": 0,
         "sourceAdded": 0,
         "sourceDeleted": 0
       },
