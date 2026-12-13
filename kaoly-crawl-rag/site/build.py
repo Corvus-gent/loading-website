@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 HERE = Path(__file__).resolve().parent
-REPO = "https://github.com/Corvus-gent/kaoly-crawl-rag"
+REPO = "https://github.com/Corvus-gent/loading-website/tree/codex/kaoly-crawl-rag/kaoly-crawl-rag"
 ORIGIN = "https://kaoly.corvus.gent"
 ASSETS = "/journal-assets"
 SLUGS = ("from-crawl-to-answer", "reuse-the-index")

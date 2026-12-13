@@ -2,6 +2,16 @@
 
 A small, runnable example of how a web agent can answer another question without crawling the same website again. Crawl one site into SQLite, retrieve source passages locally, and optionally pass the passages and question to an Ollama chat model.
 
+## Get the code
+
+The public release is in the Corvus launch repo. To download just this project from its dedicated branch:
+
+```sh
+git clone --filter=blob:none --sparse --single-branch --branch codex/kaoly-crawl-rag https://github.com/Corvus-gent/loading-website.git kaoly-launch
+git -C kaoly-launch sparse-checkout set kaoly-crawl-rag
+cd kaoly-launch/kaoly-crawl-rag
+```
+
 ## Run it
 
 Requires Python 3.10+ and SQLite with FTS5. The default CLI uses the Python standard library. Run the included end-to-end demo immediately after cloning:
