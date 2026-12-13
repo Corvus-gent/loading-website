@@ -30,7 +30,7 @@ for (const url of urls) {
     for(const crumb of entities[2]?.itemListElement||[])assert(urls.includes(crumb.item));
   }
 }
-assert(read('bjj/gabe/index.html').includes('href="https://ibc.corvus.gent/en/"'));
+assert(read('bjj/gabe/index.html').includes('href="https://ibc-bjj.com/en/"'));
 const request = (host,path) => middleware(new Request('https://'+host+'.corvus.gent/'+path));
 for(const host of ['admin','stats']){
   assert(!/Sitemap:/i.test(await request(host,'robots.txt').text()));
@@ -46,7 +46,7 @@ for(const file of ['stats/index.html','stats/status/index.html','stats/private/i
 const index = JSON.parse(read('site-index.json'));
 assert.equal(index.numberOfItems,urls.length);
 assert.deepEqual(index.itemListElement.map(x=>x.item.url),urls);
-assert(guide.includes(home+'site-index.json') && guide.includes('https://ibc.corvus.gent/event.json'));
+assert(guide.includes(home+'site-index.json') && guide.includes('https://ibc-bjj.com/event.json'));
 for (const {item} of index.itemListElement) {
   const page = read(item.url===home?'public/realm-entry.html':new URL(item.url).pathname.slice(1).replace(/\/$/,'')+'/index.html');
   assert(page.includes('href="'+home+'llms.txt"') && page.includes('href="'+home+'site-index.json"'));

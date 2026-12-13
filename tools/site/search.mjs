@@ -5,7 +5,7 @@ import { strict as assert } from 'node:assert';
 import { tierPath } from '../../js/site/page-tiers.js';
 
 const origin = 'https://corvus.gent';
-const ibc = 'https://ibc.corvus.gent/';
+const ibc = 'https://ibc-bjj.com/';
 const person = { '@type':'Person', '@id':origin+'/gabe/#person', name:'Gabe Maxxing',
   alternateName:'Gabriel Van Langenhove', url:origin+'/gabe/' };
 const site = { '@type':'WebSite', '@id':origin+'/#website', url:origin+'/', name:'Corvus',

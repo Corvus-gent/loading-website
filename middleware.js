@@ -30,7 +30,7 @@ const CURL_REPLY = `
    guide -> https://corvus.gent/llms.txt
    index -> https://corvus.gent/site-index.json
    map   -> https://corvus.gent/sitemap.xml
-   BJJ   -> https://ibc.corvus.gent/en/
+   BJJ   -> https://ibc-bjj.com/en/
 
    gabe  -> https://corvus.gent/gabe/
    links -> https://corvus.gent/links/gabe

@@ -3,6 +3,8 @@
     "fra1"
   ],
   "redirects": [
+    {"source": "/ibc", "has": [{"type":"host","value":"corvus.gent"}], "destination": "https://ibc-bjj.com/", "permanent": false},
+    {"source": "/ibc/:path(.*)", "has": [{"type":"host","value":"corvus.gent"}], "destination": "https://ibc-bjj.com/:path", "permanent": false},
     {"source": "/kaoly", "destination": "/kaoly/merch", "permanent": false},
     {"source": "/blog-hub", "destination": "/blog-home", "permanent": false},
     {"source": "/nevermore", "destination": "/vision", "permanent": false},
