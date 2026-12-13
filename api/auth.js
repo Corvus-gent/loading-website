@@ -1,3 +1,4 @@
+import ibcAdmin from "./_ibc-admin.js";
 import { sendCode } from "./_login-mail.js";
 // Email one-time-code login, only for @corvus.gent addresses.
 import crypto from "node:crypto";
@@ -10,6 +11,7 @@ const isAllowed = e => e.length <= 254 && /^[a-z0-9._%+-]+@corvus\.gent$/i.test(
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (req.query?.scope === "ibc-admin") return ibcAdmin(req, res);
   if (!connected()) return res.status(503).json({ error: "storage not connected" });
 
   if (req.method === "GET") {
