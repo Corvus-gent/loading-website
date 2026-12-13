@@ -1,0 +1,90 @@
+{
+  "nav": "Field notes",
+  "home_title": "Field notes on AI retrieval",
+  "category": "Web crawling · Embeddings · RAG",
+  "headline": [
+    "How does an AI",
+    "find its answer?"
+  ],
+  "deck": "Follow a question about a rental car from a web page to a cited answer. Then measure what changes when the next question can reuse the work.",
+  "articles": "The field notes",
+  "read": "Read the article",
+  "upcoming": "First article",
+  "upcoming_detail": "14 December 2026 at 09:00 Brussels time.",
+  "home": "All field notes",
+  "source": "Source code",
+  "figure": "A simplified map of related meanings",
+  "figure_title": "Which passage fits?",
+  "figure_query": "Your question",
+  "figure_hit": "Recharge fee",
+  "figure_miss": "Lost keys",
+  "figure_caption": "Nearby points represent similar meanings.",
+  "related": "Continue reading",
+  "view": "Open the full diagram",
+  "method": "Reproduce the benchmark",
+  "baseline": "Rebuild per question",
+  "reuse": "Build once, reuse",
+  "measure": "Across all questions",
+  "requests": "Page requests",
+  "bytes": "Page body bytes",
+  "embeddings": "Passages embedded",
+  "correct": "Expected source and clause ranked first",
+  "refresh": "When one fixture page changes",
+  "refresh_copy": "A separate refresh made {page_requests} page requests. The server returned 304 for {not_modified} unchanged pages. The refresh transferred {page_body_bytes} page body bytes and computed {passages_embedded} passage embeddings.",
+  "repo_label": "Open the GitHub repository",
+  "measurement": "See the raw results",
+  "articles_data": [
+    {
+      "short": "The walkthrough",
+      "time": "09:00 CET",
+      "title": "From a web page to a cited answer",
+      "subtitle": "A rental-car question shows where crawling ends, where embeddings help and which words the model actually reads.",
+      "sections": [
+        [
+          "Start with one question",
+          "“Do I pay a fee if I return the car at 50%?” Imagine a sample policy with a recharge fee below 70%. The useful evidence is one clause in a long document. The percentage is fictional."
+        ],
+        [
+          "Fetch the page",
+          "A crawler requests a URL, reads the HTML and discovers more links. If a browser must run JavaScript before text appears, the agent waits an extra round. Choosing the wrong link repeats that work."
+        ],
+        [
+          "Find the right passage",
+          "Split the page into passages. Keep each rule with its exceptions, URL and section number. An embedding represents a passage as numbers. At question time, encode the question in the same vector space and look up nearby passages. This can match “half a battery” to “charge at return” even when the words differ."
+        ],
+        [
+          "Give the model the evidence",
+          "Retrieval-augmented generation (RAG) puts the original passages alongside the question. The language model can now compare 50% with the 70% threshold and cite the clause. The vector helped locate the rule. The original words supply the numbers."
+        ],
+        [
+          "Where the time goes",
+          "Site response time, browser rendering and long model inputs add up. A second question about an unchanged policy can reuse a saved index. The index needs a refresh when the policy changes."
+        ]
+      ],
+      "figcaption": "A question and a sample policy meet in a shared vector space.",
+      "diagram_alt": "English diagram of a rental question and a fictional fee clause flowing into retrieval, augmentation and a cited answer.",
+      "crawl_link": "See the eight-step crawl diagram",
+      "sources_title": "Further reading",
+      "sources": [
+        "How search engines crawl and index pages",
+        "How embeddings represent text"
+      ]
+    },
+    {
+      "short": "The benchmark",
+      "time": "19:00 CET",
+      "title": "The second question can skip the crawl",
+      "subtitle": "We compared rebuilding a local index for each question with building it once and reusing it. Here is the measured difference, the test corpus and the code.",
+      "context": "The test served {pages} fixture pages over loopback and asked {questions} known-answer questions. Both runs used the same corpus and retrieval checks. The saved results count requests for content pages and their body bytes.",
+      "why_title": "What changed?",
+      "why": "The first approach fetches and indexes the same pages for every question. The second keeps the index across questions. The first question still pays the setup cost. Later questions query the existing index.",
+      "scope_title": "What the experiment measures",
+      "scope": "The benchmark uses a deterministic test embedding service so the run is reproducible offline. The passage counter measures embedding work on the fixture. The results describe network transfers, repeated work and known-answer retrieval. Production latency, token costs and answers from a trained model require a separate evaluation.",
+      "run": "Run the benchmark from the repository root with Python 3.10 or newer. Compare your counters with the checked-in JSON.",
+      "modes_title": "Try it with your own website",
+      "modes": "The default command searches a local HTML index and returns source excerpts. For semantic retrieval and generated answers, connect locally installed Ollama models. The repository includes both commands.",
+      "reduction": "fewer requests for content pages on this fixture, including the first build.",
+      "open": "The crawler and index are open source under the MIT license. Download the project, run it locally and adapt it to your own corpus."
+    }
+  ]
+}

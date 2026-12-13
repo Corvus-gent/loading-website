@@ -1,0 +1,90 @@
+{
+  "nav": "Carnet technique",
+  "home_title": "Carnet sur la recherche d’information par l’IA",
+  "category": "Exploration web · Embeddings · RAG",
+  "headline": [
+    "Comment l’IA",
+    "trouve sa réponse"
+  ],
+  "deck": "Suivez une question sur une voiture de location, de la page web à la réponse sourcée. Puis mesurez ce que change la réutilisation de l’index pour la question suivante.",
+  "articles": "Le carnet",
+  "read": "Lire l’article",
+  "upcoming": "Premier article",
+  "upcoming_detail": "Le 14 décembre 2026 à 9 h, heure de Bruxelles.",
+  "home": "Tous les articles",
+  "source": "Code source",
+  "figure": "Carte simplifiée des proximités de sens",
+  "figure_title": "Quel passage choisir ?",
+  "figure_query": "Votre question",
+  "figure_hit": "Frais de recharge",
+  "figure_miss": "Clés perdues",
+  "figure_caption": "Des points proches représentent des sens proches.",
+  "related": "Poursuivre la lecture",
+  "view": "Ouvrir le schéma en grand",
+  "method": "Reproduire la mesure",
+  "baseline": "Reconstruire à chaque question",
+  "reuse": "Réutiliser le même index",
+  "measure": "Toutes questions confondues",
+  "requests": "Requêtes de pages",
+  "bytes": "Octets de contenu reçus",
+  "embeddings": "Passages encodés",
+  "correct": "Source et clause attendues au premier rang",
+  "refresh": "Quand une page du jeu de test change",
+  "refresh_copy": "Lors d’une actualisation distincte, le robot a envoyé {page_requests} requêtes de pages. Le serveur a renvoyé un code 304 pour {not_modified} pages inchangées. Le transfert a porté sur {page_body_bytes} octets de contenu et {passages_embedded} vecteurs de passages ont été calculés.",
+  "repo_label": "Voir le dépôt GitHub",
+  "measurement": "Voir les résultats bruts",
+  "articles_data": [
+    {
+      "short": "Le guide illustré",
+      "time": "09:00 CET",
+      "title": "De la page web à la réponse sourcée",
+      "subtitle": "Une question de location de voiture pour comprendre l’exploration web, les embeddings et le texte que lit le modèle.",
+      "sections": [
+        [
+          "Partir d’une question",
+          "« Y a-t-il des frais si je rends la voiture à 50 % ? » Imaginons un contrat qui prévoit des frais de recharge sous 70 %. Il faut retrouver la bonne clause dans un long document. Ce seuil est fictif."
+        ],
+        [
+          "Récupérer la page",
+          "Le robot demande une URL au serveur, lit le HTML et découvre d’autres liens. Si le texte apparaît après l’exécution de JavaScript, le navigateur ajoute une étape. Suivre une mauvaise piste oblige à recommencer."
+        ],
+        [
+          "Retrouver le bon passage",
+          "Le robot découpe la page en passages et conserve les exceptions, l’URL et le numéro de section avec chaque règle. Un embedding représente un passage par une série de nombres. À chaque question, on crée un vecteur dans le même espace et on cherche ses voisins. « Batterie à moitié pleine » peut ainsi retrouver « niveau de charge au retour »."
+        ],
+        [
+          "Donner le texte au modèle",
+          "La génération augmentée par recherche (RAG) réunit la question et les passages d’origine. Le modèle peut comparer 50 % au seuil de 70 % et citer la clause. Le vecteur a servi à la retrouver. Les chiffres proviennent du texte."
+        ],
+        [
+          "Où passe le temps ?",
+          "L’attente du serveur, le rendu des pages et la lecture de longs textes allongent le traitement. Pour une deuxième question sur le même contrat, on peut réutiliser l’index. Si le contrat change, il faut actualiser les passages concernés."
+        ]
+      ],
+      "figcaption": "La question et le contrat fictif se rejoignent dans le même espace vectoriel.",
+      "diagram_alt": "Schéma en français montrant comment rapprocher une question de location et une clause de recharge fictive, puis répondre en citant le contrat.",
+      "crawl_link": "Voir les huit étapes de l’exploration web (en anglais)",
+      "sources_title": "Pour aller plus loin",
+      "sources": [
+        "Comment un moteur explore et indexe le web",
+        "Comment représenter un texte par un vecteur"
+      ]
+    },
+    {
+      "short": "La mesure",
+      "time": "19:00 CET",
+      "title": "À la deuxième question, le robot peut éviter une nouvelle collecte",
+      "subtitle": "Nous avons comparé la reconstruction de l’index à chaque question et sa réutilisation. Voici les mesures, le jeu de test et le code.",
+      "context": "Le banc d’essai met à disposition {pages} pages de test sur un serveur local et pose {questions} questions dont la réponse est connue. Les deux approches utilisent le même corpus et les mêmes contrôles. Les résultats comptabilisent les requêtes des pages de contenu et les octets reçus pour leur contenu.",
+      "why_title": "Qu’avons-nous changé ?",
+      "why": "La première approche recharge et indexe les mêmes pages à chaque question. La seconde conserve l’index. La première question prend toujours en charge le travail initial. Les suivantes interrogent l’index existant.",
+      "scope_title": "Ce que mesure l’expérience",
+      "scope": "Le test utilise un service d’encodage déterministe pour être reproductible hors ligne. Le compteur de passages encodés mesure le travail d’indexation sur ce corpus. Les résultats portent sur les transferts, les opérations répétées et la recherche de réponses connues. La latence en production, le coût en tokens et les réponses d’un modèle entraîné demandent une évaluation distincte.",
+      "run": "Depuis la racine du dépôt, lancez le test avec Python 3.10 ou une version ultérieure. Comparez vos compteurs au fichier JSON publié.",
+      "modes_title": "Essayer sur votre propre site",
+      "modes": "Par défaut, la commande interroge un index HTML local et renvoie des extraits sourcés. Pour la recherche sémantique et la génération de réponses, connectez des modèles Ollama installés en local. Les deux commandes figurent dans le dépôt.",
+      "reduction": "de requêtes de pages de contenu en moins sur ce test, première indexation comprise.",
+      "open": "Le code du robot et de l’index est ouvert sous licence MIT. Vous pouvez télécharger le projet, le lancer en local et l’adapter à votre corpus."
+    }
+  ]
+}

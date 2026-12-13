@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kaoly-crawl-rag"
+version = "0.1.0"
+description = "A small incremental website index with local retrieval and optional Ollama RAG"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+kaoly = "kaoly.__main__:main"
+
+[tool.setuptools]
+packages = ["kaoly"]

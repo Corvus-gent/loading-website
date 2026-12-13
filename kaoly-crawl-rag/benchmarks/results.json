@@ -1,0 +1,62 @@
+{
+  "format_version": 1,
+  "questions": 8,
+  "pages": 5,
+  "backend": "fixture-feature-hash-256",
+  "scenarios": {
+    "cold_each": {
+      "page_requests": 40,
+      "page_body_bytes": 6248,
+      "not_modified": 0,
+      "robots_requests": 8,
+      "passages_embedded": 48,
+      "query_vectors": 8,
+      "correct": 8
+    },
+    "initial_build": {
+      "page_requests": 5,
+      "page_body_bytes": 781,
+      "not_modified": 0,
+      "robots_requests": 1,
+      "passages_embedded": 6,
+      "query_vectors": 0,
+      "correct": 0
+    },
+    "warm_queries": {
+      "page_requests": 0,
+      "page_body_bytes": 0,
+      "not_modified": 0,
+      "robots_requests": 0,
+      "passages_embedded": 0,
+      "query_vectors": 8,
+      "correct": 8
+    },
+    "reuse_once": {
+      "page_requests": 5,
+      "page_body_bytes": 781,
+      "not_modified": 0,
+      "robots_requests": 1,
+      "passages_embedded": 6,
+      "query_vectors": 8,
+      "correct": 8
+    },
+    "refresh_unchanged": {
+      "page_requests": 5,
+      "page_body_bytes": 0,
+      "not_modified": 5,
+      "robots_requests": 1,
+      "passages_embedded": 0,
+      "query_vectors": 0,
+      "correct": 0
+    },
+    "refresh_one": {
+      "page_requests": 5,
+      "page_body_bytes": 151,
+      "not_modified": 4,
+      "robots_requests": 1,
+      "passages_embedded": 1,
+      "query_vectors": 1,
+      "correct": 1
+    }
+  }
+}

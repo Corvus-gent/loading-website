@@ -1,0 +1,31 @@
+name: Verify crawler and launch articles
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce measured counts
+        run: |
+          python benchmarks/run.py --out "$RUNNER_TEMP/results.json"
+          diff -u benchmarks/results.json "$RUNNER_TEMP/results.json"
+      - name: Build each publication state
+        run: |
+          for hour in 08 09 19; do
+            python site/build.py --as-of "2026-12-14T${hour}:00:00+01:00" --output "$RUNNER_TEMP/blog-$hour"
+          done
+          test ! -f "$RUNNER_TEMP/blog-08/en/from-crawl-to-answer/index.html"
+          test -f "$RUNNER_TEMP/blog-09/fr/from-crawl-to-answer/index.html"
+          test ! -f "$RUNNER_TEMP/blog-09/en/reuse-the-index/index.html"
+          test -f "$RUNNER_TEMP/blog-19/en/reuse-the-index/index.html"
+      - name: Check timed serving at both release boundaries
+        run: |
+          python deploy/package.py --public-release --output "$RUNNER_TEMP/kaoly-release"
+          node deploy/check.cjs "$RUNNER_TEMP/kaoly-release"
