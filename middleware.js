@@ -35,6 +35,16 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  if (url.hostname === 'wiki.corvus.gent') {
+    if (url.pathname === '/gabe-maxxing' || url.pathname === '/gabe-maxxing/') {
+      url.pathname = '/wiki/gabe-maxxing/index.html';
+      return rewrite(url);
+    }
+    if (url.pathname === '/') {
+      url.pathname = '/wiki/index.html';
+      return rewrite(url);
+    }
+  }
   if (url.hostname === 'admin.corvus.gent' && ['/', '/week', '/week/', '/week/index.html'].includes(url.pathname)) {
     return Response.redirect('https://corvus.gent/admin/recap', 308);
   }
