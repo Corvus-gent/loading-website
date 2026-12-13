@@ -39,3 +39,6 @@ execFileSync("node", ["app/raygifts/build.mjs"], {stdio:'inherit'});
 execFileSync("node", ["tools/site/performance.mjs"], {stdio:'inherit'});
 
 execFileSync("node", ["tools/site/cache-kaoly-invite.mjs"], {stdio:"inherit"});
+
+// Render the same search data for the lantern entrance and the returning visitor.
+execFileSync("node", ["tools/site/search.mjs"], {stdio:"inherit"});

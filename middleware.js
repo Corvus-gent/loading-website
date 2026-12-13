@@ -35,6 +35,20 @@ const CURL_REPLY = `
 
 export default function middleware(request) {
   const url = new URL(request.url);
+  // Discovery files belong to the canonical site. Do not copy its sitemap onto
+  // a dashboard or present duplicate URL inventories on the current aliases.
+  if (['/robots.txt', '/sitemap.xml', '/llms.txt'].includes(url.pathname)) {
+    if (['admin.corvus.gent','stats.corvus.gent'].includes(url.hostname)) {
+      const headers = {'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, noarchive'};
+      if (url.pathname !== '/robots.txt') return new Response(null, {status:404, headers});
+      // Robots is advisory. Authentication and the private pages keep their own gates.
+      const rules = url.hostname === 'admin.corvus.gent' ? 'Disallow: /' : 'Disallow: /private\nDisallow: /api/\nDisallow: /admin/';
+      return new Response('User-agent: *\n'+rules+'\n', {headers});
+    }
+    if (['kaoly.corvus.gent','shop.corvus.gent','wiki.corvus.gent'].includes(url.hostname)) {
+      return Response.redirect('https://corvus.gent'+url.pathname, 307);
+    }
+  }
   if (url.hostname === 'wiki.corvus.gent') {
     if (url.pathname === '/gabe-maxxing' || url.pathname === '/gabe-maxxing/') {
       url.pathname = '/wiki/gabe-maxxing/index.html';

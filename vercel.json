@@ -1308,6 +1308,20 @@
   },
   "headers": [
     {
+      "source": "/:path*",
+      "has": [{"type":"host","value":"stats.corvus.gent"}],
+      "headers": [{"key":"X-Robots-Tag","value":"noindex, noarchive"}]
+    },
+    {
+      "source": "/:path*",
+      "has": [{"type":"host","value":"admin.corvus.gent"}],
+      "headers": [{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]
+    },
+    {
       "source": "/kaoly/:section(invite|preview)/:asset*",
       "headers": [
         {"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self' 'sha256-llqzunr02MYzi0mmpkMBuQaX+yLOIxffk/ULe8hJhko='; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"},
