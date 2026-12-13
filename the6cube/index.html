@@ -8,8 +8,13 @@
 <meta property="og:title" content="The 6 Cube · Corvus"><meta property="og:description" content="join the new realm. know thyself, then ask the cube."><meta property="og:image" content="https://corvus.gent/the6cube/assets/og.png"><meta name="twitter:card" content="summary_large_image">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <title>The 6 Cube · Corvus</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/public/fonts/bodoni-moda/bodoni-moda-opsz-latin-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/public/fonts/bodoni-moda/bodoni-moda-opsz-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* Bodoni Moda (opsz 6-96), self-hosted: no Google Fonts round trip before the question paints */
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400;font-display:swap;src:url(/public/fonts/bodoni-moda/bodoni-moda-opsz-latin-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400;font-display:swap;src:url(/public/fonts/bodoni-moda/bodoni-moda-opsz-latin-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400;font-display:swap;src:url(/public/fonts/bodoni-moda/bodoni-moda-opsz-latin-ext-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400;font-display:swap;src:url(/public/fonts/bodoni-moda/bodoni-moda-opsz-latin-ext-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400;font-display:swap;src:url(/public/fonts/bodoni-moda/bodoni-moda-opsz-math-normal.woff2) format('woff2');unicode-range:U+0391-03A1,U+03A3-03A9,U+03B1-03C9}</style>
 <style>
 /* VOICE  an oracle in a trading room after hours: almost nothing is said
    IDEA   the cube is alive; it wanders through its group one move at a time, and the four answers reshape it
@@ -42,7 +47,7 @@ main{position:relative;z-index:1;height:100svh;display:grid;place-items:end cent
 .brain-entry:hover,.brain-entry:focus-visible{color:var(--cream);border-color:var(--lav)}
 .brain-link{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;color:var(--gold);text-decoration:none;text-transform:none}
 @media(max-width:560px){header .tag{white-space:normal;text-align:right;letter-spacing:.06em}}
-h1{font:400 clamp(28px,4.2vw,52px)/1.1 var(--serif);margin:0;opacity:0;animation:in 2s .6s forwards;letter-spacing:.005em}
+h1{font:400 clamp(28px,4.2vw,52px)/1.1 var(--serif);margin:0;animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both;letter-spacing:.005em}
 h1 em{font-style:italic;color:var(--gold)}
 ul{list-style:none;padding:0;margin:26px 0 0;display:flex;gap:0;justify-content:center;flex-wrap:wrap}
 li{opacity:0;animation:in 1.4s forwards}
@@ -53,6 +58,7 @@ li a{color:var(--cream);text-decoration:none;font:italic 400 clamp(19px,2vw,24px
 li a:hover,li a:focus-visible{color:var(--gold);border-color:var(--gold);outline:none}
 .whisper{position:fixed;left:0;right:0;bottom:16px;text-align:center;font:10.5px var(--mono);letter-spacing:.14em;color:var(--dim);z-index:2;opacity:0;animation:in 2s 2.8s forwards}
 @keyframes in{to{opacity:1}}
+@keyframes rise{from{transform:translateY(10px)}}
 body.leaving main,body.leaving .whisper,body.leaving header{opacity:0;transition:opacity .8s}
 
 /* below the oracle: previews of every realm, then the beautiful numbers */
@@ -267,7 +273,8 @@ let hover = null, morph = 0;
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 // the hero cube in real 3D (same renderer as "a pattern"); the coloured dots only appear for the oracle's formations
 let R3 = null; const off = document.createElement('canvas');
-if (document.documentElement.dataset.tier !== 'B') import('/the6cube/render3d.js').then(m => { if (m.ready()) R3 = m; }).catch(() => {});
+// three.js builds its renderer on import and holds the main thread for a second or more; let the question paint first (2D frame meanwhile)
+if (document.documentElement.dataset.tier !== 'B') requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => import('/the6cube/render3d.js').then(m => { if (m.ready()) R3 = m; }).catch(() => {}))));
 const oracleEl = document.querySelector('.oracle');
 let last = performance.now(), yaw = -.6;
 function frame(tm) {
