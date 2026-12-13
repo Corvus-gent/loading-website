@@ -40,3 +40,6 @@ for(const host of ['shop','kaoly','wiki']){
   for(const path of ['robots.txt','sitemap.xml','llms.txt'])assert.equal(request(host,path).headers.get('location'),home+path);
 }
 console.log('Verified',urls.length,'search entries, both entrances, public aliases and dashboard policies.');
+for(const file of ['stats/index.html','stats/status/index.html','stats/private/index.html']){
+  assert.match(read(file), /<meta name="robots" content="noindex/,file);
+}

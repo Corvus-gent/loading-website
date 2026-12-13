@@ -99,3 +99,15 @@ const guide=['# Corvus','','> Projects, games and field notes by Gabriel Van Lan
  '- [IliasBJJ Competition]('+ibc+'en/) — Competition dates, venue, divisions and official registration links in English. Also available in [French]('+ibc+') and [Dutch]('+ibc+'nl/).',''];
 fs.writeFileSync('llms.txt',guide.join('\n'));
 console.log('Search metadata, sitemap and source guide for '+pages.length+' canonical pages.');
+
+// Deployment rewrites can discard custom headers. Keep the explicit HTML policy
+// on every dashboard, including nested pages, independent of edge cache state.
+for (const name of fs.readdirSync('stats', {recursive:true})) {
+  if (!/(^|\/)index\.html$/.test(name)) continue;
+  const file='stats/'+name;
+  const html=fs.readFileSync(file,'utf8');
+  if (/<meta\s+name=["']robots["'][^>]*noindex/i.test(html)) continue;
+  const out=html.replace(/<head>/i,'<head>\n  <meta name="robots" content="noindex, noarchive">');
+  assert(out!==html, 'No head on '+file);
+  fs.writeFileSync(file,out);
+}
