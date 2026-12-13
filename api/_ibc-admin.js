@@ -1,6 +1,6 @@
 // Server-to-server only. No dashboard cookie or ordinary Corvus login grants IBC access.
 import {createHash, createHmac, randomBytes, randomInt, timingSafeEqual} from 'node:crypto';
-import {connected, redis} from './_redis.js';
+import {readRecord, writeRecord} from './_week-store.js';
 import {sendCode} from './_login-mail.js';
 
 const namespace = 'ibc-admin:v1:';
@@ -11,29 +11,38 @@ const equal = (actual, expected) => typeof actual === 'string' && timingSafeEqua
 const normalize = email => typeof email === 'string' ? email.trim().toLowerCase() : '';
 const validAddress = email => email.length <= 254 && /^[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email);
 
-// Fixed windows are incremented atomically and never prolonged by rejected attempts.
-const count = `
-local n = redis.call('INCR', KEYS[1])
-if n == 1 then redis.call('EXPIRE', KEYS[1], 900) end
-return n`;
-async function allowed(key, limit) {
-  const n = Number(await redis(['EVAL', count, '1', namespace + 'rate:' + key]));
-  if (!Number.isSafeInteger(n) || n < 1) throw Error('counter unavailable');
-  return n <= limit;
+const record = 'ibc-admin-v1';
+const minute = 60_000;
+
+// Each transaction starts at origin. On conflict, reapply the operation to the
+// current state. Never send mail or return tokens before the write commits.
+async function change(update) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const {data, etag} = await readRecord(record);
+    if ((data === null) !== (etag === null) || (data !== null && !etag)) throw Error('unversioned state');
+    const now = Date.now();
+    const state = data ?? {rates: [], challenges: [], sessions: []};
+    for (const key of ['rates', 'challenges', 'sessions']) {
+      state[key] = state[key].filter(item => item.until > now);
+    }
+    const {status, write = true} = update(state, now);
+    if (!write || await writeRecord(record, state, etag)) return status;
+  }
+  throw Error('storage busy');
 }
 
-// Consume before creating a session. Concurrent correct submissions cannot both win.
-const consume = `
-local raw = redis.call('GET', KEYS[1])
-if not raw then return 0 end
-local ttl = redis.call('PTTL', KEYS[1])
-if ttl <= 0 then redis.call('DEL', KEYS[1]); return 0 end
-local entry = cjson.decode(raw)
-if entry.otp == ARGV[1] then redis.call('DEL', KEYS[1]); return entry.owner end
-entry.attempts = entry.attempts + 1
-if entry.attempts >= 3 then redis.call('DEL', KEYS[1]); return -1 end
-redis.call('SET', KEYS[1], cjson.encode(entry), 'PX', ttl)
-return 0`;
+// The global fixed window bounds growth even with a different address each time.
+// Rejected requests cannot extend a window or create new entries after its limit.
+function allowed(state, now, key, limit) {
+  let rate = state.rates.find(row => row.key === key);
+  if (!rate) {
+    rate = {key, count: 0, until: now + 15 * minute};
+    state.rates.push(rate);
+  }
+  if (rate.count >= limit) return false;
+  rate.count++;
+  return true;
+}
 
 export default async function ibcAdmin(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -47,53 +56,83 @@ export default async function ibcAdmin(req, res) {
 
   const password = process.env.ADMIN_PASSWORD || '';
   const emails = (process.env.IBC_ADMIN_EMAILS || '').split(',').map(normalize);
-  if (!connected() || !password.trim() || !process.env.RESEND_API_KEY?.trim() || !emails.every(validAddress)) return fail(503);
+  if (!process.env.WEEK_BLOB_READ_WRITE_TOKEN?.trim() || !password.trim() || !process.env.RESEND_API_KEY?.trim() || !emails.every(validAddress)) return fail(503);
   const mac = (purpose, value) => createHmac('sha256', bridge).update(namespace + purpose + ':' + value).digest('hex');
-  // No raw address, code or session token in Redis. Password rotation also revokes access.
+  // No raw address, code or session token in the private record. Password rotation also revokes access.
   const owner = email => mac('owner', JSON.stringify([email, password]));
   const authorized = id => emails.some(email => equal(id, owner(email)));
   const {action, email, password: supplied, challenge, code, session} = req.body || {};
 
   try {
     if (action === 'ready') {
-      const probe = await redis(['EVAL', "return redis.call('SET', KEYS[1], '1', 'EX', 30)", '1', namespace + 'ready']);
-      return probe === 'OK' ? ok() : fail(503);
+      await change(() => ({status: 200}));
+      return ok();
     }
     if (action === 'request') {
       const address = normalize(email);
       const mailbox = mac('mailbox', address);
-      if (!await allowed('all', 30) || !await allowed('login:' + mailbox, 8)) return fail(429);
-      if (!equal(supplied, password) || !emails.includes(address)) return fail(401);
-      if (!await allowed('send:' + mailbox, 3)) return fail(429);
-
       const id = token();
       const digits = String(randomInt(1000000)).padStart(6, '0');
-      const key = namespace + 'challenge:' + mac('challenge', id);
-      const entry = {owner: owner(address), otp: mac('otp', id + ':' + digits), attempts: 0};
-      if (await redis(['SET', key, JSON.stringify(entry), 'EX', '180', 'NX']) !== 'OK') return fail(503);
+      const key = mac('challenge', id);
+      const status = await change((state, now) => {
+        if (!allowed(state, now, 'all', 30)) return {status: 429, write: false};
+        if (!allowed(state, now, 'login:' + mailbox, 8)) return {status: 429};
+        if (!equal(supplied, password) || !emails.includes(address)) return {status: 401};
+        if (!allowed(state, now, 'send:' + mailbox, 3)) return {status: 429};
+        state.challenges.push({
+          key, owner: owner(address), otp: mac('otp', id + ':' + digits), attempts: 0, until: now + 3 * minute
+        });
+        return {status: 200};
+      });
+      if (status !== 200) return fail(status);
       try { await sendCode(address, digits); }
-      catch { await redis(['DEL', key]); return fail(503); }
+      catch {
+        await change(state => {
+          state.challenges = state.challenges.filter(row => row.key !== key);
+          return {status: 503};
+        });
+        return fail(503);
+      }
       return res.status(200).json({challenge: id});
     }
     if (action === 'verify') {
       if (!validToken(challenge)) return fail(401);
-      const key = namespace + 'challenge:' + mac('challenge', challenge);
+      const key = mac('challenge', challenge);
       const digits = typeof code === 'string' && /^\d{6}$/.test(code) ? code : 'invalid';
-      const id = await redis(['EVAL', consume, '1', key, mac('otp', challenge + ':' + digits)]);
-      if (id === -1 || id === '-1') return fail(429);
-      if (!authorized(id)) return fail(401);
       const value = token();
-      const stored = await redis(['SET', namespace + 'session:' + mac('session', value), id, 'EX', '28800', 'NX']);
-      return stored === 'OK' ? res.status(200).json({session: value}) : fail(503);
+      const status = await change((state, now) => {
+        const index = state.challenges.findIndex(row => row.key === key);
+        if (index < 0) return {status: 401, write: false};
+        const entry = state.challenges[index];
+        if (!authorized(entry.owner)) {
+          state.challenges.splice(index, 1);
+          return {status: 401};
+        }
+        if (!equal(entry.otp, mac('otp', challenge + ':' + digits))) {
+          if (++entry.attempts < 3) return {status: 401};
+          state.challenges.splice(index, 1);
+          return {status: 429};
+        }
+        // Consume and issue together so only one concurrent submit can win.
+        state.challenges.splice(index, 1);
+        state.sessions.push({key: mac('session', value), owner: entry.owner, until: now + 480 * minute});
+        return {status: 200};
+      });
+      return status === 200 ? res.status(200).json({session: value}) : fail(status);
     }
     if (action === 'session' || action === 'logout') {
       if (!validToken(session)) return action === 'logout' ? ok() : fail(401);
-      const key = namespace + 'session:' + mac('session', session);
-      if (action === 'logout') {
-        await redis(['DEL', key]);
-        return ok();
-      }
-      return authorized(await redis(['GET', key])) ? ok() : fail(401);
+      const key = mac('session', session);
+      const status = await change(state => {
+        const index = state.sessions.findIndex(row => row.key === key);
+        if (action === 'logout') {
+          if (index >= 0) state.sessions.splice(index, 1);
+          return {status: 200, write: index >= 0};
+        }
+        const valid = index >= 0 && authorized(state.sessions[index].owner);
+        return {status: valid ? 200 : 401, write: false};
+      });
+      return status === 200 ? ok() : fail(status);
     }
     return fail(400);
   } catch {
