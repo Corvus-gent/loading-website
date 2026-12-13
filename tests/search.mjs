@@ -43,3 +43,34 @@ console.log('Verified',urls.length,'search entries, both entrances, public alias
 for(const file of ['stats/index.html','stats/status/index.html','stats/private/index.html']){
   assert.match(read(file), /<meta name="robots" content="noindex/,file);
 }
+const index = JSON.parse(read('site-index.json'));
+assert.equal(index.numberOfItems,urls.length);
+assert.deepEqual(index.itemListElement.map(x=>x.item.url),urls);
+assert(guide.includes(home+'site-index.json') && guide.includes('https://ibc.corvus.gent/event.json'));
+for (const {item} of index.itemListElement) {
+  const page = read(item.url===home?'public/realm-entry.html':new URL(item.url).pathname.slice(1).replace(/\/$/,'')+'/index.html');
+  assert(page.includes('href="'+home+'llms.txt"') && page.includes('href="'+home+'site-index.json"'));
+  const ld=JSON.parse(page.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'][1];
+  for (const key of ['@id','url','name','description','@type']) assert.equal(item[key],ld[key]);
+}
+const policy=read('robots.txt');
+const groups=policy.split(/\n\s*\n/).filter(g=>/User-agent:/i.test(g));
+assert.equal(groups.length,1,'Search agents must share all existing exclusions');
+for(const agent of ['*','OAI-SearchBot','ChatGPT-User','Claude-SearchBot','Claude-User','PerplexityBot','Perplexity-User','Googlebot','bingbot']){
+  assert(groups[0].includes('User-agent: '+agent+'\n'));
+}
+for(const path of ['/admin/','/api/_leads','/scraper/fiverr-leads','/6/research','/project-cto','/api/project-cto','/api/_openrisk']){
+  assert(groups[0].includes('Disallow: '+path));
+}
+for(const host of ['admin','stats']) assert.equal(request(host,'site-index.json').status,404);
+for(const host of ['shop','kaoly','wiki']) assert.equal(request(host,'site-index.json').headers.get('location'),home+'site-index.json');
+const fetchBefore=globalThis.fetch;
+try{
+  globalThis.fetch=async()=>new Response(null,{status:204});
+  for(const user of ['OAI-SearchBot','PerplexityBot','Claude-SearchBot','python-requests/2.0','undici','curl/8.0']){
+    const response=middleware(new Request(home,{headers:{'user-agent':user,accept:'text/html'}}));
+    assert.equal(response.headers.get('x-middleware-rewrite'), home+'public/realm-entry.html');
+  }
+  assert((await middleware(new Request(home,{headers:{'user-agent':'curl/8.0'}})).text()).includes(home+'llms.txt'));
+} finally { globalThis.fetch=fetchBefore; }
+console.log('Public data catalog, shared crawler policy, HTML and command-line access verified.');

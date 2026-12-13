@@ -1,3 +1,13 @@
+# Reader guide: https://corvus.gent/llms.txt
+# Public pages: https://corvus.gent/site-index.json
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Googlebot
+User-agent: bingbot
 User-agent: *
 Disallow: /scraper/fiverr-leads
 Disallow: /6/research
@@ -5,5 +15,8 @@ Disallow: /api/_leads
 Disallow: /project-cto
 Disallow: /api/project-cto
 Disallow: /api/_openrisk
+Disallow: /admin/
+Disallow: /stats/private
+Allow: /
 
 Sitemap: https://corvus.gent/sitemap.xml

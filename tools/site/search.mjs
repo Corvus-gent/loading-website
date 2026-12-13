@@ -72,6 +72,8 @@ function render(source, [path,title,description,type='WebPage',parent='/']) {
     '<title>'+xml(title)+'</title>',
     '<meta name="description" content="'+xml(description)+'">',
     '<link rel="canonical" href="'+url+'">',
+    '<link rel="describedby" type="text/plain" href="'+origin+'/llms.txt">',
+    '<link rel="describedby" type="application/json" href="'+origin+'/site-index.json">',
     ...Object.entries({'og:type':'website','og:site_name':'Corvus','og:url':url,'og:title':title,'og:description':description,'og:image':image,
         'twitter:card':'summary_large_image','twitter:title':title,'twitter:description':description,'twitter:image':image})
         .map(([key,val])=>'<meta '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+xml(val)+'">'),
@@ -93,10 +95,27 @@ for (const row of pages) {
   }
 }
 fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(([p])=>'  <url><loc>'+origin+p+'</loc></url>').join('\n')+'\n</urlset>\n');
-const guide=['# Corvus','','> Projects, games and field notes by Gabriel Van Langenhove in Ghent, Belgium.','','## Public pages','',
+// Reuse the public page descriptions. Avoid indexing unreviewed routes from local search.
+const catalog = {
+  '@context':'https://schema.org', '@type':'ItemList', '@id':origin+'/site-index.json',
+  name:'Corvus public pages', numberOfItems:pages.length,
+  itemListElement:pages.map(([path,name,description,type='WebPage'],i)=>({
+    '@type':'ListItem', position:i+1,
+    item:{'@type':type, '@id':origin+path+'#page', url:origin+path, name, description,
+      inLanguage:'en', isPartOf:{'@id':site['@id']},
+      ...(path==='/bjj/gabe'?{relatedLink:[ibc+'en/',ibc+'event.json']}:{}),
+    }
+  }))
+};
+fs.writeFileSync('site-index.json',JSON.stringify(catalog,null,2)+'\n');
+const guide=['# Corvus','','> Projects, games and field notes by Gabriel Van Langenhove in Ghent, Belgium.','',
+ '## Source files','',
+ '- [Public page index]('+origin+'/site-index.json) — Titles, descriptions, page types and canonical URLs in JSON-LD.',
+ '- [Sitemap]('+origin+'/sitemap.xml) — Public URLs on corvus.gent.','','## Public pages','',
  ...pages.map(([path,title,description])=>'- ['+title+']('+origin+path+') — '+description),'',
  '## Brazilian jiu-jitsu','',
- '- [IliasBJJ Competition]('+ibc+'en/) — Competition dates, venue, divisions and official registration links in English. Also available in [French]('+ibc+') and [Dutch]('+ibc+'nl/).',''];
+ '- [IliasBJJ Competition]('+ibc+'en/) — Competition dates, venue, divisions and official registration links in English. Also available in [French]('+ibc+') and [Dutch]('+ibc+'nl/).',
+ '- [IBC event facts]('+ibc+'event.json) — Venue, Paris times, divisions, admission costs and official sources. The club is based in Brussels. IBC 5 Paris takes place in Bourg-la-Reine, France.',''];
 fs.writeFileSync('llms.txt',guide.join('\n'));
 console.log('Search metadata, sitemap and source guide for '+pages.length+' canonical pages.');
 

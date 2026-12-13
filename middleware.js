@@ -8,7 +8,7 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/site-index.json", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -26,7 +26,13 @@ const CURL_REPLY = `
    the crow died. the domain didn't.
    still looking for an honest man.
 
-   gabe  -> https://corvus.gent/gabe
+   Projects, puzzles and field notes by Gabriel Van Langenhove in Ghent, Belgium.
+   guide -> https://corvus.gent/llms.txt
+   index -> https://corvus.gent/site-index.json
+   map   -> https://corvus.gent/sitemap.xml
+   BJJ   -> https://ibc.corvus.gent/en/
+
+   gabe  -> https://corvus.gent/gabe/
    links -> https://corvus.gent/links/gabe
    stats -> https://stats.corvus.gent
 
@@ -37,7 +43,7 @@ export default function middleware(request) {
   const url = new URL(request.url);
   // Discovery files belong to the canonical site. Do not copy its sitemap onto
   // a dashboard or present duplicate URL inventories on the current aliases.
-  if (['/robots.txt', '/sitemap.xml', '/llms.txt'].includes(url.pathname)) {
+  if (['/robots.txt', '/sitemap.xml', '/llms.txt', '/site-index.json'].includes(url.pathname)) {
     if (['admin.corvus.gent','stats.corvus.gent'].includes(url.hostname)) {
       const headers = {'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex, noarchive'};
       if (url.pathname !== '/robots.txt') return new Response(null, {status:404, headers});
@@ -197,8 +203,16 @@ function routeRequest(request, url) {
     waitUntil(fetch(new URL("/api/hit", url), {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: hit[1] }),
     }).catch(() => {}));
-    if (url.pathname === "/" && url.hostname !== "stats.corvus.gent") {
-      return new Response(CURL_REPLY, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    // Retain the interactive curl greeting, but let libraries and HTML clients
+    // read the complete document, including its canonical and JSON-LD.
+    const accept = request.headers.get('accept') || '*/*';
+    if (hit[1] === 'curl' && url.pathname === "/" && url.hostname !== "stats.corvus.gent"
+        && (accept === '*/*' || accept === 'text/plain')) {
+      return new Response(CURL_REPLY, { headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Vary": "Accept, User-Agent", "Cache-Control":"private, no-store",
+        "Link":'<https://corvus.gent/llms.txt>; rel="describedby"; type="text/plain", <https://corvus.gent/site-index.json>; rel="describedby"; type="application/json"'
+      } });
     }
   }
 
@@ -214,7 +228,7 @@ function routeRequest(request, url) {
     return Response.redirect(`https://stats.corvus.gent/${rest}${url.search}`, 308);
   }
   if (cleanPath === '/' && ['GET', 'HEAD'].includes(request.method)) {
-    const headers = {'Cache-Control': 'private, no-store', 'Vary': 'Cookie, User-Agent'};
+    const headers = {'Cache-Control': 'private, no-store', 'Vary': 'Cookie, User-Agent, Accept'};
     const entered = (request.headers.get('cookie') || '').split(';').some(value => value.trim() === 'corvus_realm=1');
     if (entered) return next({headers});
     url.pathname = '/public/realm-entry.html';
