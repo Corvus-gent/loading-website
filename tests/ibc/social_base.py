@@ -7,6 +7,7 @@ and its assets over HTTPS. All outbound navigations stop at the request boundary
 import json
 import mimetypes
 import os
+import sys
 from pathlib import Path
 import shutil
 import unittest
@@ -36,6 +37,12 @@ class SocialCase(unittest.TestCase):
         cls.browser = getattr(pw, ENGINE).launch(executable_path=exe)
         cls.addClassCleanup(cls.browser.close)
         cls.resources = {}
+        cls.edge_posts = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls.edge_posts:
+            print(f"{cls.__name__}: blocked {cls.edge_posts} Cloudflare infrastructure POSTs (/cdn-cgi/).", file=sys.stderr)
 
     def _resource(self, route, path):
         # Let the browser handle hosting redirects and per-visitor cookies.
@@ -81,7 +88,13 @@ class SocialCase(unittest.TestCase):
             if req.is_navigation_request() and req.method == "GET":
                 self.outgoing.append(req.url)
                 return route.fulfill(status=200, content_type="text/html", body="Test stop")
-            self.invalid.append((req.method, urlsplit(req.url).hostname))
+            # Some edge locations add a Cloudflare browser request on live pages.
+            # Block it like all writes. Count it separately from application requests.
+            if MODE == "live" and req.method == "POST" and req.url.startswith(ORIGIN + "/cdn-cgi/"):
+                type(self).edge_posts += 1
+                return route.abort()
+            parsed = urlsplit(req.url)
+            self.invalid.append((req.method, parsed.hostname, parsed.path.split("/")[1][:40], req.resource_type))
             route.abort()
 
         ctx.route("**/*", intercept)
