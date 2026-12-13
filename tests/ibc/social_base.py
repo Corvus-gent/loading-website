@@ -1,8 +1,8 @@
 """Run real Playwright interactions on the static build or published IBC resources.
 
 There is no test server, login or third-party traffic. Browser requests for public
-IBC GETs are replayed from dist/ by default. In live mode we fetch a given asset
-once per test class. All outbound navigations stop at the request boundary.
+IBC GETs are replayed from dist/ by default. In live mode the browser loads the actual page
+and its assets over HTTPS. All outbound navigations stop at the request boundary.
 """
 import json
 import mimetypes
@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import shutil
 import unittest
-from urllib.request import HTTPRedirectHandler, build_opener
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -22,11 +21,6 @@ MODE = os.environ.get("IBC_MODE", "local")
 ENGINE = os.environ.get("IBC_BROWSER", "chromium")
 if MODE not in ("live", "local") or ENGINE not in ("chromium", "webkit"):
     raise ValueError("Invalid IBC_MODE or IBC_BROWSER")
-
-
-class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
 
 
 class SocialCase(unittest.TestCase):
@@ -44,25 +38,18 @@ class SocialCase(unittest.TestCase):
         cls.resources = {}
 
     def _resource(self, route, path):
+        # Let the browser handle hosting redirects and per-visitor cookies.
+        # Only first-party GETs reach this branch, even on a production run.
+        if MODE == "live":
+            return route.continue_()
         if path not in self.resources:
-            if MODE == "live":
-                # Never forward a test query string, POST, header or cookie.
-                with build_opener(_NoRedirect()).open(ORIGIN + path, timeout=16) as resp:
-                    status = resp.status
-                    mime = resp.headers.get("content-type", "")
-                    body = resp.read()
-            else:
-                file = (DIST / path.lstrip("/")).resolve()
-                if path.endswith("/"):
-                    file /= "index.html"
-                if not file.is_relative_to(DIST) or not file.is_file():
-                    return route.fulfill(status=404, body="Not in build")
-                status = 200
-                mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
-                body = file.read_bytes()
-            if status != 200:
-                return route.fulfill(status=status, body="Unexpected IBC response")
-            self.resources[path] = (mime, body)
+            file = (DIST / path.lstrip("/")).resolve()
+            if path.endswith("/"):
+                file /= "index.html"
+            if not file.is_relative_to(DIST) or not file.is_file():
+                return route.fulfill(status=404, body="Not in build")
+            mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
+            self.resources[path] = (mime, file.read_bytes())
         mime, body = self.resources[path]
         route.fulfill(status=200, content_type=mime, body=body)
 
