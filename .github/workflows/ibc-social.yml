@@ -1,0 +1,78 @@
+name: IBC social journeys
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ibc-social.yml'
+      - 'tests/ibc/**'
+      - 'tests/ibc-admin.mjs'
+      - 'api/_ibc-admin.js'
+      - 'api/auth.js'
+  pull_request:
+    paths:
+      - '.github/workflows/ibc-social.yml'
+      - 'tests/ibc/**'
+      - 'tests/ibc-admin.mjs'
+      - 'api/_ibc-admin.js'
+      - 'api/auth.js'
+permissions:
+  contents: read
+concurrency:
+  group: ibc-social-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      IBC_BROWSER: ${{ matrix.browser }}
+      IBC_MODE: live
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and Python bindings
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps "$IBC_BROWSER"
+      - name: Verify published IBC journeys without posting
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests/ibc -p 'test_*.py' -v 2>&1 | tee flows.log
+      - name: Test summary
+        if: always()
+        run: |
+          if [ -f flows.log ]; then
+            echo "### IBC on $IBC_BROWSER" >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(Ran [0-9]+ tests|OK|FAILED|FAIL:|ERROR:)' flows.log >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ibc-flows-${{ matrix.browser }}
+          path: flows.log
+          if-no-files-found: warn
+          retention-days: 7
+  admin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Verify mocked login and one-time code lifecycle
+        run: node tests/ibc-admin.mjs
