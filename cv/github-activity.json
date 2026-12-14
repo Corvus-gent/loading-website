@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-13T16:39:55+00:00",
+  "asOf": "2026-12-14T22:40:21+00:00",
   "profile": "https://github.com/gabe-maxxing",
   "method": "Non-merge, default-branch authored source-file commits; commit-date grouping; selected public repositories; source additions are gross churn, not unique lines. HTML, JSON, notebooks, lockfiles, dependencies, generated and build output excluded.",
   "periods": {
     "2026-12": {
-      "commits": 18,
-      "added": 2239,
-      "deleted": 162,
-      "sourceAdded": 2237,
-      "sourceDeleted": 162
+      "commits": 19,
+      "added": 2510,
+      "deleted": 163,
+      "sourceAdded": 2508,
+      "sourceDeleted": 163
     },
     "2026": {
       "commits": 549,
@@ -36,14 +36,14 @@
   "repositories": [
     {
       "repo": "Corvus-gent/loading-website",
-      "ref": "35bc40d35084ee788fc5f2aaccfa3dfc5f54fcee",
+      "ref": "5d6d7b04a7d2903421c2d98a2e68bb3ecdaa9c27",
       "periods": {
         "2026-12": {
-          "commits": 18,
-          "added": 2239,
-          "deleted": 162,
-          "sourceAdded": 2237,
-          "sourceDeleted": 162
+          "commits": 19,
+          "added": 2510,
+          "deleted": 163,
+          "sourceAdded": 2508,
+          "sourceDeleted": 163
         },
         "2026": {
           "commits": 536,
@@ -81,7 +81,7 @@
     },
     {
       "repo": "gabe-maxxing/gabe-maxxing",
-      "ref": "4e775db4fa958968678868467e7e35a4fd6ad474",
+      "ref": "5071a047f1ceaf950da3c41a1084c6a21ab68ac6",
       "periods": {
         "2026": {
           "commits": 8,
@@ -177,9 +177,9 @@
     }
   ],
   "pending": {
-    "asOf": "2026-12-13T16:39:55+00:00",
+    "asOf": "2026-12-14T22:40:21+00:00",
     "method": "Open public pull requests authored by the profile owner, excluding the permanent relay PR. Source lines are measured against each PR merge-base.",
-    "pullRequests": 108,
+    "pullRequests": 109,
     "repositories": 18,
     "sourceAdded": 92053,
     "sourceDeleted": 5128,
@@ -733,6 +733,14 @@
         "pr": 288,
         "added": 1,
         "deleted": 0,
+        "sourceAdded": 0,
+        "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 290,
+        "added": 1,
+        "deleted": 1,
         "sourceAdded": 0,
         "sourceDeleted": 0
       },
