@@ -1,29 +1,29 @@
-"""Small HTTPS probes for actual query-string navigation, separate from replay tests."""
+"""Three live probes supplement 62 replayable tests per browser (65 in total)."""
 import unittest
-from urllib.parse import urlsplit
+from urllib.parse import urldefrag
 
 from playwright.sync_api import expect
 
-from social_base import SocialCase, ORIGIN, MODE
+from social_base import LEGACY, MODE, ORIGIN, WWW, SocialCase
 
 
 @unittest.skipUnless(MODE == "live", "requires published domains")
 class Published(SocialCase):
-    def public_page(self):
+    def public_page(self, entrance=None):
         context = self.browser.new_context(
             locale="nl-BE", service_workers="block", is_mobile=True, has_touch=True,
             reduced_motion="reduce", viewport={"width":390,"height":844},
         )
+        self.watch_domains(context, entrance)
         self.addCleanup(context.close)
         page = context.new_page()
         page.set_default_timeout(12000)
 
         def guard(route):
             req = route.request
-            parsed = urlsplit(req.url)
-            if req.method == "GET" and parsed.scheme == "https" and parsed.netloc in {
-                "ibc.corvus.gent", "ibc-bjj.com", "www.ibc-bjj.com"
-            }:
+            explicit_entry = (req.is_navigation_request() and req.redirected_from is None
+                              and urldefrag(req.url).url == entrance)
+            if req.method == "GET" and (req.url.startswith(ORIGIN + "/") or explicit_entry):
                 route.continue_()
             else:
                 route.abort()
@@ -32,15 +32,27 @@ class Published(SocialCase):
         return page
 
     def test_domain_redirect_and_instagram_campaign(self):
-        page = self.public_page()
         path = "/nl/ilias/?utm_campaign=ibc5-final&utm_content=video"
-        for host in ("ibc-bjj.com", "www.ibc-bjj.com"):
-            with self.subTest(host=host):
-                result = page.goto("https://"+host+path, timeout=25000)
+        for origin in (ORIGIN, WWW, LEGACY):
+            with self.subTest(origin=origin):
+                entry = origin + path
+                page = self.public_page(entry if origin != ORIGIN else None)
+                result = page.goto(entry + "#divisions", timeout=25000)
                 self.assertEqual(result.status, 200)
-                self.assertEqual(result.url, ORIGIN + path)
+                self.assertEqual(urldefrag(result.url).url, ORIGIN + path)
+                self.assertEqual(page.url, ORIGIN + path + "#divisions")
+                previous = result.request.redirected_from
+                if origin == ORIGIN:
+                    self.assertIsNone(previous)
+                else:
+                    self.assertIsNotNone(previous)
+                    self.assertEqual(urldefrag(previous.url).url, entry)
+                    self.assertIsNone(previous.redirected_from)
+                    self.assertIn(previous.response().status, (307, 308))
+                expect(page.locator("link[rel=canonical]")).to_have_attribute("href", ORIGIN + "/nl/")
                 expect(page.locator("html")).to_have_attribute("lang", "nl")
                 expect(page.locator(".registration")).to_be_visible()
+                expect(page.locator("#divisions")).to_be_in_viewport()
 
     def test_live_story_to_whatsapp(self):
         page = self.public_page()

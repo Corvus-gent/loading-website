@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from playwright.sync_api import expect
 
-from social_base import INGEST, SocialCase
+from social_base import CREDIT, INGEST, SocialCase
 
 
 ILIAS = "https://www.instagram.com/iliasbjj/"
@@ -81,10 +81,10 @@ class Destinations(SocialCase):
         for path, selector, target in [
             ("/", '.sources a[href*="smoothcomp"]', FR),
             ("/nl/", '.detail-grid a[href$="/35553"]', EN),
-            ("/en/", "footer a", "https://corvus.gent/"),
+            ("/en/", "footer a", CREDIT),
         ]:
             with self.subTest(path=path):
-                self.tap_to(self.open_page(path, js=False), selector, target)
+                self.tap_to(self.open_page(path, js=False, credit_tap=target == CREDIT), selector, target)
 
     def test_last_minute_of_registration(self):
         page = self.open_page("/ilias/", init=BEFORE + OPT_IN)

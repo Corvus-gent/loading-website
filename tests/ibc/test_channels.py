@@ -1,4 +1,5 @@
 """Social links are public URLs. Navigation and metrics stop inside Playwright."""
+import json
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
@@ -50,6 +51,17 @@ def channel_case(lang, home, slug):
         self.assertEqual(data["slug"], slug)
         self.assertEqual((data["source"], data["medium"], data["content"]), CHANNELS[slug])
         self.assertEqual(page.locator('[rel=canonical]').get_attribute("href"), ORIGIN + home)
+        self.assertEqual(page.locator('meta[property="og:url"]').get_attribute("content"), ORIGIN + home)
+        event = json.loads(page.locator('script[type="application/ld+json"]').text_content())
+        self.assertEqual(event["@id"], ORIGIN + "/#ibc-5-paris")
+        self.assertEqual(event["url"], ORIGIN + home)
+        self.assertEqual(event["mainEntityOfPage"]["url"], ORIGIN + home)
+        alternates = page.locator("link[hreflang]").evaluate_all(
+            "links => Object.fromEntries(links.map(a => [a.hreflang, a.href]))"
+        )
+        self.assertEqual(alternates, {
+            code: ORIGIN + path for code, path in {**LOCALES, "x-default": "/"}.items()
+        })
         for code, path in LOCALES.items():
             dest = page.locator(f".langs a[lang={code}]").evaluate("a=>a.href")
             self.assertEqual(dest, ORIGIN + path + suffix + "?utm_campaign=ibc5-final")
@@ -166,6 +178,7 @@ class Sharing(SocialCase):
             page.locator(NATIVE).tap()
         self.assertEqual(page.evaluate("sent"), {"title":page.title(), "url":ORIGIN+"/en/share/?via=story&utm_campaign=ibc5-live"})
         props = self.events[-1]["properties"]
+        self.assertEqual(props["$host"], urlsplit(ORIGIN).hostname)
         self.assertEqual((self.events[-1]["event"],props["ibc_channel"],props["ibc_via"]),("ibc_share","native","ilias"))
 
     def test_whatsapp_intent_only_with_opt_in(self):
