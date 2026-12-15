@@ -1,0 +1,84 @@
+# Corvus Drop | Python 2.7 / 3 | one local text transfer
+from __future__ import print_function
+import os, socket, subprocess, tempfile, time, random
+try:
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import parse_qs
+except ImportError:
+    from BaseHTTPServer import BaseHTTPRequestHandler, HTTPServer
+    from urlparse import parse_qs
+
+PAGE = b"""<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Corvus Drop</title>
+<style>body{background:#101615;color:#a6ffd1;font:16px monospace;margin:8vh auto;padding:0 6%;max-width:540px}
+input,textarea,button{box-sizing:border-box;width:100%;padding:14px;font:inherit;margin:8px 0 22px;background:#1a2422;color:white;border:1px solid #60927a}button{background:#a6ffd1;color:#101615}</style>
+<h1>corvus / drop</h1><p>Lokale verbinding via HTTP. Stuur geen gevoelige gegevens.</p>
+<form method=post autocomplete=off><label>Code op je Mac<input name=pin inputmode=numeric pattern="[0-9]{6}" required></label>
+<label>Tekst<textarea name=text rows=9 maxlength=8000 required></textarea></label>
+<button>Open in TextEdit</button></form>"""
+
+class Drop(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+    def setup(self):
+        self.request.settimeout(4)
+        BaseHTTPRequestHandler.setup(self)
+    def reply(self, body, status=200):
+        self.send_response(status)
+        self.send_header('Content-Type','text/html; charset=utf-8')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
+        self.end_headers()
+        self.wfile.write(body)
+    def do_GET(self):
+        self.reply(PAGE)
+    def do_POST(self):
+        try:
+            n = int(self.headers.get('Content-Length','0'))
+            if not 0 < n <= 100000 or self.path != '/':
+                raise ValueError
+            raw = self.rfile.read(n)
+            fields = parse_qs(raw if isinstance(raw, str) else raw.decode('ascii'))
+            if fields.get('pin') != [self.server.pin]:
+                self.server.left -= 1
+                return self.reply(b'Foute code. Ga terug en probeer opnieuw.',403)
+            value = fields['text'][0]
+            if isinstance(value, bytes):
+                value = value.decode('utf-8')
+            data = value.replace(u'\r\n',u'\n').encode('utf-8')
+            if not data or b'\x00' in data:
+                raise ValueError
+        except (ValueError, KeyError, UnicodeError):
+            return self.reply(b'Ongeldige tekst.',400)
+        self.server.data = data
+        self.reply(b'Ontvangen. Bekijk de tekst op je Mac.')
+
+def main():
+    sock = socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+    sock.connect(('192.0.2.1',80))  # route lookup only
+    ip = sock.getsockname()[0]
+    sock.close()
+    if not (ip.startswith(('10.','192.168.')) or (ip.startswith('172.') and 16 <= int(ip.split('.')[1]) <= 31)):
+        raise SystemExit('Verbind met je eigen hotspot en zet VPN uit.')
+    server = HTTPServer((ip,8000),Drop)
+    server.timeout = 1
+    server.pin = '%06d' % random.SystemRandom().randrange(1000000)
+    server.left, server.data = 5, None
+    print('Open op je telefoon: http://%s:8000' % ip)
+    print('Code: %s  |  5 minuten  |  Stop: Ctrl+C' % server.pin)
+    end = time.time()+300
+    try:
+        while server.left and not server.data and time.time()<end:
+            server.handle_request()
+    finally:
+        server.server_close()
+    if server.data:
+        with tempfile.NamedTemporaryFile(prefix='corvus-',suffix='.txt',delete=False) as f:
+            f.write(server.data)
+        print('Tijdelijk tekstbestand:',f.name)
+        subprocess.check_call(['open','-e',f.name])
+    else:
+        print('Sessie verlopen. Start opnieuw.')
+if __name__ == '__main__':
+    main()
