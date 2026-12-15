@@ -81,7 +81,7 @@ class Destinations(SocialCase):
         for path, selector, target in [
             ("/", '.sources a[href*="smoothcomp"]', FR),
             ("/nl/", '.detail-grid a[href$="/35553"]', EN),
-            ("/en/", "footer a", CREDIT),
+            ("/en/", 'footer a[href="https://corvus.gent"]', CREDIT),
         ]:
             with self.subTest(path=path):
                 self.tap_to(self.open_page(path, js=False, credit_tap=target == CREDIT), selector, target)
