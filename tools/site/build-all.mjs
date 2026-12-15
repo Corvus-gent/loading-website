@@ -42,3 +42,20 @@ execFileSync("node", ["tools/site/cache-kaoly-invite.mjs"], {stdio:"inherit"});
 
 // Render the same search data for the lantern entrance and the returning visitor.
 execFileSync("node", ["tools/site/search.mjs"], {stdio:"inherit"});
+
+// Render the literal show("...") subset of Kaoly as plain text for curl.
+// No shell evaluation, dynamic imports or Kaoly runtime on the client.
+{
+  const source = new URL('../../curl/og.kao', import.meta.url);
+  const lines = readFileSync(source, 'utf8').trim().split(/\r?\n/);
+  const output = lines.map((line, index) => {
+    const call = /^show\(("(?:[^"\\]|\\.)*")\)$/.exec(line);
+    if (!call) throw new Error('Expected show("text") in curl/og.kao line ' + (index + 1));
+    const value = JSON.parse(call[1]);
+    if (/[\x00-\x1f\x7f-\x9f]/.test(value)) throw new Error('Control character in curl output');
+    return value;
+  }).join('\n') + '\n';
+  for (const name of ['og.kao', 'og.txt']) {
+    writeFileSync(new URL('../../' + name, import.meta.url), output);
+  }
+}
