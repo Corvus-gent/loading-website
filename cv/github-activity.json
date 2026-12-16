@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-16T01:12:07+00:00",
+  "asOf": "2026-12-16T15:59:15+00:00",
   "profile": "https://github.com/gabe-maxxing",
   "method": "Non-merge, default-branch authored source-file commits; commit-date grouping; selected public repositories; source additions are gross churn, not unique lines. HTML, JSON, notebooks, lockfiles, dependencies, generated and build output excluded.",
   "periods": {
@@ -36,7 +36,7 @@
   "repositories": [
     {
       "repo": "Corvus-gent/loading-website",
-      "ref": "2a55b4f967b356fbd71e19bb2f376fb6061e1048",
+      "ref": "4791c82d1ff0cc350ab6a02e4eb717f3eda7cbfd",
       "periods": {
         "2026-12": {
           "commits": 20,
@@ -81,7 +81,7 @@
     },
     {
       "repo": "gabe-maxxing/gabe-maxxing",
-      "ref": "11ef05f7e00d59d6fa59ed69f28350e6c2592e62",
+      "ref": "a39b7574433f9e755687f778063d4de690e64ac5",
       "periods": {
         "2026": {
           "commits": 8,
@@ -177,7 +177,7 @@
     }
   ],
   "pending": {
-    "asOf": "2026-12-16T01:12:07+00:00",
+    "asOf": "2026-12-16T15:59:15+00:00",
     "method": "Open public pull requests authored by the profile owner, excluding the permanent relay PR. Source lines are measured against each PR merge-base.",
     "pullRequests": 110,
     "repositories": 18,
