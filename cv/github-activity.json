@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-14T22:40:21+00:00",
+  "asOf": "2026-12-16T01:12:07+00:00",
   "profile": "https://github.com/gabe-maxxing",
   "method": "Non-merge, default-branch authored source-file commits; commit-date grouping; selected public repositories; source additions are gross churn, not unique lines. HTML, JSON, notebooks, lockfiles, dependencies, generated and build output excluded.",
   "periods": {
     "2026-12": {
-      "commits": 19,
-      "added": 2510,
+      "commits": 20,
+      "added": 2527,
       "deleted": 163,
-      "sourceAdded": 2508,
+      "sourceAdded": 2525,
       "sourceDeleted": 163
     },
     "2026": {
@@ -36,13 +36,13 @@
   "repositories": [
     {
       "repo": "Corvus-gent/loading-website",
-      "ref": "5d6d7b04a7d2903421c2d98a2e68bb3ecdaa9c27",
+      "ref": "2a55b4f967b356fbd71e19bb2f376fb6061e1048",
       "periods": {
         "2026-12": {
-          "commits": 19,
-          "added": 2510,
+          "commits": 20,
+          "added": 2527,
           "deleted": 163,
-          "sourceAdded": 2508,
+          "sourceAdded": 2525,
           "sourceDeleted": 163
         },
         "2026": {
@@ -81,7 +81,7 @@
     },
     {
       "repo": "gabe-maxxing/gabe-maxxing",
-      "ref": "5071a047f1ceaf950da3c41a1084c6a21ab68ac6",
+      "ref": "11ef05f7e00d59d6fa59ed69f28350e6c2592e62",
       "periods": {
         "2026": {
           "commits": 8,
@@ -177,12 +177,12 @@
     }
   ],
   "pending": {
-    "asOf": "2026-12-14T22:40:21+00:00",
+    "asOf": "2026-12-16T01:12:07+00:00",
     "method": "Open public pull requests authored by the profile owner, excluding the permanent relay PR. Source lines are measured against each PR merge-base.",
-    "pullRequests": 109,
+    "pullRequests": 110,
     "repositories": 18,
-    "sourceAdded": 92053,
-    "sourceDeleted": 5128,
+    "sourceAdded": 92157,
+    "sourceDeleted": 5129,
     "items": [
       {
         "repo": "Corvus-gent/loading-website",
@@ -743,6 +743,14 @@
         "deleted": 1,
         "sourceAdded": 0,
         "sourceDeleted": 0
+      },
+      {
+        "repo": "Corvus-gent/loading-website",
+        "pr": 291,
+        "added": 134,
+        "deleted": 1,
+        "sourceAdded": 104,
+        "sourceDeleted": 1
       },
       {
         "repo": "gabe-maxxing/.github",
