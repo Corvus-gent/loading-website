@@ -8,6 +8,23 @@ import fr from '../js/locales/fr.js';
 const base = new URL(process.argv[2]).origin;
 const browser = await chromium.launch();
 try {
+  for (const mode of ['legacy', 'no-script', 'blocked-module']) {
+    const ctx = await browser.newContext({javaScriptEnabled:mode !== 'no-script', viewport:{width:320,height:480}});
+    try {
+      if (process.env.PREVIEW_BYPASS) await ctx.route(u=>u.origin===base, route=>route.continue({
+        headers:{...route.request().headers(),'x-vercel-protection-bypass':process.env.PREVIEW_BYPASS}
+      }));
+      const p = await ctx.newPage();
+      if (mode === 'legacy') await p.addInitScript(()=>delete HTMLScriptElement.prototype.noModule);
+      if (mode === 'blocked-module') await p.route('**/realm-entry.js*', route=>route.abort());
+      await p.goto(base+'/', {waitUntil:'commit'});
+      if (mode === 'blocked-module') await p.locator('#retro-door').click();
+      await p.waitForURL(base+'/retro/');
+      await p.locator('summary').click();
+      await expect(p.locator('details p')).toBeVisible();
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    } finally { await ctx.close(); }
+  }
   for (const viewport of [{width:390,height:844},{width:1440,height:900}]) {
     const mobile = viewport.width < 500;
     const ctx = await browser.newContext({viewport, isMobile:mobile, hasTouch:mobile, locale:'en-US',
