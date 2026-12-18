@@ -1,0 +1,44 @@
+Worked cases for the same public schema.
+
+The completion and next-task records can describe separate projects on the same platform. For a done Whitney task on Ubuntu with Harrie next, keep Whitney in the completed-project field and Harrie in the next-project field. Do not attach the completion or the platform to Harrie. If the order reverses in another status, follow the positional fields. If the current and next project happen to match, do not collapse the two task identifiers.
+
+Read record 41 as two separate facts: the pull request merged, and CI passed. General checks use the pull request code and CI code in that order. The examples below refer only to these outcome pairs. The other fields are independent.
+
+* 42 0 0: a pull request is pending and CI is red. Both facts must appear. Do not say it merged.
+* 42 0 1: a pull request is pending and CI is green. Green CI does not imply a merge.
+* 42 0 2: a pull request is pending and CI is pending. Neither outcome is confirmed.
+* 42 1 0: a pull request merged and CI is red. The merge does not imply a green build.
+* 42 1 2: a pull request merged and CI is pending. A pending result is distinct from failure.
+* 41: a pull request merged and CI is green. Both statuses are definite.
+
+Risk and progress are independent. If the risk code says blocked, preserve blocked even if the completed task had green CI. Review means a review risk was explicitly reported. An omitted risk line has the schema's default of none; it does not mean that risk should be inferred from CI. A subsequent agent must not invent a status change, a cause, a release announcement, an owner, a deadline or a deployment result. The handoff only carries facts represented by the registered fields.
+
+An L0 record is the exact validated JSON as a quoted string. It has no positional status rows alongside it. Decode the string before reading the JSON fields. Whitespace survives the outer quoting. Never claim lossless reconstruction for L1 or L2 text, even when the eight semantic values match. Keep fidelity distinct from safety: no tier authorizes secrets or arbitrary personal data.
+
+If a token is unknown, provide an error rather than deriving a new alias from context. Avoid copying unknown payloads into a log or response. Logs for this exchange count token usage only. Prompt cache metrics describe provider-reported creation and reads; they do not prove that the agent understood a handoff. Understanding is checked separately against the semantics and public codebook.
+
+Example bodies, omitting the envelope only to show the records together.
+
+12 7 w u
+41
+9 6 h
+
+Read this as task 7 done on Whitney on Ubuntu, PR merged, CI green, next task 6 on Harrie, no reported risk. The abbreviated field w names the Whitney project. It does not describe the platform. This example's decoded JSON has task 7 and next_task 6.
+
+12 5 h d
+42 0 2
+9 8 w
+7 2
+
+Read this as task 5 done on Harrie on Debian, PR pending, CI pending, next task 8 on Whitney, review risk. If asked to rewrite this brief, avoid replacing pending with red, green or merged. Treat 7 as the record type here; the following number is the risk code, not a task ID.
+
+12 50 w d
+42 1 0
+9 60 w
+7 1
+
+Read this as task 50 done on Whitney on Debian, PR merged, CI red, next task 60 on Whitney, blocked. The next task is still a separate entry with its own number even when the project is shared.
+
+The following are examples of input errors. A first body line of 12 0 w u uses a task number below the supported range. A task field of 07 is not the canonical spelling. A body with 42 1 1 uses the general checks form for a combination that must use record 41. Two consecutive 9 records are invalid, even if they agree. A completion record using an unregistered initial is invalid. A line with a user-provided explanation in place of a platform is invalid. Do not retain or print rejected values for troubleshooting.
+
+Reviewers can verify the meaning by listing exactly eight facts. Start with the completed task number, its project and platform. Then record PR and CI separately. Finish with the next task number, its project and the risk state. Compare these against the explicit fields and schema default. Repeated project names do not excuse omitting numeric task IDs. A good summary may condense syntax but must keep the same factual content. When simulating an L2 recipient, ask whether the same next action follows from the same status, and mark the sample failed if it does not.
