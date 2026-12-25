@@ -56,3 +56,20 @@ dialog li a{display:block;padding:.5rem 1rem;text-decoration:none}dialog li a:ho
 @media(max-width:700px){.doors{grid-template-columns:repeat(2,max-content);gap:0 2.2rem}.back{margin-bottom:.9rem}.rows li{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.load i{animation:none}.load i:nth-child(-n+5){background:var(--gold)}}
 .say [data-note]{max-width:52ch}
+@font-face{font-family:Glyph;src:url(name.woff2) format("woff2");font-display:swap}
+.tale{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,36rem);gap:1.5rem clamp(2rem,6vw,6rem);align-items:center;margin-bottom:clamp(4rem,9vw,7.5rem)}
+.tale h2{font-size:clamp(2.6rem,5vw,4rem);line-height:.95;margin:0 0 1.1rem}
+.tale p{margin:0 0 1rem;font-size:1.1875rem;line-height:1.6}
+.tale figure{margin:0}
+.print{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:crosshair}
+.print img{display:block;width:100%;height:auto}
+.print canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.paper :focus-visible{outline-color:var(--plum)}
+.tale figcaption{margin-top:.7rem;color:#3b4a7c}
+.hi{max-width:62rem;margin-bottom:4rem}
+.hi h2{font-size:clamp(3.4rem,9vw,7rem);line-height:.9;margin:0 0 1.2rem}
+.hi p{font-size:1.1875rem;max-width:36rem;margin:0 0 1rem}
+.hi .main{color:var(--ink)}
+.reach{list-style:none;display:flex;flex-wrap:wrap;gap:.6rem 1.8rem;padding:0;margin:1.6rem 0 0}
+.sign{margin:4rem 0 0}.sign b{display:block;font:400 2.6rem/1.8 Glyph,serif;color:var(--plum)}
+@media(max-width:760px){.tale{grid-template-columns:1fr}}

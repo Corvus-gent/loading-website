@@ -79,7 +79,7 @@ function build() {
     if (d >= 6 || len < 3) { if (rnd() > .93 && y2 > 6) crows.push({ x: x2, y: y2 - 3, vx: 0, vy: 0, fly: false, f: rnd() * 9 }); return; }
     const n = d < 2 ? 3 : 2; for (let i = 0; i < n; i++) branch(x2, y2, a + (i - (n - 1) / 2) * (.75 + rnd() * .35) + (rnd() - .5) * .3, len * (.66 + rnd() * .16), w * .62, d + 1);
   };
-  for (const [fx, w, s] of spots) { if (room === 'map' || (room === 'sf' && fx < .9)) continue; const x = W * fx, y = foreY(x) + 6; trees.push({ x, y, w: w + 1 }); branch(x, y, -Math.PI / 2 + (rnd() - .5) * .16, H * .125 * s, w * 1.2, 0); g.r('#e3ecfa', x - 3, y - 1, w * 1.2 + 6, 5); }
+  for (const [fx, w, s] of spots) { if (room === 'map' || (room === 'sf' && fx < .9)) continue; const x = W * fx, y = foreY(x) + 6; trees.push({ x, y, w: w + 1 }); branch(x, y, -Math.PI / 2 + (rnd() - .5) * .16, H * .125 * s, w * 1.2, 0); g.r(SNOW, x - 3, y - 1, w * 1.2 + 6, w * 1.2 + 4); }
   // The thing that lives in this room
   const px = Math.round(W * (wide() ? .64 : .52)), py = Math.round(foreY(px) + (wide() ? 12 : 15)); prop = { x: px, y: py, ax: px, ay: py - 12 }; fires = [];
   (props[room] || props.home)(g, M.b, U.b, px, py);
@@ -131,7 +131,12 @@ const props = {
   google(g, m, u, x, y) { g.r('#8790a6', x - 16, y - 16, 34, 16); for (let j = 0; j < 14; j++) { const w = Math.sqrt(1 - (j / 14) ** 2) * 17; g.r('#c5cddd', x + 1 - w, y - 17 - j, w * 2, 1); } g.r('#20253a', x + 4, y - 31, 5, 13); g.line('#5d6780', x + 5, y - 24, x + 18, y - 37, 3); g.r('#20253a', x - 3, y - 9, 6, 9); m.r(GOLD, x - 12, y - 11, 3, 4); g.r(SNOW, x - 18, y - 18, 38, 2); prop.ay = y - 18; },
   sf(g, m, u, x, y) { const b = Math.round(hz() + H * .05), a0 = Math.round(W * .52), a1 = Math.round(W * .8), k = '#b5472f', top = b - Math.round(H * .24); for (let i = Math.round(W * .4); i < W; i++) g.r(k, i, b - 9, 1, 2); for (const t of [a0, a1]) { g.r(k, t, top, 2, b - top + 8); g.r(k, t + 5, top, 2, b - top + 8); for (let j = top + 3; j < b - 9; j += 9) g.r(k, t, j, 7, 2); m.r('#ff6b5e', t + 3, top - 2); } const mid = (a0 + a1) / 2 + 3, hw = (a1 - a0) / 2; for (let i = Math.round(W * .4); i < W; i++) { const cx = i <= a1 && i >= a0 ? (i - mid) / hw : i < a0 ? 1 - (a0 - i) / hw * 1.1 : 1 - (i - a1) / hw * 1.1, cy = b - 11 - Math.max(0, cx) ** 2 * (b - 11 - top), yy = i <= a1 && i >= a0 ? b - 11 - cx * cx * (b - 11 - top) : cy; g.r(k, i, yy); if (i % 4 === 0) g.r(k, i, yy, 1, b - 9 - yy); } man(g, x, y, PLUM); prop.ay = b - 14; prop.ax = Math.round(mid); }
 };
-['gabe', 'legion'].forEach(k => props[k] = props.join); props.work = props.shop; props.lab = props.google; props.play = props.dobronx; props.support = props.home;
+props.legion = props.join;
+props.gabe = (g, m, u, x, y) => { // the duck, a builder, a board
+  const Y = '#f4c21f', S = '#d79a12'; g.disc(Y, x + 4, y - 27, 9); for (let j = 0; j < 19; j++) { const w = Math.sqrt(1 - ((j - 9) / 10) ** 2) * 18; g.r(j > 13 ? S : Y, x + 3 - w, y - 19 + j, w * 2, 1); } g.r(Y, x + 19, y - 19, 4, 5); g.r(S, x + 9, y - 13, 9, 2); g.r('#e8742c', x - 9, y - 27, 8, 4); g.r('#b9531b', x - 9, y - 25, 8, 1); g.r('#fff', x - 1, y - 31, 3, 3); g.r(DARK, x - 1, y - 30, 2, 2); g.r(SNOW, x - 1, y - 37, 10, 2);
+  man(g, x - 24, y + 2, '#2f3f73', PLUM); g.r('#8f97a8', x - 22, y - 3, 5, 3); g.r('#c5cddd', x - 18, y - 6, 1, 4);
+  for (let j = 0; j < 34; j++) { const w = Math.sin((j + 2) / 37 * Math.PI) * 4; g.r('#2587c4', x + 33 - w, y - 34 + j, w * 2 + 1, 1); g.r('#f7fbff', x + 33, y - 34 + j, 1, 1); }
+  prop.ax = x - 14; prop.ay = y - 12; }; props.work = props.shop; props.lab = props.google; props.play = props.dobronx; props.support = props.home;
 
 function lightAt(x, y) { light.held = true; light.tx = x / P; light.ty = y / P; }
 function flock() { crows.forEach((k, i) => setTimeout(() => { k.fly = true; k.vx = -.7 - Math.random() * .9; k.vy = -.5 - Math.random() * .5; }, i * 40)); }

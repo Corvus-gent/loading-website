@@ -14,7 +14,7 @@ addEventListener('keydown', e => { if (e.target.closest?.('input') || e.metaKey 
   if (e.key.length === 1) { buf = (buf + e.key.toLowerCase()).slice(-12); if (/(crow|caw|corvus|raaf|kraai)$/.test(buf)) { N().flock(); say('Caw.'); buf = ''; } } });
 $('[data-moon]')?.addEventListener('click', () => { const p = ((Date.now() / 864e5 - 10962.76) / 29.530588 % 1 + 1) % 1; say(`Tonight’s real moon, ${Math.round((1 - Math.cos(p * 2 * Math.PI)) * 50)}% lit.`); N().flock(); });
 // Diogenes
-const lines = ['Stand a little out of my light.', 'I told Alexander the same thing.', 'I’m looking for an honest builder. Five crows know the way.', 'Two dogs, one barrel, no landlord.']; let li = 0;
+const lines = document.body.dataset.room === 'gabe' ? ['Quack.', 'It has heard every pitch in San Francisco.', 'Explain your bug to it. Slowly.', 'Quack, but in Dutch.'] : ['Stand a little out of my light.', 'I told Alexander the same thing.', 'I’m looking for an honest builder. Five crows know the way.', 'Two dogs, one barrel, no landlord.']; let li = 0;
 $('[data-prop]')?.addEventListener('click', () => say(lines[li++ % lines.length]));
 // Five crows, five stars
 const names = ['Gienah', 'Algorab', 'Kraz', 'Minkar', 'Alchiba']; let got = []; try { got = JSON.parse(localStorage.crows || '[]'); } catch {}
