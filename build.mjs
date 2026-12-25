@@ -50,4 +50,5 @@ writeFileSync('public/a/pages.json', JSON.stringify(pages));
 const hosts = ['wifi', 'shop', 'dobronx', 'os', 'map', 'bjj', 'join', 'cv', 'jane', 'google', 'sf'];
 writeFileSync('vercel.json', JSON.stringify({ buildCommand: 'node build.mjs', outputDirectory: 'public', framework: null, trailingSlash: true,
   rewrites: [...hosts.map(h => ({ source: '/', has: [{ type: 'host', value: `${h}.corvus.gent` }], destination: `/${h}/index.html` })), { source: '/', destination: '/home/index.html' }],
+  redirects: [{ source: '/test', destination: '/', permanent: false }, { source: '/standards', destination: 'https://www.wi-fi.org/discover-wi-fi', permanent: false }].flatMap(r => [r, { ...r, source: r.source + '/' }]).map(r => ({ ...r, has: [{ type: 'host', value: 'wifi.corvus.gent' }] })),
   headers: [{ source: '/(.*)', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] }] }, null, 2));

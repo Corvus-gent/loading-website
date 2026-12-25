@@ -119,6 +119,52 @@
       "destination": "/home/index.html"
     }
   ],
+  "redirects": [
+    {
+      "source": "/test",
+      "destination": "/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "wifi.corvus.gent"
+        }
+      ]
+    },
+    {
+      "source": "/test/",
+      "destination": "/",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "wifi.corvus.gent"
+        }
+      ]
+    },
+    {
+      "source": "/standards",
+      "destination": "https://www.wi-fi.org/discover-wi-fi",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "wifi.corvus.gent"
+        }
+      ]
+    },
+    {
+      "source": "/standards/",
+      "destination": "https://www.wi-fi.org/discover-wi-fi",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "wifi.corvus.gent"
+        }
+      ]
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
