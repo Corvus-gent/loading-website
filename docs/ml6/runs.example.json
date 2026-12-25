@@ -1,0 +1,7 @@
+{
+  "_comment": "TEST FIXTURE ONLY. Fake numbers for the Playwright tests. Never ship this file as data/ml6/runs.json.",
+  "runs": [
+    {"id": "fixture-000", "date": "2026-01-01", "cube": "training", "change": "baseline", "baseline_id": null, "bpb": 1.234, "second_metric": {"name": "tokens/s", "value": 1000}, "gpu": "fixture-gpu", "gpu_hours": 0.5, "tokens": 10000000, "params": 10000000, "kept": true, "log_url": "https://example.com/log/000", "tags": ["baseline"]},
+    {"id": "fixture-001", "date": "2026-01-02", "cube": "data", "change": "exact dedup", "baseline_id": "fixture-000", "bpb": 1.2, "gpu": "fixture-gpu", "gpu_hours": 0.5, "tokens": 10000000, "params": 10000000, "kept": true, "log_url": "https://example.com/log/001"}
+  ]
+}
