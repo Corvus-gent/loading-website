@@ -1,0 +1,137 @@
+{
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "public",
+  "framework": null,
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "wifi.corvus.gent"
+        }
+      ],
+      "destination": "/wifi/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "shop.corvus.gent"
+        }
+      ],
+      "destination": "/shop/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "dobronx.corvus.gent"
+        }
+      ],
+      "destination": "/dobronx/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "os.corvus.gent"
+        }
+      ],
+      "destination": "/os/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "map.corvus.gent"
+        }
+      ],
+      "destination": "/map/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "bjj.corvus.gent"
+        }
+      ],
+      "destination": "/bjj/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "join.corvus.gent"
+        }
+      ],
+      "destination": "/join/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cv.corvus.gent"
+        }
+      ],
+      "destination": "/cv/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "jane.corvus.gent"
+        }
+      ],
+      "destination": "/jane/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "google.corvus.gent"
+        }
+      ],
+      "destination": "/google/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "sf.corvus.gent"
+        }
+      ],
+      "destination": "/sf/index.html"
+    },
+    {
+      "source": "/",
+      "destination": "/home/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
