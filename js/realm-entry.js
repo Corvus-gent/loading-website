@@ -174,6 +174,7 @@ entryMotion.addEventListener('change', () => {
   curtain.classList.remove('closed');
   if (still) things.forEach(el => { found.add(el); el.style.setProperty('--seen', '1'); });
 });
+document.getElementById('retro-door')?.remove();
 import('./entry-days/picker.js').then(({mountPicker}) => mountPicker(stage, () => ({x, y, radius: radius()}))).catch(() => {
   document.body.dataset.entry = 'mon';
   document.body.dataset.entryReady = 'fallback';

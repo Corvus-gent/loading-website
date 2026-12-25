@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <title>corvus.gent</title>
-  <script>document.documentElement.classList.add('js')</script>
+  <noscript><meta http-equiv="refresh" content="0;url=/retro/"></noscript>
+  <script>
+    // Keep this check readable by browsers that skip module scripts.
+    if (!('noModule' in document.createElement('script')) ||
+        !window.CSS || !CSS.supports || !CSS.supports('height', '100svh') ||
+        !window.PointerEvent) {
+      location.replace('/retro/');
+    } else {
+      document.documentElement.classList.add('js');
+    }
+  </script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/svg+xml" href="/logo/day-1.svg" data-weekly-favicon><script type="module" src="/js/site/logo-week.js"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -81,13 +91,19 @@
     </div>
     <span id="entry-day-status" class="sr-only" role="status"></span>
   </div>
-  <noscript><p class="noscript-door"><a href="/">enter the realm →</a></p></noscript>
+  <a id="retro-door" href="/retro/" style="position:fixed;top:40%;left:10%;z-index:100;padding:1em;background:#110e19;color:#ffda75;font:18px monospace">Enter Corvus RETRO →</a>
+  <script>
+    // Leave a way in if a module fails to load or parse.
+    var retroDoor = document.getElementById('retro-door');
+    retroDoor.style.display = 'none';
+    setTimeout(function () { retroDoor.style.display = 'block'; }, 4000);
+  </script>
 </main>
 
   <script type="module" src="/js/home.js?v=20261108live1"></script>
   <script type="module" src="/js/portal.js?v=20261111ritual"></script>
   <script type="module" src="/js/terminal.js?v=20261108live1"></script>
-  <script type="module" src="/js/realm-entry.js?v=mobile-scroll2"></script>
+  <script type="module" src="/js/realm-entry.js?v=retro1"></script>
   <script type="module" src="/js/site/magic.js?v=20261122magic1"></script>
   <script src="/js/analytics.js?v=20261108cities1"></script>
 <script type="module" src="/js/privacy.js?v=20261107live2"></script>
