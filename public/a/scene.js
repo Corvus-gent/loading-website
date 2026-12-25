@@ -31,7 +31,7 @@ const STARS = [['Gienah', 0, 6], ['Algorab', 34, 0], ['Kraz', 40, 34], ['Minkar'
 const starAt = i => { if (room === 'map') { const z = wide() ? 1.7 : 1.35; return [Math.round(W * (wide() ? .54 : .28) + STARS[i][1] * z), Math.round(H * (wide() ? .16 : .3) + STARS[i][2] * z)]; } const s = wide() ? 1 : .8, ox = wide() ? W * .47 : W * .62, oy = wide() ? H * .1 : H * .045; return [Math.round(ox + STARS[i][1] * s), Math.round(oy + STARS[i][2] * s * .8)]; };
 
 function build() {
-  const w = innerWidth, h = cv.clientHeight || innerHeight; P = w < 700 ? 3 : 4;
+  const w = cv.clientWidth, h = cv.clientHeight; P = w < 700 ? 3 : 4;
   W = Math.ceil(w / P); H = Math.ceil(h / P); cv.width = W; cv.height = H; seed = 7;
   const S = layer(), G = layer(), M = layer(), U = layer(); // sky, ground, emits, unseen
   // Sky, banded and dithered
@@ -43,7 +43,7 @@ function build() {
   for (let i = 0; i < W * H / 420; i++) { const x = rnd() * W, y = rnd() * hz() * .8, k = rnd() > .8; if (!words(x, y)) S.b.r(k ? '#eaf4ff' : '#6f93c8', x, y); }
   STARS.forEach((s, i) => { const [x, y] = starAt(i); S.b.r('#cfe4ff', x, y); });
   // Moon, tonight's real phase
-  const home = room === 'home', mr = wide() ? 10 : home ? 8 : 6; moon = { x: Math.round(W * (wide() ? .87 : home ? .84 : .5)), y: Math.round(H * (wide() ? .16 : home ? .22 : .045)), r: mr };
+  const home = room === 'home', mr = wide() ? 10 : home ? 8 : 6; moon = { x: Math.round(W * (wide() ? .87 : home ? .84 : .5)), y: Math.round(wide() ? Math.max(H * .16, 31) : H * (home ? .22 : .045)), r: mr };
   const ph = phase();
   for (let j = -mr; j <= mr; j++) { const half = Math.sqrt(mr * mr - j * j);
     for (let i = -Math.floor(half); i <= half; i++) { const edge = Math.cos(ph * 2 * Math.PI) * half, on = ph < .5 ? i > edge : i < -edge;
@@ -169,10 +169,10 @@ function live() {
   if (room === 'sf') for (let k = 0; k < 4; k++) for (let x = 0; x < W; x++) { const y = hz() - 3 + k * 5 + Math.sin(x * .03 + t * .006 * (k + 1) + k * 2) * 5; for (let j = 0; j < 7; j++) if (bayer[((y + j) & 3) * 4 + (x & 3)] < .5 - Math.abs(j - 3) * .13) q.r('#b9cde8', x, y + j); }
   for (const f of flakes) { f.y += (up ? -1 : 1) * f.z * .42; f.x += Math.sin(t * .012 + f.z * 9) * .18 - .08; if (f.y > H) f.y = 0; if (f.y < 0) f.y = H; if (f.x < 0) f.x += W; if (f.x >= W) f.x -= W; q.r(words(f.x, f.y) ? '#2d4d88' : lit(f.x, f.y) ? '#fff0c9' : f.z > .75 ? '#eaf4ff' : '#8fb1dd', f.x, f.y); }
 }
-const move = e => { const b = cv.getBoundingClientRect(); lightAt(e.clientX - b.left, e.clientY - b.top); if (still) frame(); };
+const move = e => { if (!W) return; const b = cv.getBoundingClientRect(); lightAt(e.clientX - b.left, e.clientY - b.top); if (still) frame(); };
 addEventListener('pointermove', move, { passive: true }); addEventListener('pointerdown', move, { passive: true });
 addEventListener('touchmove', e => move(e.touches[0]), { passive: true });
 let last = 0, seen = true; new IntersectionObserver(e => seen = e[0].isIntersecting).observe(cv);
-const loop = now => { if (seen && now - last > 32) { last = now; frame(); } requestAnimationFrame(loop); };
-let lw = 0, lh = 0; const size = () => { if (innerWidth === lw && Math.abs(innerHeight - lh) < 120) return; lw = innerWidth; lh = innerHeight; build(); frame(); };
-size(); addEventListener('resize', size); if (!still) requestAnimationFrame(loop);
+const loop = now => { if (seen && W && now - last > 32) { last = now; frame(); } requestAnimationFrame(loop); };
+let lw = 0, lh = 0; const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === lw && h === lh)) return; lw = w; lh = h; build(); frame(); };
+size(); new ResizeObserver(size).observe(cv); if (!still) requestAnimationFrame(loop);

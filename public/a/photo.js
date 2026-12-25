@@ -24,5 +24,5 @@ for (const btn of document.querySelectorAll('.print')) {
   if (touch) addEventListener('scroll', () => seen && pass(), { passive: true });
   function pass() { const b = btn.getBoundingClientRect(); lx = b.width / 2; ly = innerHeight * .5 - b.top; ask(); }
   new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen && touch) pass(); }, { threshold: [0, .5, 1] }).observe(btn);
-  im.complete ? setup() : im.addEventListener('load', setup); let lw = innerWidth; addEventListener('resize', () => { if (innerWidth !== lw) { lw = innerWidth; setup(); } });
+  im.addEventListener('load', setup); let lw = 0, lh = 0; new ResizeObserver(() => { const w = btn.clientWidth, h = btn.clientHeight; if (w !== lw || h !== lh) { lw = w; lh = h; setup(); } }).observe(btn);
 }
