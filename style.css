@@ -1,0 +1,50 @@
+@font-face {
+  font-family: "Gabe Name";
+  src: url("/name.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gabe Glyphs";
+  src: url("/glyphs.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --paper: #f5f2eb;
+  --ink: #242323;
+  --violet: #6a4e88;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.75; }
+a { color: var(--violet); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
+a:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+::selection { color: var(--ink); background: #d9cbe7; }
+.profile { width: min(680px, calc(100% - 40px)); margin: 48px auto; }
+.line { display: flex; align-items: baseline; gap: .65em; margin: 0; padding: 3px 0; }
+.line > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.prompt { flex: 0 0 auto; color: var(--violet); }
+.name { margin: 0 0 18px; color: var(--violet); font: 400 clamp(30px, 9vw, 52px)/1.2 "Gabe Name", "Gabe Glyphs", serif; white-space: nowrap; }
+h1 { font-size: 15px; font-weight: 650; line-height: inherit; }
+nav { font-size: 12px; }
+nav a { display: inline-block; min-width: 24px; min-height: 24px; text-align: center; }
+nav [aria-current="page"] { color: var(--ink); text-decoration: none; }
+.lines { list-style: none; padding: 0; margin: 0; }
+.glyph { font-family: "Gabe Glyphs", serif; font-size: 1.15em; line-height: 1; }
+.skip-link { position: absolute; top: -100px; left: 20px; padding: 4px; background: var(--paper); }
+.skip-link:focus { top: 8px; }
+@media (max-width: 480px) {
+  .profile { width: calc(100% - 32px); margin-block: 28px; }
+  body { font-size: 13px; }
+  .line { padding-block: 4px; }
+}
+@media print {
+  .profile { width: 100%; margin: 0; }
+  .skip-link, nav { display: none; }
+  a { color: inherit; }
+}
