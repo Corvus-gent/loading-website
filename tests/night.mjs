@@ -16,4 +16,5 @@ for (const room of ['work','lab','play','wifi','shop','dobronx','os','join','jan
 assert((await to('https://corvus.gent/jiu-jitsu/')).includes('/public/night/bjj.html'));
 for (const url of ['https://corvus.gent/bjj','https://stats.corvus.gent/','https://admin.corvus.gent/','https://kaoly.corvus.gent/','https://corvus.gent/lab/logo/','https://corvus.gent/support/books/','https://corvus.gent/gabe/x','https://corvus.gent/call']) assert(!(await to(url)).includes('/night/'), url);
 assert(!((await go('https://corvus.gent/support',{method:'POST'})).headers.get('x-middleware-rewrite')||'').includes('/night/'));
+assert((await to('https://shop.corvus.gent/')).includes('/public/night/shop.html'));
 console.log('Night rooms, functional queries and other hosts passed.');

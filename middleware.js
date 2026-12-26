@@ -58,6 +58,10 @@ export default function middleware(request) {
       return Response.redirect('https://corvus.gent'+url.pathname, 307);
     }
   }
+  if (url.hostname === 'shop.corvus.gent' && url.pathname === '/' && ['GET', 'HEAD'].includes(request.method)) {
+    url.pathname = '/public/night/shop.html';
+    return rewrite(url);
+  }
   if (url.hostname === 'wiki.corvus.gent') {
     if (url.pathname === '/gabe-maxxing' || url.pathname === '/gabe-maxxing/') {
       url.pathname = '/wiki/gabe-maxxing/index.html';
