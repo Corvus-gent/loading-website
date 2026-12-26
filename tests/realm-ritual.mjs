@@ -14,11 +14,11 @@ for (const zone of ['America/Los_Angeles', 'Europe/Brussels', 'Asia/Kolkata']) {
 }
 const request = (path,cookie='',ua='Mozilla/5.0') => middleware(new Request('https://corvus.gent'+path,{headers:{cookie,'user-agent':ua}}));
 for (const cookie of ['', 'corvus_realm=10', 'other_corvus_realm=1']) {
-  const res=request('/?utm_source=qr',cookie,'LinkedInBot');
-  assert.equal(res.headers.get('x-middleware-rewrite'),'https://corvus.gent/public/realm-entry.html?utm_source=qr');
+  const res=request('/?old&utm_source=qr',cookie,'LinkedInBot');
+  assert.equal(res.headers.get('x-middleware-rewrite'),'https://corvus.gent/public/realm-entry.html?old&utm_source=qr');
   assert.match(res.headers.get('cache-control'),/no-store/);
 }
-assert.equal(request('/','abc=x; corvus_realm=1').headers.get('x-middleware-next'),'1');
+assert.equal(request('/?old','abc=x; corvus_realm=1').headers.get('x-middleware-next'),'1');
 assert.equal(request('/realm/').headers.get('x-middleware-next'),'1');
 for (const route of ['/links/gabe','/soldier/santobjj']) {
   const res = request(route+'/?ref=example');

@@ -8,7 +8,10 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/site-index.json", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/site-index.json", "/cv", "/cv/", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+
+const NIGHT_REPLACES = {'/':'home','/gabe':'gabe','/support':'support','/legion':'legion','/map':'map','/sf':'sf','/cv':'cv'};
+const NIGHT_ROOMS = Object.fromEntries(['work','lab','play','wifi','shop','dobronx','os','join','jane','google'].map(room => ['/' + room, room]).concat([['/jiu-jitsu','bjj']])); // /bjj stays a campaign short link
 
 const COMPANY_LINKS = {
   "/enter": "/?utm_source=linkedin&utm_medium=company-page&utm_campaign=gabe-corvus-page&utm_content=button",
@@ -226,6 +229,14 @@ function routeRequest(request, url) {
   if (/^\/stats(?:\/|$)/.test(url.pathname)) {
     const rest = url.pathname.replace(/^\/stats\/?/, "");
     return Response.redirect(`https://stats.corvus.gent/${rest}${url.search}`, 308);
+  }
+  // The rebuilt rooms (public/night, generated from branch zero). A room that replaces an
+  // older page steps aside for functional queries (?paid, ?enter, invite codes, ?old).
+  if (['GET', 'HEAD'].includes(request.method) && /^(?:(?:www\.)?corvus\.gent|localhost|127\.0\.0\.1|[a-z0-9-]+\.vercel\.app)$/.test(url.hostname)) {
+    if (cleanPath === '/home') return Response.redirect(new URL('/' + url.search, url), 308);
+    const replaces = NIGHT_REPLACES[cleanPath], room = replaces || NIGHT_ROOMS[cleanPath];
+    const functional = [...url.searchParams.keys()].some(key => !/^(?:utm_[a-z]+|fbclid|gclid|msclkid|twclid|igshid|igsh|li_fat_id)$/.test(key));
+    if (room && !(replaces && functional)) { url.pathname = `/public/night/${room}.html`; return rewrite(url); }
   }
   if (cleanPath === '/' && ['GET', 'HEAD'].includes(request.method)) {
     const headers = {'Cache-Control': 'private, no-store', 'Vary': 'Cookie, User-Agent, Accept'};
