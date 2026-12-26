@@ -69,7 +69,7 @@ try{
   globalThis.fetch=async()=>new Response(null,{status:204});
   for(const user of ['OAI-SearchBot','PerplexityBot','Claude-SearchBot','python-requests/2.0','undici','curl/8.0']){
     const response=middleware(new Request(home,{headers:{'user-agent':user,accept:'text/html'}}));
-    assert.equal(response.headers.get('x-middleware-rewrite'), home+'public/realm-entry.html');
+    assert.equal(response.headers.get('x-middleware-rewrite'), home+'public/night/home.html');
   }
   assert((await middleware(new Request(home,{headers:{'user-agent':'curl/8.0'}})).text()).includes(home+'llms.txt'));
 } finally { globalThis.fetch=fetchBefore; }
