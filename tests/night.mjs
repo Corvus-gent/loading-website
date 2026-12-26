@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import middleware from '../middleware.js';
 const go = (url, init) => middleware(new Request(url, {headers:{'user-agent':'Mozilla/5.0'}, ...init}));
 const to = async url => (await go(url)).headers.get('x-middleware-rewrite') || '';
@@ -16,4 +16,10 @@ for (const room of ['work','lab','play','wifi','shop','dobronx','os','join','jan
 assert((await to('https://corvus.gent/jiu-jitsu/')).includes('/public/night/bjj.html'));
 for (const url of ['https://corvus.gent/bjj','https://stats.corvus.gent/','https://admin.corvus.gent/','https://kaoly.corvus.gent/','https://corvus.gent/lab/logo/','https://corvus.gent/support/books/','https://corvus.gent/gabe/x','https://corvus.gent/call']) assert(!(await to(url)).includes('/night/'), url);
 assert(!((await go('https://corvus.gent/support',{method:'POST'})).headers.get('x-middleware-rewrite')||'').includes('/night/'));
+const nightDirectory = new URL('../public/night/', import.meta.url);
+for (const file of readdirSync(nightDirectory)) {
+  if (!file.endsWith('.html') || file === 'home.html') continue;
+  const html = readFileSync(new URL(file, nightDirectory), 'utf8');
+  assert.match(html, /<a class="back" href="\/"/, file + ' links back to the homepage');
+}
 console.log('Night rooms, functional queries and other hosts passed.');
