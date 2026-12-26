@@ -43,7 +43,7 @@ function build() {
   for (let i = 0; i < W * H / 420; i++) { const x = rnd() * W, y = rnd() * hz() * .8, k = rnd() > .8; if (!words(x, y)) S.b.r(k ? '#eaf4ff' : '#6f93c8', x, y); }
   STARS.forEach((s, i) => { const [x, y] = starAt(i); S.b.r('#cfe4ff', x, y); });
   // Moon, tonight's real phase
-  const home = room === 'home', mr = wide() ? 10 : home ? 8 : 6; moon = { x: Math.round(W * (wide() ? .87 : home ? .84 : .5)), y: Math.round(wide() ? Math.max(H * .16, 31) : H * (home ? .22 : .045)), r: mr };
+  const home = room === 'home', mr = wide() ? 10 : home ? 8 : 6; moon = { x: Math.round(W * (wide() ? .87 : home ? .84 : room === 'gabe' ? .86 : .5)), y: Math.round(wide() ? Math.max(H * .16, 31) : H * (home ? .22 : room === 'gabe' ? .46 : .045)), r: mr };
   const ph = phase();
   for (let j = -mr; j <= mr; j++) { const half = Math.sqrt(mr * mr - j * j);
     for (let i = -Math.floor(half); i <= half; i++) { const edge = Math.cos(ph * 2 * Math.PI) * half, on = ph < .5 ? i > edge : i < -edge;
