@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import middleware from '../middleware.js';
 const go = (url, init) => middleware(new Request(url, {headers:{'user-agent':'Mozilla/5.0'}, ...init}));
 const to = async url => (await go(url)).headers.get('x-middleware-rewrite') || '';
@@ -28,3 +28,12 @@ assert.equal(await origin('call.corvus.gent', 'https://call.corvus.gent'), 'http
 for (const from of ['https://example.com','https://music.corvus.gent']) assert.equal(await origin('call.corvus.gent', from), null);
 assert.equal(await origin('corvus.gent', 'https://call.corvus.gent'), null);
 console.log('Night rooms, functional queries and other hosts passed.');
+
+const nightDirectory = new URL('../public/night/', import.meta.url);
+for (const file of readdirSync(nightDirectory)) {
+  if (!file.endsWith('.html') || file === 'home.html') continue;
+  const html = readFileSync(new URL(file, nightDirectory), 'utf8');
+  if (html.includes('<a class="back"')) {
+    assert(html.includes('<a class="back" href="/"'), file + ' links back to the homepage');
+  }
+}
