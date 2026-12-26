@@ -1,9 +1,11 @@
+// Old deep links (#waitlist, #research, ...) still belong to the page they were written for
+if (location.hash && /(^|\.)corvus\.gent$/.test(location.hostname) && ['legion', 'support', 'gabe', 'map', 'sf', 'cv'].includes(document.body.dataset.room)) location.replace(`https://corvus.gent/${document.body.dataset.room}/?old${location.hash}`);
 const $ = s => document.querySelector(s), N = () => window.night, hush = $('.hush'); let ht;
 const say = (s, ms = 5200) => { if (!hush) return; hush.textContent = s; clearTimeout(ht); ht = setTimeout(() => hush.textContent = '', ms); };
 // Find a page: press /
 const dlg = $('dialog'), inp = dlg.querySelector('input'), ul = dlg.querySelector('ul'); let pages;
 const show = () => { const k = inp.value.toLowerCase().trim(); const hit = pages.filter(p => p.join(' ').toLowerCase().includes(k)).slice(0, 40); ul.replaceChildren(...(hit.length ? hit : [['Nothing here. Try “chess”, “cv” or “snow”.', '']]).map(([t, h]) => { const l = document.createElement('li'), a = document.createElement(h ? 'a' : 'p'); a.textContent = t; if (h) a.href = h; else a.style.margin = '.5rem 1rem'; l.append(a); return l; })); };
-const open = async () => { if (dlg.open) return; dlg.showModal(); pages ??= await fetch('/a/pages.json').then(r => r.json()).catch(() => []); show(); };
+const open = async () => { if (dlg.open) return; dlg.showModal(); pages ??= await fetch(new URL('pages.json', import.meta.url)).then(r => r.json()).catch(() => []); show(); };
 $('.find').onclick = open; inp.oninput = () => { if (pages) show(); if (inp.value === 'snow') { N().flip(); dlg.close(); say('The snow changed its mind.'); } };
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 dlg.querySelector('form').onsubmit = e => { e.preventDefault(); ul.querySelector('a')?.click(); };

@@ -5,6 +5,14 @@
   "trailingSlash": true,
   "rewrites": [
     {
+      "source": "/api/linkedin",
+      "destination": "https://corvus.gent/api/linkedin"
+    },
+    {
+      "source": "/api/linkedin/",
+      "destination": "https://corvus.gent/api/linkedin"
+    },
+    {
       "source": "/",
       "has": [
         {
