@@ -73,7 +73,53 @@ dialog li a{display:block;padding:.5rem 1rem;text-decoration:none}dialog li a:ho
 .reach{list-style:none;display:flex;flex-wrap:wrap;gap:.6rem 1.8rem;padding:0;margin:1.6rem 0 0}
 .sign{margin:4rem 0 0}
 @media(max-width:760px){.tale{grid-template-columns:1fr}}
-.say .cartouche{max-width:none;margin:0 0 .1em -.04em;font:400 clamp(2.9rem,8.6vw,8rem)/1.25 Glyph,serif;white-space:nowrap;-webkit-text-stroke:.012em currentColor}
-[data-room=gabe] h1{font-size:clamp(2.6rem,4.6vw,4.2rem);line-height:1}
-[data-room=gabe] .say{max-width:none}[data-room=gabe] .say p:not(.cartouche){max-width:48ch}
-[data-room=gabe] .back{margin-bottom:.5rem}
+@font-face{font-family:Bellota;src:url(bellota.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Seal;src:url(seal.woff2) format("woff2");font-display:swap}
+/* One name, three scripts, one width: the Rosetta Stone */
+.stone{--n:min(12vw,5rem);width:7.3em;font-size:var(--n);margin-bottom:.22em}
+.say .cartouche{max-width:none;margin:0;font:400 1em/1.2 Glyph,serif;white-space:nowrap;-webkit-text-stroke:.012em currentColor}
+.stone>div{display:flex;align-items:center;justify-content:space-between;margin-top:.16em}
+[data-room=gabe] h1{font:400 1.1em/1.05 Bellota,sans-serif;margin:0 0 0 -.03em;letter-spacing:0}
+.seal{all:unset;cursor:pointer;flex:none;box-sizing:border-box;display:grid;place-content:center;background:#c23b2e;color:var(--snow);clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) 100%,8px 100%,8px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);font:900 .54em/1.06 Seal,"Songti SC","Noto Serif SC",serif;width:1.42em;height:2.46em;text-align:center}
+.seal:hover{background:#d64a3a}.seal:focus-visible{outline:3px solid var(--gold);outline-offset:-5px}
+[data-room=gabe] .say{max-width:none}[data-room=gabe] .say>p{max-width:48ch}
+[data-room=gabe] .back{margin-bottom:.4rem}
+[data-room=gabe] .paper h2{font-family:Bellota,sans-serif;line-height:1.05;font-size:clamp(2.2rem,3.9vw,3.3rem)}
+[data-room=gabe] .hi h2{font-size:clamp(3rem,7vw,5.5rem)}
+@media(min-width:761px){.stone{--n:clamp(3.6rem,6.6vw,6.6rem)}}
+[data-room=links] h1{font:400 clamp(4rem,9vw,6.5rem)/1 Bellota,sans-serif;margin-bottom:.25em}
+.seven{list-style:none;margin:0;padding:0;font:400 clamp(1.75rem,3.2vw,2.25rem)/1 Bellota,sans-serif}
+.seven a{display:inline-block;padding:.25em 0;text-decoration:none}.seven a:hover{color:var(--gold)}
+@media(max-width:760px){.seven{font-size:2.2rem}}
+/* Rooms in the rounder hand */
+:is([data-room=call],[data-room=music]) :is(h1,h2){font-family:Bellota,sans-serif;line-height:1.05}
+:is([data-room=call],[data-room=music]) h1{font-size:clamp(3.6rem,8.6vw,6.8rem);margin-bottom:.12em}
+.paper .main{color:var(--ink)}
+.sheet{max-width:46rem}.sheet h2,.pass h2{font-size:clamp(2.2rem,4vw,3.2rem);margin:0 0 1.4rem}
+.sheet label:not([hidden]){display:block;margin:0 0 1.1rem;font-weight:700}
+.sheet input:not([type=checkbox]),.sheet textarea,.dig input,.pass input{display:block;width:100%;margin-top:.35rem;font:inherit;font-weight:400;color:var(--ink);background:#fff;border:2px solid #31548f;padding:.65rem .75rem;border-radius:0}
+.sheet ::placeholder,.dig ::placeholder,.pass ::placeholder{color:#5a6896;opacity:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+.trap{position:absolute!important;left:-9999px}
+.doses{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1.6rem}
+.doses button{font:inherit;text-align:left;color:var(--ink);background:none;border:2px solid #a9c4ea;padding:1rem;cursor:pointer;display:grid;align-content:start;gap:.15rem}
+.doses button:hover{border-color:#31548f}.doses [aria-pressed=true]{border-color:var(--ink);background:#dbe8fb;box-shadow:0 4px 0 var(--ink)}
+.pill{width:44px;height:20px;margin-bottom:.6rem;background:linear-gradient(90deg,var(--c) 50%,#fff 50%);box-shadow:inset 0 0 0 4px var(--ink);clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,100% 8px,100% 12px,calc(100% - 4px) 16px,calc(100% - 8px) 16px,calc(100% - 8px) 100%,8px 100%,8px 16px,4px 16px,0 12px,0 8px,4px 4px,8px 4px)}
+.p1{--c:#a9d4f5}.p2{--c:#ffc861}.p3{--c:#c23b2e}
+.tick{font-weight:400!important}.fine{color:#3b4a7c;margin-top:1.2rem}#call-coffee-step{margin-top:1.6rem;padding:1.2rem;background:#fff3d6}
+#call-coffee-step>:first-child{margin-top:0}#call-coffee-step>:last-child{margin-bottom:0}
+.dig{max-width:62rem}.dig label{font-weight:700;display:block;max-width:26rem}
+.genres{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:1.2rem 0 0}
+.genres button,.now button{font:inherit;color:inherit;background:none;border:0;padding:.35rem 0;cursor:pointer;border-bottom:3px solid transparent}
+.genres button:hover{border-color:#a9c4ea}.genres [aria-pressed=true]{border-color:var(--plum);font-weight:700}
+.count{margin:1.6rem 0 .6rem;color:#3b4a7c}
+.songs{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr));gap:.2rem 2.5rem}
+.songs li{display:flex;align-items:center;gap:.8rem;min-width:0}
+.song{flex:1;min-width:0;display:flex;align-items:center;gap:.9rem;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:.45rem 0;cursor:pointer}
+.song canvas{width:48px;height:48px;image-rendering:pixelated;flex:none}.song>span{min-width:0;display:grid}.song b,.song>span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song>span span,.songs .g{color:#3b4a7c}.song:hover b{text-decoration:underline}.on canvas{box-shadow:0 0 0 4px var(--gold)}
+.like{font:inherit;color:#c23b2e;background:none;border:0;min-width:2.8rem;min-height:44px;cursor:pointer}
+.pass{max-width:40rem;margin-top:4.5rem}.pass div{display:flex;gap:.8rem;align-items:stretch;flex-wrap:wrap}.pass input{flex:1 1 16rem;margin:0}
+.deck{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--snow);padding:.8rem clamp(1rem,4.5vw,4rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem 2rem;align-items:center}
+.emb iframe{display:block;width:100%;border:0}.now{display:flex;gap:1.2rem;align-items:center}.now span{flex:1;min-width:0}.playing .paper{padding-bottom:14rem}
+@media(max-width:760px){.two,.doses,.deck{grid-template-columns:1fr}.songs .g{display:none}.doses button{grid-template-columns:44px 1fr;column-gap:1rem}.doses .pill{grid-row:1/3;margin:.2rem 0 0}}

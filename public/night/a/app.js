@@ -18,11 +18,13 @@ $('[data-moon]')?.addEventListener('click', () => { const p = ((Date.now() / 864
 // Diogenes
 const lines = document.body.dataset.room === 'gabe' ? ['Quack.', 'It has heard every pitch in San Francisco.', 'Explain your bug to it. Slowly.', 'Quack, but in Dutch.'] : ['Stand a little out of my light.', 'I told Alexander the same thing.', 'I’m looking for an honest builder. Five crows know the way.', 'Two dogs, one barrel, no landlord.']; let li = 0;
 $('[data-prop]')?.addEventListener('click', () => say(lines[li++ % lines.length]));
+$('[data-seal]')?.addEventListener('click', () => say('盖博. Say it: Gài Bó.'));
 // Five crows, five stars
 const names = ['Gienah', 'Algorab', 'Kraz', 'Minkar', 'Alchiba']; let got = []; try { got = JSON.parse(localStorage.crows || '[]'); } catch {}
 const door = $('[data-door]'), mark = i => { N().star(i); if (door && got.length === 5) door.hidden = false; };
 document.querySelectorAll('[data-egg]').forEach((b, i) => { b.onclick = () => { if (!got.includes(i)) got.push(i); try { localStorage.crows = JSON.stringify(got); } catch {} mark(i); say(got.length === 5 ? 'Corvus is complete. A door opened under the title.' : `You found ${names[i]}. ${5 - got.length} left. Look up.`); if (got.length === 5) N().flock(); }; });
 if (door) addEventListener('load', () => got.forEach(mark));
+for (const b of document.querySelectorAll('[data-call-tier]')) b.addEventListener('click', () => document.querySelectorAll('[data-call-tier]').forEach(x => x.setAttribute('aria-pressed', x === b)));
 console.log('%cYou looked behind the snow.', 'font:20px serif;color:#5b3e8c', '\nType “crow” on the page. Or ask Diogenes.');
 
 // wifi: measured against Cloudflare’s edge

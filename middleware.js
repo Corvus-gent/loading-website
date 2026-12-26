@@ -8,9 +8,11 @@ import {ogRoute} from "./js/og-routes.js";
 import {COMPOUND_LINKS} from "./js/compound-links.js";
 import { rewrite, next, waitUntil } from "@vercel/functions";
 
-export const config = { matcher: ["/site-index.json", "/cv", "/cv/", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
+export const config = { matcher: ["/site-index.json", "/api/support", "/api/music", "/cv", "/cv/", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
-const NIGHT_REPLACES = {'/':'home','/gabe':'gabe','/support':'support','/legion':'legion','/map':'map','/sf':'sf','/cv':'cv'};
+const NIGHT_REPLACES = {'/':'home','/gabe':'gabe','/support':'support','/legion':'legion','/map':'map','/sf':'sf','/cv':'cv','/links/gabe':'links','/call':'call','/music':'music'};
+// Rooms with their own address. Their API calls run here, under the one origin the forms accept.
+const NIGHT_HOSTS = {'call.corvus.gent':'call','music.corvus.gent':'music'};
 const NIGHT_ROOMS = Object.fromEntries(['work','lab','play','wifi','shop','dobronx','os','join','jane','google'].map(room => ['/' + room, room]).concat([['/jiu-jitsu','bjj']])); // /bjj stays a campaign short link
 
 const COMPANY_LINKS = {
@@ -57,6 +59,23 @@ export default function middleware(request) {
     if (['kaoly.corvus.gent','shop.corvus.gent','wiki.corvus.gent'].includes(url.hostname)) {
       return Response.redirect('https://corvus.gent'+url.pathname, 307);
     }
+  }
+  const hosted = NIGHT_HOSTS[url.hostname];
+  if (url.pathname === '/api/support' || url.pathname === '/api/music') {
+    if (!hosted || request.headers.get('origin') !== url.origin) return next();
+    const headers = new Headers(request.headers);
+    headers.set('origin', 'https://corvus.gent');
+    return next({request: {headers}});
+  }
+  if (hosted) {
+    if (url.pathname === '/') { url.pathname = `/public/night/${hosted}.html`; return rewrite(url); }
+    if (url.pathname.replace(/\/$/, '') === '/' + hosted) { url.pathname = '/'; return Response.redirect(url, 308); }
+    if (!url.pathname.startsWith('/public/')) return Response.redirect('https://corvus.gent' + url.pathname + url.search, 307);
+    return next();
+  }
+  if (url.hostname === 'shop.corvus.gent' && url.pathname === '/' && ['GET', 'HEAD'].includes(request.method)) {
+    url.pathname = '/public/night/shop.html';
+    return rewrite(url);
   }
   if (url.hostname === 'wiki.corvus.gent') {
     if (url.pathname === '/gabe-maxxing' || url.pathname === '/gabe-maxxing/') {
