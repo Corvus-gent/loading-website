@@ -129,6 +129,26 @@
   ],
   "redirects": [
     {
+      "source": "/call",
+      "destination": "https://corvus.gent/call",
+      "permanent": false
+    },
+    {
+      "source": "/call/",
+      "destination": "https://corvus.gent/call",
+      "permanent": false
+    },
+    {
+      "source": "/music",
+      "destination": "https://corvus.gent/music",
+      "permanent": false
+    },
+    {
+      "source": "/music/",
+      "destination": "https://corvus.gent/music",
+      "permanent": false
+    },
+    {
       "source": "/test",
       "destination": "/",
       "permanent": false,
