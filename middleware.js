@@ -10,7 +10,7 @@ import { rewrite, next, waitUntil } from "@vercel/functions";
 
 export const config = { matcher: ["/site-index.json", "/cv", "/cv/", "/the6cube/:path*", "/((?!api/|js/|img/|cv/|papers/|.*\\.(?:css|js|png|jpg|svg|pdf|json|ico)$).*)", "/project-cto/:path*", "/api/_openrisk/:path*", "/api/_court/:path*", "/api/_leads/:path*", "/data/warm-contacts.json"] };
 
-const NIGHT_REPLACES = {'/':'home','/gabe':'gabe','/support':'support','/legion':'legion','/map':'map','/sf':'sf','/cv':'cv'};
+const NIGHT_REPLACES = {'/':'home','/gabe':'gabe','/support':'support','/legion':'legion','/map':'map','/sf':'sf','/cv':'cv','/links/gabe':'links'};
 const NIGHT_ROOMS = Object.fromEntries(['work','lab','play','wifi','shop','dobronx','os','join','jane','google'].map(room => ['/' + room, room]).concat([['/jiu-jitsu','bjj']])); // /bjj stays a campaign short link
 
 const COMPANY_LINKS = {

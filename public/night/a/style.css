@@ -87,3 +87,7 @@ dialog li a{display:block;padding:.5rem 1rem;text-decoration:none}dialog li a:ho
 [data-room=gabe] .paper h2{font-family:Bellota,sans-serif;line-height:1.05;font-size:clamp(2.2rem,3.9vw,3.3rem)}
 [data-room=gabe] .hi h2{font-size:clamp(3rem,7vw,5.5rem)}
 @media(min-width:761px){.stone{--n:clamp(3.6rem,6.6vw,6.6rem)}}
+[data-room=links] h1{font:400 clamp(4rem,9vw,6.5rem)/1 Bellota,sans-serif;margin-bottom:.25em}
+.seven{list-style:none;margin:0;padding:0;font:400 clamp(1.75rem,3.2vw,2.25rem)/1 Bellota,sans-serif}
+.seven a{display:inline-block;padding:.25em 0;text-decoration:none}.seven a:hover{color:var(--gold)}
+@media(max-width:760px){.seven{font-size:2.2rem}}
