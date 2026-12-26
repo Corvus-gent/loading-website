@@ -1,5 +1,5 @@
 // One winter night, drawn at low resolution. The lantern follows you.
-const cv = document.getElementById('night'), room = document.body.dataset.room;
+const cv = document.getElementById('night'), room = document.body.dataset.room, sky = room === 'map' || room === 'links';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const c = cv.getContext('2d');
 let W, H, P, bufs, land, img, out, trees, crows, flakes, skaters, prop, pond, fires, moon;
@@ -17,7 +17,7 @@ function brush(x) { return {
 const layer = () => { const e = document.createElement('canvas'); e.width = W; e.height = H; const x = e.getContext('2d', { willReadFrequently: true }); return { x, b: brush(x) }; };
 
 const wide = () => W / H > 1;
-const hz = () => H * (room === 'map' ? .8 : wide() ? .56 : .62);
+const hz = () => H * (sky ? .8 : wide() ? .56 : .62);
 const farY = x => hz() - 5 + Math.sin(x * .021 + 1) * 5 + Math.sin(x * .05) * 2;
 const words = (x, y) => wide() ? x < W * .36 && y < hz() : y < H * (document.body.dataset.room === 'home' ? .36 : .5); // keep the sky quiet behind text
 const midY = x => hz() + H * .05 + Math.sin(x * .013 + 2) * 5;
@@ -28,7 +28,7 @@ const phase = () => (((Date.now() / 864e5 - 10962.76) / 29.530588) % 1 + 1) % 1;
 
 // The five bright stars of Corvus, the crow.
 const STARS = [['Gienah', 0, 6], ['Algorab', 34, 0], ['Kraz', 40, 34], ['Minkar', 6, 38], ['Alchiba', 0, 50]];
-const starAt = i => { if (room === 'map') { const z = wide() ? 1.7 : 1.35; return [Math.round(W * (wide() ? .54 : .28) + STARS[i][1] * z), Math.round(H * (wide() ? .16 : .3) + STARS[i][2] * z)]; } const s = wide() ? 1 : .8, ox = wide() ? W * .47 : W * .62, oy = wide() ? H * .1 : H * .045; return [Math.round(ox + STARS[i][1] * s), Math.round(oy + STARS[i][2] * s * .8)]; };
+const starAt = i => { if (sky) { const z = wide() ? 1.7 : 1.35; return [Math.round(W * (wide() ? .54 : room === 'links' ? .54 : .28) + STARS[i][1] * z), Math.round(H * (wide() ? .16 : .3) + STARS[i][2] * z)]; } const s = wide() ? 1 : .8, ox = wide() ? W * .47 : W * .62, oy = wide() ? H * .1 : H * .045; return [Math.round(ox + STARS[i][1] * s), Math.round(oy + STARS[i][2] * s * .8)]; };
 
 function build() {
   const w = cv.clientWidth, h = cv.clientHeight; P = w < 700 ? 3 : 4;
@@ -43,7 +43,7 @@ function build() {
   for (let i = 0; i < W * H / 420; i++) { const x = rnd() * W, y = rnd() * hz() * .8, k = rnd() > .8; if (!words(x, y)) S.b.r(k ? '#eaf4ff' : '#6f93c8', x, y); }
   STARS.forEach((s, i) => { const [x, y] = starAt(i); S.b.r('#cfe4ff', x, y); });
   // Moon, tonight's real phase
-  const home = room === 'home', mr = wide() ? 10 : home ? 8 : 6; moon = { x: Math.round(W * (wide() ? .87 : home ? .84 : room === 'gabe' ? .86 : .5)), y: Math.round(wide() ? Math.max(H * .16, 31) : H * (home ? .22 : room === 'gabe' ? .46 : .045)), r: mr };
+  const home = room === 'home', mr = wide() ? 10 : home ? 8 : 6; moon = { x: Math.round(W * (wide() ? .87 : home ? .84 : room === 'gabe' || room === 'links' ? .86 : .5)), y: Math.round(wide() ? Math.max(H * .16, 31) : H * (home ? .22 : room === 'gabe' ? .46 : .045)), r: mr };
   const ph = phase();
   for (let j = -mr; j <= mr; j++) { const half = Math.sqrt(mr * mr - j * j);
     for (let i = -Math.floor(half); i <= half; i++) { const edge = Math.cos(ph * 2 * Math.PI) * half, on = ph < .5 ? i > edge : i < -edge;
@@ -79,7 +79,7 @@ function build() {
     if (d >= 6 || len < 3) { if (rnd() > .93 && y2 > 6) crows.push({ x: x2, y: y2 - 3, vx: 0, vy: 0, fly: false, f: rnd() * 9 }); return; }
     const n = d < 2 ? 3 : 2; for (let i = 0; i < n; i++) branch(x2, y2, a + (i - (n - 1) / 2) * (.75 + rnd() * .35) + (rnd() - .5) * .3, len * (.66 + rnd() * .16), w * .62, d + 1);
   };
-  for (const [fx, w, s] of spots) { if (room === 'map' || (room === 'sf' && fx < .9)) continue; const x = W * fx, y = foreY(x) + 6; trees.push({ x, y, w: w + 1 }); branch(x, y, -Math.PI / 2 + (rnd() - .5) * .16, H * .125 * s, w * 1.2, 0); g.r(SNOW, x - 3, y - 1, w * 1.2 + 6, w * 1.2 + 4); }
+  for (const [fx, w, s] of spots) { if (sky || (room === 'sf' && fx < .9)) continue; const x = W * fx, y = foreY(x) + 6; trees.push({ x, y, w: w + 1 }); branch(x, y, -Math.PI / 2 + (rnd() - .5) * .16, H * .125 * s, w * 1.2, 0); g.r(SNOW, x - 3, y - 1, w * 1.2 + 6, w * 1.2 + 4); }
   // The thing that lives in this room
   const px = Math.round(W * (wide() ? .64 : .52)), py = Math.round(foreY(px) + (wide() ? 12 : 15)); prop = { x: px, y: py, ax: px, ay: py - 12 }; fires = [];
   (props[room] || props.home)(g, M.b, U.b, px, py);
@@ -131,7 +131,7 @@ const props = {
   google(g, m, u, x, y) { g.r('#8790a6', x - 16, y - 16, 34, 16); for (let j = 0; j < 14; j++) { const w = Math.sqrt(1 - (j / 14) ** 2) * 17; g.r('#c5cddd', x + 1 - w, y - 17 - j, w * 2, 1); } g.r('#20253a', x + 4, y - 31, 5, 13); g.line('#5d6780', x + 5, y - 24, x + 18, y - 37, 3); g.r('#20253a', x - 3, y - 9, 6, 9); m.r(GOLD, x - 12, y - 11, 3, 4); g.r(SNOW, x - 18, y - 18, 38, 2); prop.ay = y - 18; },
   sf(g, m, u, x, y) { const b = Math.round(hz() + H * .05), a0 = Math.round(W * .52), a1 = Math.round(W * .8), k = '#b5472f', top = b - Math.round(H * .24); for (let i = Math.round(W * .4); i < W; i++) g.r(k, i, b - 9, 1, 2); for (const t of [a0, a1]) { g.r(k, t, top, 2, b - top + 8); g.r(k, t + 5, top, 2, b - top + 8); for (let j = top + 3; j < b - 9; j += 9) g.r(k, t, j, 7, 2); m.r('#ff6b5e', t + 3, top - 2); } const mid = (a0 + a1) / 2 + 3, hw = (a1 - a0) / 2; for (let i = Math.round(W * .4); i < W; i++) { const cx = i <= a1 && i >= a0 ? (i - mid) / hw : i < a0 ? 1 - (a0 - i) / hw * 1.1 : 1 - (i - a1) / hw * 1.1, cy = b - 11 - Math.max(0, cx) ** 2 * (b - 11 - top), yy = i <= a1 && i >= a0 ? b - 11 - cx * cx * (b - 11 - top) : cy; g.r(k, i, yy); if (i % 4 === 0) g.r(k, i, yy, 1, b - 9 - yy); } man(g, x, y, PLUM); prop.ay = b - 14; prop.ax = Math.round(mid); }
 };
-props.legion = props.join;
+props.legion = props.join; props.links = props.map;
 props.gabe = (g, m, u, x, y) => { // the duck, a builder, a board
   const Y = '#f4c21f', S = '#d79a12'; g.disc(Y, x + 4, y - 27, 9); for (let j = 0; j < 19; j++) { const w = Math.sqrt(1 - ((j - 9) / 10) ** 2) * 18; g.r(j > 13 ? S : Y, x + 3 - w, y - 19 + j, w * 2, 1); } g.r(Y, x + 19, y - 19, 4, 5); g.r(S, x + 9, y - 13, 9, 2); g.r('#e8742c', x - 9, y - 27, 8, 4); g.r('#b9531b', x - 9, y - 25, 8, 1); g.r('#fff', x - 1, y - 31, 3, 3); g.r(DARK, x - 1, y - 30, 2, 2); g.r(SNOW, x - 1, y - 37, 10, 2);
   man(g, x - 24, y + 2, '#2f3f73', PLUM); g.r('#8f97a8', x - 22, y - 3, 5, 3); g.r('#c5cddd', x - 18, y - 6, 1, 4);
@@ -140,7 +140,7 @@ props.gabe = (g, m, u, x, y) => { // the duck, a builder, a board
 
 function lightAt(x, y) { light.held = true; light.tx = x / P; light.ty = y / P; }
 function flock() { crows.forEach((k, i) => setTimeout(() => { k.fly = true; k.vx = -.7 - Math.random() * .9; k.vy = -.5 - Math.random() * .5; }, i * 40)); }
-let up = false, found = new Set(room === 'map' ? [0, 1, 2, 3, 4] : []); window.night.flip = () => up = !up; window.night.star = i => found.add(i);
+let up = false, found = new Set(sky ? [0, 1, 2, 3, 4] : []); window.night.flip = () => up = !up; window.night.star = i => found.add(i);
 
 let t = 0;
 function frame() {
@@ -159,7 +159,7 @@ function shadow(lx, ly, R) { const s = new Set(); for (const k of trees) { const
 const lit = (x, y) => Math.hypot(x - light.x, y - light.y) < W * .13;
 const q = brush(c);
 function live() {
-  for (const s of skaters) { if (!still) s.p += s.s * 3; const x = pond.x + Math.sin(s.p) * pond.a * .75, y = pond.y + Math.sin(s.p * 2.3) * pond.b * .5; if (room === 'map') break; q.r(lit(x, y) ? s.col : '#17264c', x, y - 4, 2, 3); q.r(lit(x, y) ? '#e0b08c' : '#17264c', x, y - 5, 1, 1); q.r('#17264c', x + (Math.sin(s.p * 9) > 0 ? 1 : 0), y - 1); }
+  for (const s of skaters) { if (!still) s.p += s.s * 3; const x = pond.x + Math.sin(s.p) * pond.a * .75, y = pond.y + Math.sin(s.p * 2.3) * pond.b * .5; if (sky) break; q.r(lit(x, y) ? s.col : '#17264c', x, y - 4, 2, 3); q.r(lit(x, y) ? '#e0b08c' : '#17264c', x, y - 5, 1, 1); q.r('#17264c', x + (Math.sin(s.p * 9) > 0 ? 1 : 0), y - 1); }
   for (const k of crows) { if (k.fly) { k.x += k.vx; k.y += k.vy; k.f += .35; const w = Math.floor(k.f) % 2; q.r('#0c1330', k.x, k.y, 3, 1); q.r('#0c1330', k.x - 2, k.y + (w ? -1 : 1), 2, 1); q.r('#0c1330', k.x + 3, k.y + (w ? -1 : 1), 2, 1); } else q.art(PERCH, k.x - 2, k.y - 1, { '#': '#0c1330' }); }
   if (found.size) { const pts = STARS.map((_, i) => starAt(i)); [...found].forEach(i => { const [x, y] = pts[i]; q.r(GOLD, x - 1, y, 3, 1); q.r(GOLD, x, y - 1, 1, 3); });
     [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4]].forEach(([a, b]) => { if (!found.has(a) || !found.has(b)) return; const n = Math.max(Math.abs(pts[a][0] - pts[b][0]), Math.abs(pts[a][1] - pts[b][1])); for (let i = 3; i < n - 2; i += 3) q.r('#a9d4f5', pts[a][0] + (pts[b][0] - pts[a][0]) * i / n, pts[a][1] + (pts[b][1] - pts[a][1]) * i / n); }); }
