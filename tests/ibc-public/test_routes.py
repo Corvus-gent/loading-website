@@ -21,6 +21,12 @@ EVENT_DATE = "2026-12-27"
 SCHEDULE = {"weighIn": "08:00", "publicDoors": "08:30", "firstMatches": "09:00"}
 
 
+def smoothcomp_event(lang):
+    # Smoothcomp uses the English event page for Dutch visitors.
+    locale = "fr" if lang == "fr" else "en"
+    return f"https://smoothcomp.com/{locale}/event/35553"
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -36,10 +42,11 @@ class Metadata(HTMLParser):
         self.refresh = False
         self.closes = None
         self.story_bytes = None
-        self.registration_closes = []
+        self.registrations = []
+        self.section_links = set()
         self.dates = {}
         self.programme = []
-        self.in_programme = False
+        self.section = None
         self.time_text = None
 
     def handle_starttag(self, tag, attrs):
@@ -49,12 +56,15 @@ class Metadata(HTMLParser):
             self.closes = a.get("data-closes")
         if a.get("id") == "chrono":
             self.story_bytes = json.loads(a.get("data-story-bytes", "null"))
-        if tag == "a" and "registration" in a.get("class", "").split():
-            self.registration_closes.append(a.get("data-closes"))
-        if tag == "section" and a.get("id") == "programme":
-            self.in_programme = True
+        if tag == "a":
+            if "registration" in a.get("class", "").split():
+                self.registrations.append(a)
+            elif "href" in a:
+                self.section_links.add((self.section, a["href"]))
+        if tag == "section":
+            self.section = a.get("id")
         if tag == "time":
-            if self.in_programme:
+            if self.section == "programme":
                 self.time_text = ""
             if a.get("data-text") in ("date", "until"):
                 self.dates[a["data-text"]] = a.get("datetime")
@@ -76,7 +86,7 @@ class Metadata(HTMLParser):
             self.programme.append(self.time_text.strip())
             self.time_text = None
         if tag == "section":
-            self.in_programme = False
+            self.section = None
 
 
 class PublicIBC(unittest.TestCase):
@@ -125,7 +135,18 @@ class PublicIBC(unittest.TestCase):
                     self.assertEqual(page.canonicals, [HOMES[lang]])
                     self.assertEqual("noindex" in page.robots, bool(campaign))
                     self.assertEqual(page.closes, CLOSES)
-                    self.assertEqual(page.registration_closes, [CLOSES])
+                    self.assertEqual(len(page.registrations), 1)
+                    button = page.registrations[0]
+                    self.assertEqual(button.get("data-closes"), CLOSES)
+                    event = smoothcomp_event(lang)
+                    self.assertEqual(button.get("data-event"), event)
+                    # The static link may already point to the event after closing.
+                    self.assertIn(button.get("href"), (event, event + "/register"))
+                    if "data-signup" in button:
+                        self.assertEqual(button["data-signup"], event + "/register")
+                    self.assertIn(("divisions", event), page.section_links)
+                    self.assertIn(("divisions", event + "/participants"), page.section_links)
+                    self.assertIn(("faq", event), page.section_links)
                     self.assertEqual(page.dates.get("until"), LAST_MINUTE)
                     self.assertEqual(page.dates.get("date"), EVENT_DATE)
                     self.assertEqual(page.programme, list(SCHEDULE.values()))
@@ -166,6 +187,10 @@ class PublicIBC(unittest.TestCase):
         self.assertEqual(event["name"], "IBC 5 Paris")
         self.assertEqual(event["timeZone"], "Europe/Paris")
         self.assertEqual(event["registration"]["deadline"], LAST_MINUTE)
+        official = smoothcomp_event("en")
+        self.assertEqual(event["registration"]["url"], official + "/register")
+        self.assertEqual(event["sources"]["officialEvent"], official)
+        self.assertEqual(event["sources"]["participants"], official + "/participants")
         for name, time in SCHEDULE.items():
             self.assertEqual(event["schedule"][name], f"{EVENT_DATE}T{time}:00+01:00", name)
         self.assertEqual(event["venue"]["address"]["addressLocality"], "Bourg-la-Reine")
