@@ -105,10 +105,28 @@ class Destinations(SocialCase):
         deadline = page.locator("#deadline")
         board = page.locator(".board")
         digits = board.locator("[data-n]:visible")
+        # Count lit LEDs per row for the four digits used around closing time.
+        lit_rows = {"0": "3222223", "1": "1211113", "5": "5114114", "9": "3224113"}
 
         def expect_countdown(expected):
             expect(digits).to_have_count(len(expected))
             self.assertEqual(digits.evaluate_all("tiles => tiles.map(t => t.dataset.n).join('')"), expected)
+            # Correct data-n can hide a blank canvas. Sample each dot's centre
+            # at the canvas resolution, separating lit dots from dim ones by opacity.
+            painted = digits.evaluate_all("""tiles => tiles.map(tile => {
+                const {width, height} = tile;
+                const pixels = tile.getContext("2d").getImageData(0, 0, width, height).data;
+                return Array.from({length: 7}, (_, row) => {
+                    const y = Math.floor((row + 0.5) * height / 7);
+                    let lit = 0;
+                    for (let col = 0; col < 5; col++) {
+                        const x = Math.floor((col + 0.5) * width / 5);
+                        if (pixels[4 * (y * width + x) + 3] > 127) lit++;
+                    }
+                    return lit;
+                }).join("");
+            })""")
+            self.assertEqual(painted, [lit_rows[d] for d in expected], f"Painted LED rows for {expected}")
 
         expect(button).to_have_attribute("href", EN + "/register")
         # Reduced motion rounds up to minutes. Restore seconds in the same tab.
