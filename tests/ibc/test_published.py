@@ -1,11 +1,13 @@
 """Additional browser probes for the public IBC site."""
+from base64 import b64encode
+from contextlib import nullcontext
 import json
 import unittest
 from urllib.parse import urldefrag
 
 from playwright.sync_api import expect
 
-from social_base import LEGACY, MODE, ORIGIN, WWW, SocialCase
+from social_base import ENGINE, LEGACY, MODE, ORIGIN, WWW, SocialCase
 
 
 @unittest.skipUnless(MODE == "live", "requires published domains")
@@ -83,6 +85,58 @@ class Published(SocialCase):
                 self.assertEqual(status,200)
                 self.assertIn(signature,bytes(prefix))
 
+    def check_archive_waves(self, page, response):
+        # Inspect the bytes the browser received, independent of playback timing.
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.headers.get("content-type", "").split(";")[0], "image/gif")
+        loop = page.evaluate("""async encoded => {
+            const decoder = new ImageDecoder({
+                type: "image/gif", data: Uint8Array.fromBase64(encoded)
+            });
+            try {
+                await decoder.tracks.ready;
+                const track = decoder.tracks.selectedTrack;
+                const spans = [];
+                let previous, width;
+                for (let frameIndex = 0; frameIndex < track.frameCount; frameIndex++) {
+                    const {image} = await decoder.decode({frameIndex});
+                    width = image.displayWidth;
+                    const pixels = new Uint32Array(width * image.displayHeight);
+                    try {
+                        await image.copyTo(pixels, {format: "RGBA"});
+                    } finally {
+                        image.close();
+                    }
+                    if (previous) {
+                        let left = width, right = -1;
+                        for (let i = 0; i < pixels.length; i++) {
+                            if (pixels[i] === previous[i]) continue;
+                            left = Math.min(left, i % width);
+                            right = Math.max(right, i % width);
+                        }
+                        spans.push([left, right]);
+                    }
+                    previous = pixels;
+                }
+                return {width, spans, repeats: track.repetitionCount === Infinity};
+            } finally {
+                decoder.close();
+            }
+        }""", b64encode(response.body()).decode("ascii"))
+        self.assertTrue(loop["repeats"], "Archive must loop indefinitely")
+        # The opening photo is followed by nine left-to-right sweeps of 15 steps.
+        spans = loop["spans"]
+        self.assertEqual(len(spans), 9 * 15, "Archive transition count")
+        for wave in range(9):
+            with self.subTest(wave=wave + 1):
+                steps = spans[wave * 15:(wave + 1) * 15]
+                self.assertEqual(steps[0][0], 0, "Missing left edge")
+                self.assertEqual(steps[-1][1], loop["width"] - 1, "Missing right edge")
+                for (left, right), (start, end) in zip(steps, steps[1:]):
+                    self.assertGreater(start, left, "Wave went backwards")
+                    self.assertGreater(end, right, "Wave stopped advancing")
+                    self.assertLessEqual(start, right + 1, "Gap in wave")
+
     def test_adaptive_media_and_archive_motion(self):
         def expect_image(image, filename):
             expect(image).to_be_visible()
@@ -121,7 +175,14 @@ class Published(SocialCase):
 
                 # open_page starts with reduced motion. Exercise both changes in the same tab.
                 expect_image(archive, "ibc3-real.jpg")
-                page.emulate_media(reduced_motion="no-preference")
-                expect_image(archive, "ibc3-loop.gif")
+                # WebKit lacks ImageDecoder. Inspect the shared GIF once in Chromium.
+                inspect_loop = ENGINE == "chromium" and lang == "fr"
+                url = ORIGIN + "/ice/b2/ibc3-loop.gif"
+                capture = page.expect_response(url) if inspect_loop else nullcontext()
+                with capture as gif:
+                    page.emulate_media(reduced_motion="no-preference")
+                    expect_image(archive, "ibc3-loop.gif")
+                if inspect_loop:
+                    self.check_archive_waves(page, gif.value)
                 page.emulate_media(reduced_motion="reduce")
                 expect_image(archive, "ibc3-real.jpg")
