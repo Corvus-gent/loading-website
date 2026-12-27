@@ -1,4 +1,4 @@
-"""Public IBC metadata and redirect contracts. HTTPS GET only, no JS or cookies."""
+"""Public IBC metadata, media and redirects. HTTPS GET only, no JS or cookies."""
 from datetime import datetime, timedelta
 from html.parser import HTMLParser
 import json
@@ -35,6 +35,7 @@ class Metadata(HTMLParser):
         self.robots = set()
         self.refresh = False
         self.closes = None
+        self.story_bytes = None
         self.registration_closes = []
         self.dates = {}
         self.programme = []
@@ -46,6 +47,8 @@ class Metadata(HTMLParser):
         if tag == "html":
             self.lang = a.get("lang")
             self.closes = a.get("data-closes")
+        if a.get("id") == "chrono":
+            self.story_bytes = json.loads(a.get("data-story-bytes", "null"))
         if tag == "a" and "registration" in a.get("class", "").split():
             self.registration_closes.append(a.get("data-closes"))
         if tag == "section" and a.get("id") == "programme":
@@ -93,7 +96,22 @@ class PublicIBC(unittest.TestCase):
             self.assertEqual(response.status, 200, url)
             return response.read().decode("utf-8")
 
+    def check_story_video(self, lang, suffix, size):
+        # The download checks the exact size. Probe the header without fetching the movie.
+        self.assertIsInstance(size, int)
+        self.assertGreater(size, 16)
+        url = f"{SITE}/ice/share/{lang}/ibc-story{suffix}.mp4"
+        req = Request(url, headers={"Range": "bytes=0-15", "Accept-Encoding": "identity"})
+        with build_opener(NoRedirect).open(req, timeout=10) as response:
+            self.assertEqual(response.status, 206)
+            self.assertEqual(response.headers.get_content_type(), "video/mp4")
+            self.assertEqual(response.headers.get("Content-Range"), f"bytes 0-15/{size}")
+            prefix = response.read(17)
+            self.assertEqual(len(prefix), 16)
+            self.assertEqual(prefix[4:8], b"ftyp")
+
     def test_one_hop_and_language(self):
+        story_bytes = None
         for lang, root in LANGS.items():
             for campaign in ("", STORY):
                 path = root + campaign
@@ -111,9 +129,18 @@ class PublicIBC(unittest.TestCase):
                     self.assertEqual(page.dates.get("until"), LAST_MINUTE)
                     self.assertEqual(page.dates.get("date"), EVENT_DATE)
                     self.assertEqual(page.programme, list(SCHEDULE.values()))
+                    self.assertIsInstance(page.story_bytes, dict)
+                    if story_bytes is None:
+                        story_bytes = page.story_bytes
+                    self.assertEqual(page.story_bytes, story_bytes)
                     if not campaign:
                         for code, href in {**HOMES, "x-default": HOMES["fr"]}.items():
                             self.assertEqual(page.alternates.get(code), href)
+                        sizes = page.story_bytes.get(lang)
+                        self.assertIsInstance(sizes, dict)
+                        for suffix in ("-lite", "", "-hq"):
+                            with self.subTest(video=lang + suffix):
+                                self.check_story_video(lang, suffix, sizes.get(suffix))
 
     def test_crawler_routes(self):
         rules = RobotFileParser()
