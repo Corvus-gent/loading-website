@@ -1,4 +1,4 @@
-"""Public IBC metadata, media and redirects. HTTPS GET only, no JS or cookies."""
+"""Public IBC metadata, media and redirects. HTTPS GET and HEAD only, no JS or cookies."""
 from datetime import datetime, timedelta
 from html.parser import HTMLParser
 import json
@@ -13,6 +13,7 @@ SITE = "https://ibc-bjj.com"
 LANGS = {"fr": "/", "nl": "/nl/", "en": "/en/"}
 HOMES = {lang: SITE + path for lang, path in LANGS.items()}
 STORY = "story/?utm_source=instagram&utm_medium=story&utm_campaign=ibc5"
+REFERRAL = "story/?via=ilias&utm_campaign=ibc5-final"
 
 # The advertised deadline includes the entire last minute in Paris.
 LAST_MINUTE = "2026-12-24T23:59:00+01:00"
@@ -90,10 +91,12 @@ class Metadata(HTMLParser):
 
 
 class PublicIBC(unittest.TestCase):
-    def fetch(self, path, *, legacy=False):
+    def fetch(self, path, *, legacy=False, method="GET"):
         url = (LEGACY if legacy else SITE) + path
-        req = Request(url, headers={"Accept-Language": "nl-BE,nl;q=0.9,en;q=0.8",
-                                    "User-Agent": "IBC public route check/1.0"})
+        req = Request(url, method=method, headers={
+            "Accept-Language": "nl-BE,nl;q=0.9,en;q=0.8",
+            "User-Agent": "IBC public route check/1.0",
+        })
         try:
             response = build_opener(NoRedirect).open(req, timeout=10)
         except HTTPError as err:
@@ -104,6 +107,9 @@ class PublicIBC(unittest.TestCase):
                 self.assertEqual(response.headers.get("Location"), SITE + path)
                 return
             self.assertEqual(response.status, 200, url)
+            if method == "HEAD":
+                self.assertEqual(response.headers.get_content_type(), "text/html", url)
+                return
             return response.read().decode("utf-8")
 
     def check_story_video(self, lang, suffix, size):
@@ -120,10 +126,17 @@ class PublicIBC(unittest.TestCase):
             self.assertEqual(len(prefix), 16)
             self.assertEqual(prefix[4:8], b"ftyp")
 
+    def test_head_redirects(self):
+        for root in LANGS.values():
+            for path in (root, root + REFERRAL):
+                with self.subTest(path=path):
+                    self.fetch(path, legacy=True, method="HEAD")
+                    self.fetch(path, method="HEAD")
+
     def test_one_hop_and_language(self):
         story_bytes = None
         for lang, root in LANGS.items():
-            for campaign in ("", STORY):
+            for campaign in ("", STORY, REFERRAL):
                 path = root + campaign
                 with self.subTest(path=path):
                     self.fetch(path, legacy=True)
