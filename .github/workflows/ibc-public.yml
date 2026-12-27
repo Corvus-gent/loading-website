@@ -1,0 +1,30 @@
+name: IBC public routes
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/ibc-public.yml'
+      - 'tests/ibc-public/**'
+  push:
+    branches: [main, ci/ibc-mvp-routes]
+    paths:
+      - '.github/workflows/ibc-public.yml'
+      - 'tests/ibc-public/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ibc-public-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  routes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check redirects, language routes and public event data
+        run: python3 -m unittest discover -s tests/ibc-public -v

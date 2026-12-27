@@ -81,7 +81,7 @@ class Destinations(SocialCase):
         for path, selector, target in [
             ("/", '.sources a[href*="smoothcomp"]', FR),
             ("/nl/", '.detail-grid a[href$="/35553"]', EN),
-            ("/en/", "footer a", CREDIT),
+            ("/en/", 'footer a[href="https://corvus.gent"]', CREDIT),
         ]:
             with self.subTest(path=path):
                 self.tap_to(self.open_page(path, js=False, credit_tap=target == CREDIT), selector, target)
@@ -102,12 +102,47 @@ class Destinations(SocialCase):
         page.clock.pause_at("2026-12-24T22:59:00Z")
         page.reload()
         button = page.locator(".registration")
+        deadline = page.locator("#deadline")
+        board = page.locator(".board")
+        digits = board.locator("[data-n]:visible")
+        # Count lit LEDs per row for the four digits used around closing time.
+        lit_rows = {"0": "3222223", "1": "1211113", "5": "5114114", "9": "3224113"}
+
+        def expect_countdown(expected):
+            expect(digits).to_have_count(len(expected))
+            self.assertEqual(digits.evaluate_all("tiles => tiles.map(t => t.dataset.n).join('')"), expected)
+            # Correct data-n can hide a blank canvas. Sample each dot's centre
+            # at the canvas resolution, separating lit dots from dim ones by opacity.
+            painted = digits.evaluate_all("""tiles => tiles.map(tile => {
+                const {width, height} = tile;
+                const pixels = tile.getContext("2d").getImageData(0, 0, width, height).data;
+                return Array.from({length: 7}, (_, row) => {
+                    const y = Math.floor((row + 0.5) * height / 7);
+                    let lit = 0;
+                    for (let col = 0; col < 5; col++) {
+                        const x = Math.floor((col + 0.5) * width / 5);
+                        if (pixels[4 * (y * width + x) + 3] > 127) lit++;
+                    }
+                    return lit;
+                }).join("");
+            })""")
+            self.assertEqual(painted, [lit_rows[d] for d in expected], f"Painted LED rows for {expected}")
+
         expect(button).to_have_attribute("href", EN + "/register")
-        page.clock.fast_forward(59_999)
+        # Reduced motion rounds up to minutes. Restore seconds in the same tab.
+        expect_countdown("000001")
+        page.clock.fast_forward(1_000)
+        page.emulate_media(reduced_motion="no-preference")
+        expect_countdown("00000059")
+        page.clock.fast_forward(58_999)
+        expect_countdown("00000001")
+        expect(deadline).to_be_visible()
         expect(button).to_have_attribute("href", EN + "/register")
         page.clock.fast_forward(1)
         expect(button).to_have_attribute("href", EN)
         expect(button).to_have_text(button.get_attribute("data-closed"))
+        expect(deadline).to_be_hidden()
+        expect(board).to_be_hidden()
 
     def test_stale_tab_rechecks_deadline_at_tap(self):
         page = self.open_page("/en/qr/", init=BEFORE + OPT_IN)
