@@ -102,12 +102,29 @@ class Destinations(SocialCase):
         page.clock.pause_at("2026-12-24T22:59:00Z")
         page.reload()
         button = page.locator(".registration")
+        deadline = page.locator("#deadline")
+        board = page.locator(".board")
+        digits = board.locator("[data-n]:visible")
+
+        def expect_countdown(expected):
+            expect(digits).to_have_count(len(expected))
+            self.assertEqual(digits.evaluate_all("tiles => tiles.map(t => t.dataset.n).join('')"), expected)
+
         expect(button).to_have_attribute("href", EN + "/register")
-        page.clock.fast_forward(59_999)
+        # Reduced motion rounds up to minutes. Restore seconds in the same tab.
+        expect_countdown("000001")
+        page.clock.fast_forward(1_000)
+        page.emulate_media(reduced_motion="no-preference")
+        expect_countdown("00000059")
+        page.clock.fast_forward(58_999)
+        expect_countdown("00000001")
+        expect(deadline).to_be_visible()
         expect(button).to_have_attribute("href", EN + "/register")
         page.clock.fast_forward(1)
         expect(button).to_have_attribute("href", EN)
         expect(button).to_have_text(button.get_attribute("data-closed"))
+        expect(deadline).to_be_hidden()
+        expect(board).to_be_hidden()
 
     def test_stale_tab_rechecks_deadline_at_tap(self):
         page = self.open_page("/en/qr/", init=BEFORE + OPT_IN)
