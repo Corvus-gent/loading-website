@@ -1,4 +1,5 @@
 """Public IBC metadata and redirect contracts. HTTPS GET only, no JS or cookies."""
+from datetime import datetime, timedelta
 from html.parser import HTMLParser
 import json
 import unittest
@@ -12,6 +13,12 @@ SITE = "https://ibc-bjj.com"
 LANGS = {"fr": "/", "nl": "/nl/", "en": "/en/"}
 HOMES = {lang: SITE + path for lang, path in LANGS.items()}
 STORY = "story/?utm_source=instagram&utm_medium=story&utm_campaign=ibc5"
+
+# The advertised deadline includes the entire last minute in Paris.
+LAST_MINUTE = "2026-12-24T23:59:00+01:00"
+CLOSES = (datetime.fromisoformat(LAST_MINUTE) + timedelta(minutes=1)).isoformat()
+EVENT_DATE = "2026-12-27"
+SCHEDULE = {"weighIn": "08:00", "publicDoors": "08:30", "firstMatches": "09:00"}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -27,11 +34,27 @@ class Metadata(HTMLParser):
         self.alternates = {}
         self.robots = set()
         self.refresh = False
+        self.closes = None
+        self.registration_closes = []
+        self.dates = {}
+        self.programme = []
+        self.in_programme = False
+        self.time_text = None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "html":
             self.lang = a.get("lang")
+            self.closes = a.get("data-closes")
+        if tag == "a" and "registration" in a.get("class", "").split():
+            self.registration_closes.append(a.get("data-closes"))
+        if tag == "section" and a.get("id") == "programme":
+            self.in_programme = True
+        if tag == "time":
+            if self.in_programme:
+                self.time_text = ""
+            if a.get("data-text") in ("date", "until"):
+                self.dates[a["data-text"]] = a.get("datetime")
         if tag == "link" and a.get("rel") == "canonical":
             self.canonicals.append(a.get("href"))
         if tag == "link" and a.get("rel") == "alternate" and "hreflang" in a:
@@ -40,6 +63,17 @@ class Metadata(HTMLParser):
             self.robots.update(a.get("content", "").lower().replace(",", " ").split())
         if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
             self.refresh = True
+
+    def handle_data(self, data):
+        if self.time_text is not None:
+            self.time_text += data
+
+    def handle_endtag(self, tag):
+        if tag == "time" and self.time_text is not None:
+            self.programme.append(self.time_text.strip())
+            self.time_text = None
+        if tag == "section":
+            self.in_programme = False
 
 
 class PublicIBC(unittest.TestCase):
@@ -72,6 +106,11 @@ class PublicIBC(unittest.TestCase):
                     self.assertEqual(page.lang, lang)
                     self.assertEqual(page.canonicals, [HOMES[lang]])
                     self.assertEqual("noindex" in page.robots, bool(campaign))
+                    self.assertEqual(page.closes, CLOSES)
+                    self.assertEqual(page.registration_closes, [CLOSES])
+                    self.assertEqual(page.dates.get("until"), LAST_MINUTE)
+                    self.assertEqual(page.dates.get("date"), EVENT_DATE)
+                    self.assertEqual(page.programme, list(SCHEDULE.values()))
                     if not campaign:
                         for code, href in {**HOMES, "x-default": HOMES["fr"]}.items():
                             self.assertEqual(page.alternates.get(code), href)
@@ -99,5 +138,7 @@ class PublicIBC(unittest.TestCase):
         self.assertEqual(event["languages"], HOMES)
         self.assertEqual(event["name"], "IBC 5 Paris")
         self.assertEqual(event["timeZone"], "Europe/Paris")
-        self.assertEqual(event["schedule"]["firstMatches"], "2026-12-27T09:00:00+01:00")
+        self.assertEqual(event["registration"]["deadline"], LAST_MINUTE)
+        for name, time in SCHEDULE.items():
+            self.assertEqual(event["schedule"][name], f"{EVENT_DATE}T{time}:00+01:00", name)
         self.assertEqual(event["venue"]["address"]["addressLocality"], "Bourg-la-Reine")
