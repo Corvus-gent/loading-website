@@ -1,4 +1,5 @@
-"""Three live probes supplement 62 replayable tests per browser (65 in total)."""
+"""Additional browser probes for the public IBC site."""
+import json
 import unittest
 from urllib.parse import urldefrag
 
@@ -81,3 +82,46 @@ class Published(SocialCase):
                 }""",url)
                 self.assertEqual(status,200)
                 self.assertIn(signature,bytes(prefix))
+
+    def test_adaptive_media_and_archive_motion(self):
+        def expect_image(image, filename):
+            expect(image).to_be_visible()
+            expect(image).to_have_js_property("currentSrc", ORIGIN + "/ice/b2/" + filename)
+            expect(image).to_have_js_property("complete", True)
+            self.assertGreater(image.evaluate("img => img.naturalWidth"), 0, filename)
+
+        for lang, path, width, quality, hero, suffix in [
+            ("fr", "/", 390, "standard", "arena.webp", ""),
+            ("nl", "/nl/", 390, "lite", "arena-lite.webp", "-lite"),
+            ("en", "/en/", 1366, "hd", "arena-hd.webp", "-hq"),
+        ]:
+            with self.subTest(lang=lang, quality=quality):
+                # A fast connection with Save-Data must still use the light assets.
+                profile = json.dumps({
+                    "saveData": quality == "lite", "downlink": 3 if quality == "standard" else 10,
+                    "effectiveType": "4g", "rtt": 80,
+                })
+                init = f"""Object.defineProperty(navigator, "connection", {{
+                    value: Object.assign(new EventTarget(), {profile})
+                }});"""
+                page = self.open_page(path, width=width, init=init)
+                expect(page.locator("html")).to_have_attribute("data-quality", quality)
+                expect_image(page.locator(".photo img.action"), hero)
+                video = f"{ORIGIN}/ice/share/{lang}/ibc-story{suffix}.mp4"
+                expect(page.locator(".repost-action")).to_have_attribute("href", video)
+
+                # With Save-Data, allow motion before the lazy image enters the viewport.
+                archive = page.locator("#pixels picture > img")
+                if quality == "lite":
+                    page.emulate_media(reduced_motion="no-preference")
+                archive.scroll_into_view_if_needed()
+                if quality == "lite":
+                    expect_image(archive, "ibc3-lite.webp")
+                    continue
+
+                # open_page starts with reduced motion. Exercise both changes in the same tab.
+                expect_image(archive, "ibc3-real.jpg")
+                page.emulate_media(reduced_motion="no-preference")
+                expect_image(archive, "ibc3-loop.gif")
+                page.emulate_media(reduced_motion="reduce")
+                expect_image(archive, "ibc3-real.jpg")
